@@ -32,6 +32,7 @@ type Props<T> = {
   onChange: (query: Query) => void;
   onCreate?: (trigger: HTMLButtonElement) => void;
   primaryActions?: ReactNode;
+  quickFilters?: ReactNode;
   actions?: ReactNode;
   viewKey?: string;
 };
@@ -45,6 +46,7 @@ export function QueryBar<T>({
   query,
   onChange,
   primaryActions,
+  quickFilters,
   actions,
   onCreate,
   viewKey,
@@ -206,6 +208,7 @@ export function QueryBar<T>({
             {primaryActions}
           </div>
         )}
+        {quickFilters}
         <label className="qb-search">
           <Search size={16} />
           <input

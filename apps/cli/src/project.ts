@@ -70,8 +70,13 @@ export async function project(input: unknown) {
     "src/table.css": await source("packages/ui/src/table.css"),
     "src/records.tsx": await source("packages/ui/src/records.tsx"),
     "src/records.css": await source("packages/ui/src/records.css"),
+    "src/examples.tsx": await source("packages/ui/src/examples.tsx"),
+    "src/example-data.ts": await source("packages/ui/src/example-data.ts"),
+    "src/business-list.tsx": await source("packages/ui/src/business-list.tsx"),
+    "src/examples.css": await source("packages/ui/src/examples.css"),
     "src/equipment.tsx": await source("packages/ui/src/equipment.tsx"),
     "src/equipment.css": await source("packages/ui/src/equipment.css"),
+    "src/daily-trend.tsx": await source("packages/ui/src/daily-trend.tsx"),
     "src/orders.tsx": await source("packages/ui/src/orders.tsx"),
     "src/detail-drawer.tsx": await source("packages/ui/src/detail-drawer.tsx"),
     "src/detail-drawer.css": await source("packages/ui/src/detail-drawer.css"),
@@ -80,11 +85,13 @@ export async function project(input: unknown) {
     "src/main.tsx": `import { createRoot } from "react-dom/client";
 import { Orders } from "./orders";
 import { Equipment } from "./equipment";
+import {examples,isExample} from "./example-data";
+import {Operations} from "./examples";
 import "./style.css";
 
 const example = new URLSearchParams(location.search).get("example");
-if (example === "equipment") document.title = "设备台账";
-createRoot(document.getElementById("root")!).render(example === "equipment" ? <Equipment /> : <Orders />);
+document.title=isExample(example)?examples[example]:example==="equipment"?"设备台账":"采购订单";
+createRoot(document.getElementById("root")!).render(isExample(example)?<Operations active={example}/>:example === "equipment" ? <Equipment /> : <Orders />);
 `,
     ...(fontPackage
       ? {
@@ -98,10 +105,11 @@ ${fontPackage ? '@import "' + fontPackage + '/index.css";' : ""}
 @import "../tokens.css";
 @import "./orders.css";
 @import "./equipment.css";
+@import "./examples.css";
 body { padding: var(--afk-gap); background: var(--muted); }
 `,
     ".gitignore": "node_modules/\ndist/\n.env*\n",
     "README.md":
-      "# 采购管理示例\n\n使用 Node.js 22.12+ 和 pnpm 10。执行 pnpm install 后运行 pnpm dev，执行 pnpm build 检查类型并构建。请提交首次安装生成的 pnpm-lock.yaml。默认展示采购订单，在根地址后添加 ?example=equipment 查看设备台账。\n",
+      "# 采购管理示例\n\n使用 Node.js 22.12+ 和 pnpm 10。执行 pnpm install 后运行 pnpm dev，执行 pnpm build 检查类型并构建。请提交首次安装生成的 pnpm-lock.yaml。默认展示采购订单，通过 ?example=equipment、tenants、policies、assets、alerts、audit 切换业务示例。\n",
   };
 }

@@ -1,0 +1,257 @@
+.biz {
+  container-type: inline-size;
+  color-scheme: var(--afk-mode);
+  font: var(--afk-weight) var(--afk-body)/1.5 var(--afk-font);
+  font-variant-numeric: tabular-nums;
+  color: var(--foreground);
+  background: var(--background);
+  border-radius: var(--radius);
+  padding: 0 calc(var(--afk-gap) + 8px) var(--afk-gap);
+}
+.biz button:not(:disabled),
+.biz select {
+  cursor: pointer;
+}
+.biz :is(h2, h3, strong, b) {
+  font-weight: var(--afk-heading);
+}
+.biz h2 {
+  font-size: var(--afk-title);
+}
+.biz h3 {
+  font-size: var(--afk-section);
+}
+.biz-head,
+.biz-head > div:first-child,
+.biz-subhead,
+.biz-actions,
+.biz-levels,
+.biz-receipt,
+.biz-targets > * {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.biz-head,
+.biz-subhead {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.biz-head {
+  border-bottom: 1px solid var(--border);
+  min-height: calc(var(--afk-row) + 16px);
+}
+.biz-head .kit-metrics {
+  border: none;
+  gap: clamp(12px, 2.4cqw, 30px);
+}
+.biz-toggle {
+  display: grid;
+  place-items: center;
+  min-height: var(--afk-control);
+  width: var(--afk-control);
+  border-radius: var(--radius);
+}
+.biz-toggle:hover {
+  background: var(--muted);
+}
+.biz-layout {
+  display: flex;
+  gap: var(--afk-gap);
+  padding-top: var(--afk-gap);
+}
+.biz-list {
+  flex: 1;
+  min-width: 0;
+}
+.biz-facet {
+  width: max(180px, 12em);
+  border-right: 1px solid var(--border);
+  padding-right: var(--afk-gap);
+}
+.biz-facet h3 {
+  margin: 4px 8px 10px;
+}
+.biz-facet .kit-facets button {
+  grid-template-columns: minmax(4em, auto) auto 1fr 4ch;
+  gap: 5px;
+}
+.biz-facet .kit-facets .kit-rail {
+  grid-column: 3;
+}
+.biz-link,
+.biz-actions button {
+  color: light-dark(
+    color-mix(in srgb, var(--primary) 70%, var(--foreground)),
+    color-mix(in srgb, var(--primary) 42%, var(--foreground))
+  );
+  font-weight: var(--afk-medium);
+}
+.biz-link {
+  display: block;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 14em;
+  white-space: nowrap;
+  min-height: var(--afk-control);
+}
+.biz-link:hover,
+.biz-actions button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.biz .detail-body h3 {
+  margin: calc(var(--afk-gap) + 8px) 0 8px;
+}
+.biz .detail-body h3:first-child {
+  margin-top: 0;
+}
+.biz .detail-body p {
+  overflow-wrap: anywhere;
+}
+.biz-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 8px;
+  border-bottom: 1px solid var(--border);
+  padding: 6px 0;
+}
+.biz-row > div:nth-child(3) {
+  font-size: var(--afk-small);
+  overflow-wrap: anywhere;
+}
+.biz-actions {
+  justify-self: end;
+  gap: 12px;
+}
+.biz-actions button {
+  min-height: var(--afk-control);
+}
+.biz-receipt {
+  justify-content: space-between;
+}
+.biz progress {
+  width: 5em;
+  height: 6px;
+  appearance: none;
+  border: none;
+}
+.biz progress::-webkit-progress-bar {
+  background: var(--border);
+  border-radius: 4px;
+}
+.biz progress::-webkit-progress-value {
+  background: var(--primary);
+  border-radius: 4px;
+}
+.biz-subhead {
+  margin: 16px 0 8px;
+}
+.biz-subhead h3 {
+  margin: 0;
+}
+.biz-targets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19em), 1fr));
+  border-radius: var(--radius);
+  background: var(--border);
+  border: 1px solid var(--border);
+  gap: 1px;
+  overflow: hidden;
+}
+.biz-targets > * {
+  background: var(--background);
+  min-height: var(--afk-row);
+  padding: 6px var(--afk-gap);
+  overflow-wrap: anywhere;
+}
+.biz-targets label {
+  cursor: pointer;
+}
+.biz-targets label:has(:checked) {
+  background: color-mix(in srgb, var(--primary) 7%, var(--background));
+}
+.biz-targets label:has(:disabled) {
+  color: var(--muted-foreground);
+  cursor: default;
+}
+.biz-targets span {
+  margin-inline-start: auto;
+  white-space: nowrap;
+  font-size: var(--afk-small);
+}
+.biz-targets input {
+  accent-color: var(--primary);
+}
+@container (max-width:560px) {
+  .biz-levels {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+.biz-levels button {
+  padding: 0 12px;
+  min-height: var(--afk-control);
+  border-radius: var(--radius);
+}
+.biz-levels button:hover {
+  background: var(--muted);
+}
+.biz-levels button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--primary) 10%, var(--background));
+  color: var(--foreground);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--primary) 18%, transparent);
+}
+.biz-days {
+  --line: 1px solid var(--border);
+  padding-top: var(--afk-gap);
+  font-size: var(--afk-small);
+  grid-auto-columns: minmax(3em, 1fr);
+}
+.biz-days .trend-plot {
+  height: 64px;
+}
+.biz-days .trend-stack {
+  width: min(58%, 48px);
+}
+.biz-days .trend-done {
+  background: light-dark(#008568, #47d8ac);
+}
+.biz-days .trend-wait {
+  background: light-dark(#c63445, #ff8895);
+}
+@container (max-width:740px) {
+  .biz-head {
+    padding-top: var(--afk-gap);
+    gap: 0;
+  }
+  .biz-head .kit-metrics {
+    width: 100%;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .biz-head .kit-metrics button {
+    padding-block: 8px;
+    gap: 4px;
+  }
+  .biz-head .kit-status {
+    gap: 4px;
+  }
+  .biz-layout {
+    display: block;
+  }
+  .biz-facet {
+    width: 100%;
+    border: 0;
+    padding: 0 0 var(--afk-gap);
+  }
+  .biz-facet .kit-facets {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16em), 1fr));
+  }
+  .biz-facet .kit-facets button {
+    min-height: 32px;
+  }
+}

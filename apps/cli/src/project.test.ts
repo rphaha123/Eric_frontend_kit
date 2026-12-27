@@ -7,6 +7,15 @@ test("standalone project ships source and license without workspace dependencies
   expect(files["src/query-bar.tsx"]).toContain('from "./button"');
   expect(files["src/create-page.tsx"]).toContain('from "./button"');
   expect(files["src/column-filters.ts"]).toContain("function columnFilters");
+  for (const name of [
+    "business-list.tsx",
+    "daily-trend.tsx",
+    "example-data.ts",
+    "examples.tsx",
+    "examples.css",
+  ])
+    expect(Object.keys(files)).toContain("src/" + name);
+  expect(files["src/main.tsx"]).toContain("Operations");
   expect(files["LICENSE.shadcn.md"]).toContain("MIT License");
   expect(JSON.parse(files["frontend-kit.json"])).toEqual(input);
   expect(files["tokens.css"]).toContain("--afk-mode: dark");

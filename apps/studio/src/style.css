@@ -3,6 +3,7 @@
 @import "../../../packages/ui/src/fonts.css";
 @import "../../../packages/ui/src/orders.css";
 @import "../../../packages/ui/src/equipment.css";
+@import "../../../packages/ui/src/examples.css";
 @source "../../../packages/ui/src";
 body {
   margin: 0;

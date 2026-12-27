@@ -76,4 +76,6 @@ pnpm test:e2e
 
 [DataTable 与 QueryBar 使用指南](docs/data-table.md) 包含供应商列表的最小接入示例。采购订单与设备台账都支持新增和按列组合查询，每行最多四项。打开“筛选”，将订单状态设为“待审核”即可核单。示例新增记录刷新后清除。两页均提供列设置、本地常用视图和 CSV 导出。
 
-[四个界面的功能拆解、组件边界与验收路径](docs/component-design.md)。在页面预览工具栏的业务示例中切换采购订单和设备台账。独立应用也可以通过 `?example=equipment` 打开台账。
+[四个界面的功能拆解、组件边界与验收路径](docs/component-design.md)。在页面预览工具栏的「业务示例」中切换七个页面。独立应用默认打开采购订单，通过 `?example=equipment` 打开设备台账。
+
+[五个管理示例与操作截图](docs/business-examples.md) 涵盖租户管理、策略下发、资产管理、告警处置和审计日志。将 `example` 参数分别设为 `tenants`、`policies`、`assets`、`alerts` 或 `audit` 即可直接打开。

@@ -28,7 +28,7 @@ import { css } from "@afk/core";
 import { useRef, useEffect, useState, type CSSProperties } from "react";
 import { createRoot } from "react-dom/client";
 import { resolve, config, options, type Config } from "@afk/core";
-import { Orders, Equipment } from "@afk/ui";
+import { Orders, Equipment, examples, isExample, Operations } from "@afk/ui";
 import "./style.css";
 
 const labels = {
@@ -156,11 +156,10 @@ function Studio() {
       return;
     apply({ version: 1, preset });
   }
-  const [sample, choose] = useState(() =>
-    new URLSearchParams(location.search).get("example") === "equipment"
-      ? "equipment"
-      : "orders",
-  );
+  const [sample, choose] = useState(() => {
+    const key = new URLSearchParams(location.search).get("example");
+    return key === "equipment" || isExample(key) ? key : "orders";
+  });
   const [tab, view] = useState("页面预览");
   const [width, resize] = useState(0);
   const [collapsed, toggle] = useState(false);
@@ -469,10 +468,23 @@ function Studio() {
               aria-label="业务示例"
               className="sample"
               value={sample}
-              onChange={(e) => choose(e.target.value)}
+              onChange={(e) => {
+                const key = e.target.value;
+                if (key === "orders" || key === "equipment" || isExample(key)) {
+                  choose(key);
+                  const url = new URL(location.href);
+                  url.searchParams.set("example", key);
+                  history.replaceState(null, "", url);
+                }
+              }}
             >
               <option value="orders">采购订单</option>
               <option value="equipment">设备台账</option>
+              {Object.entries(examples).map(([key, title]) => (
+                <option key={key} value={key}>
+                  {title}
+                </option>
+              ))}
             </select>
           ) : (
             <strong>
@@ -561,6 +573,7 @@ function Studio() {
             <div hidden={sample !== "equipment"}>
               <Equipment />
             </div>
+            <Operations active={isExample(sample) ? sample : null} />
           </div>
           {tab !== "页面预览" && <pre>{code}</pre>}
         </div>

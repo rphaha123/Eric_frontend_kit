@@ -20,7 +20,9 @@ export type CreateField = {
   stage?: string;
   required?: boolean;
   type?: "text" | "number" | "date";
-  options?: readonly string[];
+  options?:
+    | readonly string[]
+    | ((values: Readonly<Record<string, string>>) => readonly string[]);
   defaultValue?: string;
   min?: number | string;
   minField?: string;
@@ -125,6 +127,9 @@ function FieldError({
 }
 
 export function CreatePage<T>({
+  submitLabel = "保存",
+  children,
+  submitDisabled = false,
   title,
   help,
   columns,
@@ -133,6 +138,9 @@ export function CreatePage<T>({
   onSave,
 }: {
   title: string;
+  submitLabel?: string;
+  children?: React.ReactNode;
+  submitDisabled?: boolean;
   help?: string;
   columns: DataColumn<T>[];
   source: readonly T[];
@@ -183,6 +191,7 @@ export function CreatePage<T>({
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
+          if (last && submitDisabled) return;
           const invalid = e.currentTarget.querySelector<
             HTMLInputElement | HTMLSelectElement
           >(":invalid");
@@ -221,7 +230,7 @@ export function CreatePage<T>({
                     label,
                     placeholder,
                     required,
-                    options,
+                    options: choices,
                     type = "text",
                     defaultValue,
                     min,
@@ -232,12 +241,15 @@ export function CreatePage<T>({
                   }) => {
                     const issue =
                       error?.control.name === key ? error.message : null;
+                    const options =
+                      typeof choices === "function" ? choices(values) : choices;
+                    const value = values[key] ?? defaultValue ?? "";
                     const props = {
                       "aria-invalid": issue ? true : undefined,
                       "aria-describedby": issue ? id + "-error" : undefined,
                       name: key,
                       required,
-                      value: values[key] ?? defaultValue ?? "",
+                      value: options && !options.includes(value) ? "" : value,
                       onChange: (
                         e: React.ChangeEvent<
                           HTMLInputElement | HTMLSelectElement
@@ -291,6 +303,7 @@ export function CreatePage<T>({
               </div>
             </section>
           ))}
+          {children}
         </div>
         {error && (
           <FieldError
@@ -324,9 +337,9 @@ export function CreatePage<T>({
             上一步
           </Button>
         )}
-        <Button form={id} type="submit">
+        <Button form={id} type="submit" disabled={last && submitDisabled}>
           {last ? (
-            "保存"
+            submitLabel
           ) : (
             <>
               下一步

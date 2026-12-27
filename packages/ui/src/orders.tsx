@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 
 import { columnFilters } from "./column-filters";
 import { CreatePage, useCreatePage } from "./create-page";
@@ -11,7 +11,8 @@ import {
 import { QueryBar, type Query } from "./query-bar";
 import { DetailDrawer } from "./detail-drawer";
 import { StatusText } from "./records";
-import { HelpTip, TooltipButton } from "./help-tip";
+import { DailyTrend } from "./daily-trend";
+import { HelpTip } from "./help-tip";
 
 const rows = [
   ["江南精密制造", "待审核", 12480, "陈明远"],
@@ -61,16 +62,6 @@ function Summary({
   query: Query;
   selectDates: (start: string, end: string) => void;
 }) {
-  const [drag, setDrag] = useState<{ anchor: number; target: number } | null>(
-    null,
-  );
-  const skipClick = useRef(false);
-  const start = drag ? dates[Math.min(drag.anchor, drag.target)] : query.start;
-  const end = drag ? dates[Math.max(drag.anchor, drag.target)] : query.end;
-  function choose(first: string, last: string) {
-    const same = query.start === first && query.end === last;
-    selectDates(same ? "" : first, same ? "" : last);
-  }
   const pending = matches.filter((r) => r.state === "待审核").length;
   const total = matches.reduce((sum, r) => sum + r.amount, 0);
   const bars = dates.map((date) => {
@@ -82,9 +73,15 @@ function Summary({
       else waiting += order.amount;
     }
     const label = date.slice(5).replace("-", "/");
-    return { date, label, done, waiting, amount: done + waiting };
+    return {
+      date,
+      lower: done,
+      upper: waiting,
+      title: label + " 合计 " + money(done + waiting) + " 元",
+      description: `已完成 ${money(done)} 元，待审核 ${money(waiting)} 元`,
+    };
   });
-  const peak = Math.max(1, ...bars.map((bar) => bar.amount));
+
   return (
     <div className="metrics">
       <div className="order-total">
@@ -97,84 +94,12 @@ function Summary({
         </h2>
         采购金额（元）<strong>{money(total)}</strong>
       </div>
-      <figure
-        aria-label="每日采购金额（元）"
-        className="trend"
-        onKeyDown={(event) => {
-          if (event.key === "Escape" && drag) {
-            skipClick.current = true;
-            setDrag(null);
-          }
-        }}
-      >
-        {bars.map(({ date, label, done, waiting, amount }, index) => (
-          <TooltipButton
-            key={date}
-            aria-pressed={Boolean(start || end) && inRange(date, start, end)}
-            onPointerDown={(event) => {
-              if (!event.isPrimary || event.button !== 0) return;
-              skipClick.current = false;
-              const button = event.currentTarget;
-              button.setPointerCapture(event.pointerId);
-              setDrag({ anchor: index, target: index });
-            }}
-            onPointerMove={(event) => {
-              if (
-                !drag ||
-                !event.currentTarget.hasPointerCapture(event.pointerId)
-              )
-                return;
-              const box = event.currentTarget.getBoundingClientRect();
-              const target = Math.max(
-                0,
-                Math.min(
-                  dates.length - 1,
-                  index + Math.floor((event.clientX - box.left) / box.width),
-                ),
-              );
-              if (target !== drag.target) setDrag({ ...drag, target });
-            }}
-            onPointerUp={(event) => {
-              if (!drag || !event.isPrimary) return;
-              if (drag.target !== drag.anchor) {
-                skipClick.current = true;
-                choose(start, end);
-              }
-              setDrag(null);
-            }}
-            onLostPointerCapture={() => setDrag(null)}
-            onPointerCancel={() => setDrag(null)}
-            onClick={(event) => {
-              if (skipClick.current && event.detail !== 0) return;
-              if (event.shiftKey && query.start) {
-                const [from, to] = [query.start, date].sort();
-                choose(from, to);
-              } else choose(date, date);
-            }}
-            className="trend-period"
-            label={label + " 合计 " + money(amount) + " 元"}
-            text={`已完成 ${money(done)} 元，待审核 ${money(waiting)} 元`}
-          >
-            <span className="trend-plot">
-              <span className="trend-sum">
-                {amount.toLocaleString("en-US")}
-              </span>
-              <span
-                className="trend-stack"
-                style={{ height: (amount / peak) * 100 + "%" }}
-              >
-                {waiting > 0 && (
-                  <span className="trend-wait" style={{ flex: waiting }} />
-                )}
-                {done > 0 && (
-                  <span className="trend-done" style={{ flex: done }} />
-                )}
-              </span>
-            </span>
-            <span className="trend-date">{label}</span>
-          </TooltipButton>
-        ))}
-      </figure>
+      <DailyTrend
+        caption="每日采购金额（元）"
+        bars={bars}
+        query={query}
+        selectDates={selectDates}
+      />
       <div className="order-counts">
         <div>
           <i className="trend-done" />
