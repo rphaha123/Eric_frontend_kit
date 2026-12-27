@@ -106,11 +106,19 @@ test("按列组合筛选，区间可纠错，收起后单独清除", async ({ pa
   await t.getByLabel("筛选", { exact: true }).click();
   const fields = t.locator(".qb-field");
   await expect(fields).toHaveCount(6);
-  expect(
-    await fields.evaluateAll(
-      (nodes) => new Set(nodes.map((n) => n.getBoundingClientRect().top)).size,
-    ),
-  ).toBe(2);
+  const rowSizes = () =>
+    fields.evaluateAll((nodes) => {
+      const rows = new Map<number, number>();
+      for (const node of nodes) {
+        const top = node.getBoundingClientRect().top;
+        rows.set(top, (rows.get(top) ?? 0) + 1);
+      }
+      return [...rows.values()];
+    });
+  expect(await rowSizes()).toEqual([4, 2]);
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await rowSizes()).toEqual([1, 1, 1, 1, 1, 1]);
+  await page.setViewportSize({ width: 1500, height: 940 });
   await t.getByLabel("供应商", { exact: true }).fill("江南");
   await t.getByLabel("金额（元）下限").fill("12480");
   await t.getByLabel("金额（元）上限").fill("12479");

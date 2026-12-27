@@ -202,6 +202,12 @@ export function Equipment() {
     })),
   ];
   const filters = columnFilters(columns, devices);
+  const memoryEnd = filters.fields.findIndex((f) => f.id === "memory.max");
+  filters.fields.splice(memoryEnd + 1, 0, {
+    id: "resource",
+    label: "高负载指标",
+    options: ["CPU", "内存"],
+  });
   const base = { ...query, region: "", state: "" };
   const found = devices.filter(
     (r) =>
@@ -299,10 +305,7 @@ export function Equipment() {
             query={query}
             onChange={change}
             onCreate={() => create(true)}
-            fields={[
-              ...filters.fields,
-              { id: "resource", label: "高负载指标", options: ["CPU", "内存"] },
-            ]}
+            fields={filters.fields}
           />
           {creating && (
             <CreateDialog
