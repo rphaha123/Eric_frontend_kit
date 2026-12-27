@@ -37,11 +37,34 @@
   font-size: var(--afk-small);
   color: var(--muted-foreground);
 }
+.eq-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.eq-title button {
+  display: grid;
+  place-items: center;
+  width: var(--afk-control);
+  height: var(--afk-control);
+  border-radius: var(--radius);
+  color: var(--muted-foreground);
+}
+.eq-title button:is(:hover, :focus-visible) {
+  background: var(--muted);
+  color: var(--foreground);
+}
 .eq-layout {
   display: grid;
-  grid-template-columns: 19% minmax(0, 1fr);
+  grid-template-columns: calc(max(170px, 11em) + var(--afk-gap) + 1px) minmax(
+      0,
+      1fr
+    );
   padding-top: var(--afk-gap);
-  gap: calc(var(--afk-gap) + 6px);
+  gap: var(--afk-gap);
+}
+.eq-distribution[hidden] + .eq-results {
+  grid-column: 1 / -1;
 }
 .eq-distribution {
   --facet-inset: 8px;
@@ -124,6 +147,13 @@
   padding: 32px 0;
 }
 @container (max-width:850px) {
+  .eq-title button {
+    min-width: 36px;
+    min-height: 36px;
+  }
+  .eq-title button svg {
+    transform: rotate(90deg);
+  }
   .eq-layout {
     display: block;
   }

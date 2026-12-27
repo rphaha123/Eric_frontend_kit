@@ -1,5 +1,6 @@
 import { HelpTip } from "./help-tip";
-import { useState } from "react";
+import { useId, useState } from "react";
+import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { DataTable, RecordActions, useDataTable } from "./data-table";
 import { QueryBar, type Query } from "./query-bar";
 import { DetailDrawer } from "./detail-drawer";
@@ -106,6 +107,10 @@ function history(device: (typeof devices)[number]) {
   ];
 }
 export function Equipment() {
+  const panelId = useId();
+  const [regionsOpen, setRegionsOpen] = useState(true);
+  const toggleLabel = regionsOpen ? "收起地域筛选" : "展开地域筛选";
+  const ToggleIcon = regionsOpen ? PanelLeftClose : PanelLeftOpen;
   const [query, change] = useState<Query>({});
   const region = query.region ?? "",
     state = query.state || "全部";
@@ -192,7 +197,19 @@ export function Equipment() {
   return (
     <article className="equipment">
       <header>
-        <h2>设备台账</h2>
+        <div className="eq-title">
+          <button
+            type="button"
+            aria-expanded={regionsOpen}
+            aria-controls={panelId}
+            title={toggleLabel}
+            aria-label={toggleLabel}
+            onClick={() => setRegionsOpen((open) => !open)}
+          >
+            <ToggleIcon size={16} aria-hidden="true" />
+          </button>
+          <h2>设备台账</h2>
+        </div>
         <MetricFilter
           label="设备状态"
           value={state}
@@ -215,13 +232,13 @@ export function Equipment() {
         />
       </header>
       <div className="eq-layout">
-        <section className="eq-distribution">
+        <section id={panelId} className="eq-distribution" hidden={!regionsOpen}>
           <div className="eq-region-heading">
             <h3 className="kit-with-help">
               地域分布
               <HelpTip
                 label="地域分布"
-                text="占比按当前状态、搜索和指标条件下的全部地域计算。选择城市只缩小右侧列表范围。"
+                text="占比按当前状态、搜索和指标条件下的全部地域计算。选择城市可筛选设备，收起面板后条件仍然生效。"
               />
             </h3>
             <small>共 {states.length} 台</small>

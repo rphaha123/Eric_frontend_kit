@@ -247,3 +247,44 @@ test("键盘切换表头时，控件不会被冻结列遮挡", async ({ page }) 
     }
   }
 });
+test("专注模式收起地域栏释放全宽，保留筛选、排序和焦点", async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 900 });
+  await page.getByLabel("专注模式", { exact: true }).click();
+  const t = page.locator(".equipment");
+  const panel = t.locator(".eq-distribution");
+  const grid = t.locator(".dt-scroll");
+  const toggle = t.locator(".eq-title button");
+  expect((await panel.boundingBox())!.width).toBeLessThan(200);
+  await panel.getByText("上海").click();
+  await t.getByRole("button", { name: "CPU (%)", exact: true }).click();
+  const before = await t.locator("tbody tr").allTextContents();
+  const initial = (await grid.boundingBox())!.width;
+  await toggle.press("Enter");
+  await expect(toggle).toBeFocused();
+  await expect(toggle).toHaveAccessibleName("展开地域筛选");
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(panel).toBeHidden();
+  expect((await grid.boundingBox())!.width).toBeGreaterThan(initial);
+  expect((await grid.boundingBox())!.width).toEqual(
+    (await t.locator(".eq-layout").boundingBox())!.width,
+  );
+  expect(await t.locator("tbody tr").allTextContents()).toEqual(before);
+  await toggle.press("Space");
+  await expect(panel.getByRole("button", { name: /上海/ })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await toggle.click();
+  await t.getByText("清空条件").click();
+  await expect(t.locator("tbody tr")).toHaveCount(9);
+  await expect(panel).toBeHidden();
+});
+test("手机收起地域筛选后列表上移，点按可再次展开", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const results = page.locator(".eq-results");
+  const top = (await results.boundingBox())!.y;
+  await page.getByLabel("收起地域筛选").click();
+  expect((await results.boundingBox())!.y).toBeLessThan(top);
+  await page.getByLabel("展开地域筛选").click();
+  await expect(page.locator(".kit-facets")).toBeVisible();
+});
