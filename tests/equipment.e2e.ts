@@ -288,3 +288,46 @@ test("手机收起地域筛选后列表上移，点按可再次展开", async ({
   await page.getByLabel("展开地域筛选").click();
   await expect(page.locator(".kit-facets")).toBeVisible();
 });
+test("宽表到达左右边界后继续横滚，冻结列与表头保持原位", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 540 });
+  const grid = page.locator(".equipment .dt-scroll");
+  await page.evaluate(() => document.fonts.ready);
+  await grid.hover();
+  const max = await grid.evaluate((el) => el.scrollWidth - el.clientWidth);
+  expect(max).toBeGreaterThan(0);
+  await expect(grid).toHaveCSS("overscroll-behavior-x", "none", {
+    timeout: 1000,
+  });
+  for (const direction of [1, -1]) {
+    await page.mouse.wheel(direction * (max + 100), 0);
+    const edge = direction === 1 ? max : 0;
+    await expect(grid).toHaveJSProperty("scrollLeft", edge);
+    const positions = () =>
+      grid.evaluate((el) =>
+        [
+          "thead th:first-child",
+          "thead th:last-child",
+          "tbody td:first-child",
+          "tbody td:last-child",
+        ].map(
+          (selector) => el.querySelector(selector)!.getBoundingClientRect().x,
+        ),
+      );
+    const before = await positions();
+    for (let i = 0; i < 3; i++) {
+      await page.mouse.wheel(direction * 280, 0);
+      await page.evaluate(
+        () =>
+          new Promise<void>((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+          ),
+      );
+      expect(await positions()).toEqual(before);
+      await expect(grid).toHaveJSProperty("scrollLeft", edge);
+    }
+  }
+  await page.mouse.wheel(0, 60);
+  await expect
+    .poll(() => grid.evaluate((el) => el.scrollTop))
+    .toBeGreaterThan(0);
+});

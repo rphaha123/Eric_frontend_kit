@@ -144,6 +144,7 @@
 }
 .dt-scroll {
   overflow: auto;
+  overscroll-behavior-x: none;
   isolation: isolate;
   max-height: 70dvh;
   scroll-padding: var(--afk-row) 10rem 0 11rem;
