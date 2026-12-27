@@ -568,10 +568,18 @@
 .create-grid select {
   cursor: pointer;
 }
+.create-drawer .kit-create {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  padding-block: calc(var(--afk-gap) + 2px);
+}
 .create-drawer .create-body {
   container-type: inline-size;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   scroll-padding-block: 16px;
-  padding-block: calc(var(--afk-gap) + 2px);
 }
 .create-body section + section {
   margin-top: calc(var(--afk-gap) + 4px);
@@ -597,7 +605,6 @@
   cursor: text;
 }
 .create-grid label > span:first-child {
-  grid-row: 1 / 3;
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -652,11 +659,17 @@
 .create-grid .create-value:has([aria-invalid]) {
   box-shadow: inset 0 -2px light-dark(#a12723, #ffaba7);
 }
-.create-grid [role="alert"] {
-  grid-column: 2;
-  padding: 3px 10px 5px;
+.create-error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  margin-top: 10px;
   color: light-dark(#a12723, #ffaba7);
   font-size: var(--afk-small);
+}
+.create-error svg {
+  flex-shrink: 0;
 }
 .create-grid option {
   background: var(--background);

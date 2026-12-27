@@ -1,5 +1,5 @@
 import { useMemo, useId, useLayoutEffect, useRef, useState } from "react";
-import { ArrowRight, ChevronDown } from "lucide-react";
+import { ArrowRight, ChevronDown, CircleAlert } from "lucide-react";
 import { HelpTip } from "./help-tip";
 import { SideDrawer } from "./detail-drawer";
 import { Button } from "./button";
@@ -53,24 +53,31 @@ export function createStages<T>(
   }));
 }
 
-function fieldError(control: HTMLInputElement | HTMLSelectElement) {
+function fieldError(
+  control: HTMLInputElement | HTMLSelectElement,
+  label: string,
+) {
   const v = control.validity;
-  if (v.badInput) return "请检查输入格式";
-  if (control instanceof HTMLSelectElement) return "请选择一项";
-  if (v.valueMissing || v.patternMismatch) return "请填写此项";
+  if (v.badInput) return "请检查" + label + "的输入格式";
+  if (control instanceof HTMLSelectElement) return "请选择" + label;
+  if (v.valueMissing || v.patternMismatch) return "请填写" + label;
   if (v.rangeUnderflow)
     return (
-      (control.type === "date" ? "日期不能早于 " : "最小值为 ") + control.min
+      label +
+      (control.type === "date" ? "日期不能早于 " : "最小值为 ") +
+      control.min
     );
   if (v.rangeOverflow)
     return (
-      (control.type === "date" ? "日期不能晚于 " : "最大值为 ") + control.max
+      label +
+      (control.type === "date" ? "日期不能晚于 " : "最大值为 ") +
+      control.max
     );
   if (v.stepMismatch)
     return control.step === "0.01"
-      ? "最多保留两位小数"
-      : "请按 " + control.step + " 的间隔填写";
-  return "请检查输入格式";
+      ? label + "最多保留两位小数"
+      : label + "请按 " + control.step + " 的间隔填写";
+  return "请检查" + label + "的输入格式";
 }
 
 export function CreatePage<T>({
@@ -94,7 +101,7 @@ export function CreatePage<T>({
   const [error, report] = useState<{ field: string; message: string } | null>(
     null,
   );
-  const body = useRef<HTMLFormElement>(null);
+  const body = useRef<HTMLDivElement>(null);
   const stages = useMemo(
     () => createStages(columns, source),
     [columns, source],
@@ -123,9 +130,8 @@ export function CreatePage<T>({
     >
       <form
         id={id}
-        className="kit-create detail-body create-body"
+        className="kit-create detail-body"
         aria-label={title}
-        ref={body}
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
@@ -133,7 +139,14 @@ export function CreatePage<T>({
             HTMLInputElement | HTMLSelectElement
           >(":invalid");
           if (invalid) {
-            report({ field: invalid.name, message: fieldError(invalid) });
+            const label =
+              stages[step].sections
+                .flatMap(([, fields]) => fields)
+                .find((f) => f.id === invalid.name)?.label ?? invalid.name;
+            report({
+              field: invalid.name,
+              message: fieldError(invalid, label),
+            });
             invalid.focus();
             return;
           }
@@ -149,90 +162,93 @@ export function CreatePage<T>({
           }
         }}
       >
-        {stages[step].sections.map(([section, fields]) => (
-          <section key={section}>
-            {section && <h3>{section}</h3>}
-            <div className="create-grid">
-              {fields.map(
-                ({
-                  id: key,
-                  label,
-                  placeholder,
-                  required,
-                  options,
-                  type = "text",
-                  defaultValue,
-                  min,
-                  minField,
-                  max,
-                  step: increment,
-                  maxLength,
-                }) => {
-                  const issue = error?.field === key ? error.message : null;
-                  const props = {
-                    "aria-invalid": issue ? true : undefined,
-                    "aria-describedby": issue ? id + "-error" : undefined,
-                    name: key,
+        <div ref={body} className="create-body">
+          {stages[step].sections.map(([section, fields]) => (
+            <section key={section}>
+              {section && <h3>{section}</h3>}
+              <div className="create-grid">
+                {fields.map(
+                  ({
+                    id: key,
+                    label,
+                    placeholder,
                     required,
-                    value: values[key] ?? defaultValue ?? "",
-                    onChange: (
-                      e: React.ChangeEvent<
-                        HTMLInputElement | HTMLSelectElement
-                      >,
-                    ) => {
-                      set({ ...values, [key]: e.target.value });
-                      if (issue) report(null);
-                    },
-                  };
-                  return (
-                    <label key={key}>
-                      <span>
-                        {label}
-                        {required && <b aria-hidden="true">*</b>}
-                      </span>
-                      <span className="create-value">
-                        {options ? (
-                          <>
-                            <select {...props}>
-                              <option value="">请选择</option>
-                              {options.map((o) => (
-                                <option key={o}>{o}</option>
-                              ))}
-                            </select>
-                            <ChevronDown size={16} aria-hidden="true" />
-                          </>
-                        ) : (
-                          <input
-                            {...props}
-                            type={type}
-                            placeholder={placeholder}
-                            pattern={
-                              type === "text" && required
-                                ? ".*\\S.*"
-                                : undefined
-                            }
-                            maxLength={maxLength}
-                            min={(minField && values[minField]) || min}
-                            max={max}
-                            step={
-                              increment ??
-                              (type === "number" ? "any" : undefined)
-                            }
-                          />
-                        )}
-                      </span>
-                      {issue && (
-                        <span role="alert" id={id + "-error"}>
-                          {issue}
+                    options,
+                    type = "text",
+                    defaultValue,
+                    min,
+                    minField,
+                    max,
+                    step: increment,
+                    maxLength,
+                  }) => {
+                    const issue = error?.field === key ? error.message : null;
+                    const props = {
+                      "aria-invalid": issue ? true : undefined,
+                      "aria-describedby": issue ? id + "-error" : undefined,
+                      name: key,
+                      required,
+                      value: values[key] ?? defaultValue ?? "",
+                      onChange: (
+                        e: React.ChangeEvent<
+                          HTMLInputElement | HTMLSelectElement
+                        >,
+                      ) => {
+                        set({ ...values, [key]: e.target.value });
+                        if (issue) report(null);
+                      },
+                    };
+                    return (
+                      <label key={key}>
+                        <span>
+                          {label}
+                          {required && <b aria-hidden="true">*</b>}
                         </span>
-                      )}
-                    </label>
-                  );
-                },
-              )}
-            </div>
-          </section>
-        ))}
+                        <span className="create-value">
+                          {options ? (
+                            <>
+                              <select {...props}>
+                                <option value="">请选择</option>
+                                {options.map((o) => (
+                                  <option key={o}>{o}</option>
+                                ))}
+                              </select>
+                              <ChevronDown size={16} aria-hidden="true" />
+                            </>
+                          ) : (
+                            <input
+                              {...props}
+                              type={type}
+                              placeholder={placeholder}
+                              pattern={
+                                type === "text" && required
+                                  ? ".*\\S.*"
+                                  : undefined
+                              }
+                              maxLength={maxLength}
+                              min={(minField && values[minField]) || min}
+                              max={max}
+                              step={
+                                increment ??
+                                (type === "number" ? "any" : undefined)
+                              }
+                            />
+                          )}
+                        </span>
+                      </label>
+                    );
+                  },
+                )}
+              </div>
+            </section>
+          ))}
+        </div>
+        {error && (
+          <div role="alert" className="create-error" id={id + "-error"}>
+            <CircleAlert aria-hidden="true" size={15} />
+            {error.message}
+          </div>
+        )}
       </form>
       <footer className="create-actions">
         {stages.length > 1 && (
