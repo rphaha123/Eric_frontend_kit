@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState, type ReactNode, type ButtonHTMLAttributes } from "react";
 import { CircleHelp } from "lucide-react";
 import {
   autoUpdate,
@@ -27,7 +27,8 @@ export function TooltipButton({
   text,
   className,
   children,
-}: {
+  ...buttonProps
+}: ButtonHTMLAttributes<HTMLButtonElement> & {
   label: string;
   text: string;
   className: string;
@@ -64,7 +65,7 @@ export function TooltipButton({
         type="button"
         className={className}
         aria-label={label}
-        {...getReferenceProps()}
+        {...getReferenceProps(buttonProps)}
       >
         {children}
       </button>

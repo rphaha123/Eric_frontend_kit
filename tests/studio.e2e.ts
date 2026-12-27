@@ -208,46 +208,83 @@ test("字体和字重同步到表格与详情，可撤销、导出和恢复", as
   );
   await expect(page.getByRole("dialog")).toHaveCSS("font-weight", "400");
 });
-test("采购堆积图按金额分层，柱顶合计随筛选更新，零结果无残留", async ({
-  page,
-}) => {
+test("按日汇总，点击单日、取消和组合筛选", async ({ page }) => {
   await page.goto("/");
-  const chart = page.getByRole("figure", { name: "每两日采购金额（元）" });
+  const chart = page.getByRole("figure", { name: "每日采购金额（元）" });
   const totals = chart.locator(".trend-sum");
   await expect(totals).toHaveText([
-    "31,780",
-    "16,380",
-    "40,620",
-    "26,040",
-    "31,700",
-    "18,800",
+    "12,880",
+    "18,900",
+    "6,600",
+    "9,780",
+    "24,900",
+    "15,720",
+    "8,240",
+    "17,800",
+    "3,600",
+    "28,100",
+    "6,320",
+    "12,480",
   ]);
   const last = chart.getByRole("button").last();
-  const done = await last.locator(".trend-done").boundingBox();
-  const waiting = await last.locator(".trend-wait").boundingBox();
-  expect(done!.height / waiting!.height).toBeCloseTo(6320 / 12480, 2);
-  await last.hover();
-  await expect(page.getByRole("tooltip")).toContainText(
-    "已完成 6,320.00 元，待审核 12,480.00 元",
-  );
-  await page.keyboard.press("Escape");
+  await page.locator(".orders").getByLabel("下一页").click();
+  await last.click();
+  await expect(last).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".orders tbody tr")).toHaveCount(1);
+  await expect(page.locator(".order-total strong")).toHaveText("12,480.00");
+  await expect(page.locator(".qb-active button")).toHaveCount(2);
+  await last.click();
+  await expect(page.locator(".order-total strong")).toHaveText("165,320.00");
   await page.getByText("只看待审核").click();
-  await expect(totals).toHaveText(["0", "0", "0", "8,240", "3,600", "12,480"]);
   await expect(chart.locator(".trend-done")).toHaveCount(0);
+  await expect(chart.locator(".trend-wait")).toHaveCount(3);
   await page.getByLabel("搜索订单").fill("不存在");
-  await expect(totals).toHaveText(Array(6).fill("0"));
+  await expect(totals).toHaveText(Array(12).fill("0"));
   await expect(chart.locator(".trend-stack > span")).toHaveCount(0);
+});
+test("反向拖选跨日，起止日期与选区双向同步，单独清除日期", async ({ page }) => {
+  await page.goto("/");
+  await page.locator(".orders").getByLabel("筛选", { exact: true }).click();
+  await page.getByLabel("采购员", { exact: true }).selectOption("陈明远");
+  const buttons = page.locator(".trend-period");
+  const first = await buttons.nth(8).boundingBox(),
+    last = await buttons.last().boundingBox();
+  await page.mouse.move(last!.x + 20, last!.y + 50);
+  await page.mouse.down();
+  await page.mouse.move(first!.x + 20, first!.y + 50, { steps: 10 });
+  await expect(page.locator(".trend-period[aria-pressed=true]")).toHaveCount(4);
+  await page.mouse.up();
+  await expect(page.getByLabel("起始日期")).toHaveValue("2026-12-21");
+  await expect(page.getByLabel("截止日期")).toHaveValue("2026-12-24");
+  await expect(page.locator(".order-total strong")).toHaveText("16,080.00");
+  await page.getByLabel("截止日期").fill("2026-12-22");
+  await expect(page.locator(".trend-period[aria-pressed=true]")).toHaveCount(2);
+  await page.getByRole("button", { name: /日期 · 2026-12-21/ }).click();
+  await expect(page.getByLabel("采购员", { exact: true })).toHaveValue(
+    "陈明远",
+  );
+  await expect(page.locator(".trend-period[aria-pressed=true]")).toHaveCount(0);
 });
 test.describe("手机采购趋势", () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
-  test("默认字号展示完整六组金额，点按可核对分项", async ({ page }) => {
+  test("横向浏览后点按日期筛选当天", async ({ page }) => {
     await page.goto("/");
     const chart = page.locator(".trend");
-    await page.evaluate(() => document.fonts.ready);
-    expect(
-      await chart.evaluate((el) => el.scrollWidth - el.clientWidth),
-    ).toBeLessThanOrEqual(1);
     await chart.locator("button").last().tap();
     await expect(page.getByRole("tooltip")).toContainText("12,480.00");
+    await expect(page.locator(".order-total strong")).toHaveText("12,480.00");
+    await expect(page.locator(".orders summary")).toHaveCount(1);
   });
+});
+test("键盘选择日期时横轴位置稳定，Shift 可扩展范围", async ({ page }) => {
+  await page.goto("/");
+  const bars = page.locator(".trend-period");
+  await bars.first().waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  const before = await bars.nth(4).boundingBox();
+  await bars.nth(4).press("Enter");
+  expect((await bars.nth(4).boundingBox())!.x).toBeCloseTo(before!.x, 1);
+  await bars.nth(7).press("Shift+Enter");
+  await expect(page.locator(".trend-period[aria-pressed=true]")).toHaveCount(4);
+  await expect(page.locator(".orders tbody tr")).toHaveCount(4);
 });

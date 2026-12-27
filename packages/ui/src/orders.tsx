@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Filter } from "lucide-react";
 import { DataTable, RecordActions, useDataTable } from "./data-table";
 import { QueryBar, type Query } from "./query-bar";
@@ -31,27 +31,43 @@ const orders = rows.map(([name, state, amount, owner], i) => ({
 }));
 const money = (n: number) =>
   n.toLocaleString("en-US", { minimumFractionDigits: 2 });
-// Keep the time axis stable as filters change. Each sample day has one order.
 const dates = [...new Set(orders.map((order) => order.date))].sort();
-const periods = dates
-  .filter((_, index) => index % 2 === 0)
-  .map((start, index) => ({
-    start,
-    end: dates[index * 2 + 1] ?? start,
-  }));
-function Summary({ matches }: { matches: typeof orders }) {
+function inRange(date: string, start?: string, end?: string) {
+  return (!start || date >= start) && (!end || date <= end);
+}
+function Summary({
+  matches,
+  series,
+  query,
+  selectDates,
+}: {
+  matches: typeof orders;
+  series: typeof orders;
+  query: Query;
+  selectDates: (start: string, end: string) => void;
+}) {
+  const [drag, setDrag] = useState<{ anchor: number; target: number } | null>(
+    null,
+  );
+  const skipClick = useRef(false);
+  const start = drag ? dates[Math.min(drag.anchor, drag.target)] : query.start;
+  const end = drag ? dates[Math.max(drag.anchor, drag.target)] : query.end;
+  function choose(first: string, last: string) {
+    const same = query.start === first && query.end === last;
+    selectDates(same ? "" : first, same ? "" : last);
+  }
   const pending = matches.filter((r) => r.state === "待审核").length;
   const total = matches.reduce((sum, r) => sum + r.amount, 0);
-  const bars = periods.map(({ start, end }) => {
+  const bars = dates.map((date) => {
     let done = 0,
       waiting = 0;
-    for (const order of matches) {
-      if (order.date < start || order.date > end) continue;
+    for (const order of series) {
+      if (order.date !== date) continue;
       if (order.state === "已完成") done += order.amount;
       else waiting += order.amount;
     }
-    const label = start.slice(5).replace("-", "/") + "–" + end.slice(8);
-    return { label, done, waiting, amount: done + waiting };
+    const label = date.slice(5).replace("-", "/");
+    return { date, label, done, waiting, amount: done + waiting };
   });
   const peak = Math.max(1, ...bars.map((bar) => bar.amount));
   return (
@@ -60,10 +76,60 @@ function Summary({ matches }: { matches: typeof orders }) {
         <h2>采购订单</h2>
         采购金额（元）<strong>{money(total)}</strong>
       </div>
-      <figure aria-label="每两日采购金额（元）" className="trend">
-        {bars.map(({ label, done, waiting, amount }) => (
+      <figure
+        aria-label="每日采购金额（元）"
+        className="trend"
+        onKeyDown={(event) => {
+          if (event.key === "Escape" && drag) {
+            skipClick.current = true;
+            setDrag(null);
+          }
+        }}
+      >
+        {bars.map(({ date, label, done, waiting, amount }, index) => (
           <TooltipButton
-            key={label}
+            key={date}
+            aria-pressed={Boolean(start || end) && inRange(date, start, end)}
+            onPointerDown={(event) => {
+              if (!event.isPrimary || event.button !== 0) return;
+              skipClick.current = false;
+              const button = event.currentTarget;
+              button.setPointerCapture(event.pointerId);
+              setDrag({ anchor: index, target: index });
+            }}
+            onPointerMove={(event) => {
+              if (
+                !drag ||
+                !event.currentTarget.hasPointerCapture(event.pointerId)
+              )
+                return;
+              const box = event.currentTarget.getBoundingClientRect();
+              const target = Math.max(
+                0,
+                Math.min(
+                  dates.length - 1,
+                  index + Math.floor((event.clientX - box.left) / box.width),
+                ),
+              );
+              if (target !== drag.target) setDrag({ ...drag, target });
+            }}
+            onPointerUp={(event) => {
+              if (!drag || !event.isPrimary) return;
+              if (drag.target !== drag.anchor) {
+                skipClick.current = true;
+                choose(start, end);
+              }
+              setDrag(null);
+            }}
+            onLostPointerCapture={() => setDrag(null)}
+            onPointerCancel={() => setDrag(null)}
+            onClick={(event) => {
+              if (skipClick.current && event.detail !== 0) return;
+              if (event.shiftKey && query.start) {
+                const [from, to] = [query.start, date].sort();
+                choose(from, to);
+              } else choose(date, date);
+            }}
             className="trend-period"
             label={label + " 合计 " + money(amount) + " 元"}
             text={`已完成 ${money(done)} 元，待审核 ${money(waiting)} 元`}
@@ -105,12 +171,10 @@ export function Orders({ limit = 6 }: { limit?: number }) {
   const [query, change] = useState<Query>({});
   const [selected, select] = useState<number | null>(null);
   const pending = query.state === "待审核";
-  const matches = orders.filter(
+  const series = orders.filter(
     (r) =>
       (!query.state || r.state === query.state) &&
       (!query.owner || r.owner === query.owner) &&
-      (!query.start || r.date >= query.start) &&
-      (!query.end || r.date <= query.end) &&
       (!query.amount ||
         (query.amount === "一万元及以上"
           ? r.amount >= 10000
@@ -119,6 +183,7 @@ export function Orders({ limit = 6 }: { limit?: number }) {
         v.toLowerCase().includes(query.search?.trim().toLowerCase() ?? ""),
       ),
   );
+  const matches = series.filter((r) => inRange(r.date, query.start, query.end));
   function open(id: string) {
     select(model.results.findIndex((r) => r.id === id));
   }
@@ -189,10 +254,18 @@ export function Orders({ limit = 6 }: { limit?: number }) {
   const current = selected === null ? null : model.results[selected];
   return (
     <article className="orders">
-      <Summary matches={matches} />
+      <Summary
+        matches={matches}
+        series={series}
+        query={query}
+        selectDates={(start, end) => {
+          model.first();
+          change({ ...query, start, end });
+        }}
+      />
       <QueryBar
         title="订单明细"
-        help="搜索订单号、供应商或采购员。上方金额和笔数随筛选条件更新，包含所有匹配页。"
+        help="点击柱形筛选当天，拖选连续日期，再点同一天可取消单日筛选。柱高保留各日金额，汇总和明细按选区更新。"
         model={model}
         searchLabel="搜索订单"
         placeholder="订单号、供应商或采购员"

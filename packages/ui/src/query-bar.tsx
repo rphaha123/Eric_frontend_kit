@@ -50,6 +50,8 @@ export function QueryBar<T>({
   const id = useId();
   const { table } = model;
   const active = fields.filter((f) => query[f.id]);
+  const rangeEnd = (f: QueryField) =>
+    "maxField" in f && f.maxField && query[f.maxField] ? f.maxField : undefined;
   const tools = [
     ["columns", "显示列", Columns3],
     ["export", "导出 CSV", Download],
@@ -361,16 +363,35 @@ export function QueryBar<T>({
       {dateError && <span role="alert">{dateError}</span>}
       {(active.length > 0 || query.search) && (
         <div className="qb-active">
-          {active.map((f) => (
-            <button
-              type="button"
-              key={f.id}
-              onClick={() => change({ ...query, [f.id]: "" })}
-            >
-              {f.label} · {query[f.id]}
-              <X size={14} />
-            </button>
-          ))}
+          {active.map((f) => {
+            if (
+              "minField" in f &&
+              f.minField &&
+              active.some(
+                (other) => other.id === f.minField && rangeEnd(other) === f.id,
+              )
+            )
+              return null;
+            const endId = rangeEnd(f);
+            const end = endId ? query[endId] : "";
+            return (
+              <button
+                type="button"
+                key={f.id}
+                onClick={() =>
+                  change({
+                    ...query,
+                    [f.id]: "",
+                    ...(endId ? { [endId]: "" } : {}),
+                  })
+                }
+              >
+                {endId ? "日期" : f.label} · {query[f.id]}
+                {end && end !== query[f.id] ? " 至 " + end : ""}
+                <X size={14} />
+              </button>
+            );
+          })}
           <button type="button" onClick={() => change({})}>
             <RotateCcw size={14} />
             清空条件
