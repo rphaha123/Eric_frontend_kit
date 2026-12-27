@@ -89,6 +89,12 @@ importers:
       '@floating-ui/react':
         specifier: ^0.27.20
         version: 0.27.20(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@fontsource-variable/noto-sans-sc':
+        specifier: ^6.0.0
+        version: 6.0.0
+      '@fontsource-variable/noto-serif-sc':
+        specifier: ^6.0.0
+        version: 6.0.0
       '@radix-ui/react-slot':
         specifier: ^1
         version: 1.5.6(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -375,6 +381,12 @@ packages:
 
   '@floating-ui/utils@0.2.13':
     resolution: {integrity: sha512-5dSoJ3TQsGLtUbvINWs/cpQv8VIzMF7s3axJYsYdhE7D8CFVwT60c3RTEuXZVCmwlIp36dqaeBQ5mvy4c0A2jg==}
+
+  '@fontsource-variable/noto-sans-sc@6.0.0':
+    resolution: {integrity: sha512-7ukq47X81+lp2uwxGYx6dETci1sVB0NifOSPudREu93I00wl4BWDehfxy9s3PKLniLbu/xQefFqWTbbMC8mZrg==}
+
+  '@fontsource-variable/noto-serif-sc@6.0.0':
+    resolution: {integrity: sha512-ETxETM+Xou14fzeartXyQHnrS01t0NimzlacqS2puZuVp7Oav4kK8Xfs0FJ34cYl3kYlTc862S8u04BD4ClyYw==}
 
   '@jridgewell/gen-mapping@0.3.13':
     resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
@@ -1403,6 +1415,10 @@ snapshots:
       tabbable: 6.5.3
 
   '@floating-ui/utils@0.2.13': {}
+
+  '@fontsource-variable/noto-sans-sc@6.0.0': {}
+
+  '@fontsource-variable/noto-serif-sc@6.0.0': {}
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:

@@ -9,3 +9,23 @@ test("standalone project ships source and license without workspace dependencies
   expect(JSON.parse(files["frontend-kit.json"])).toEqual(input);
   expect(files["tokens.css"]).toContain("--afk-mode: dark");
 });
+test.each(["system", "serif", "sans"])(
+  "项目只安装选定的字体 %s",
+  async (fontFamily) => {
+    const files = await project({ version: 1, preset: "erp", fontFamily });
+    const fonts = Object.keys(
+      JSON.parse(files["package.json"]).dependencies,
+    ).filter((k) => k.startsWith("@fontsource"));
+    expect(fonts).toEqual(
+      fontFamily === "system"
+        ? []
+        : [`@fontsource-variable/noto-${fontFamily}-sc`],
+    );
+    if (fontFamily === "system")
+      expect(files["src/style.css"]).not.toContain("@fontsource");
+    else {
+      expect(files["public/OFL.txt"]).toContain("SIL OPEN FONT LICENSE");
+      expect(files["src/style.css"]).toContain(fonts[0]);
+    }
+  },
+);

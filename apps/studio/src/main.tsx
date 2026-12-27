@@ -39,6 +39,8 @@ const labels = {
   radius: "圆角",
 };
 const choices = {
+  fontFamily: { sans: "Noto 黑体", serif: "Noto 宋体", system: "系统字体" },
+  fontWeight: { light: "轻盈", regular: "常规", strong: "加重" },
   neutral: { slate: "蓝灰", zinc: "锌灰", neutral: "中性灰" },
 };
 function BrandValue({
@@ -170,6 +172,8 @@ function Studio() {
       const title = {
         ...labels,
 
+        fontFamily: "项目字体",
+        fontWeight: "字重",
         neutral: "中性色",
       }[key];
       return (
@@ -177,6 +181,12 @@ function Studio() {
           {title}
           <span className="select-box">
             <select
+              aria-label={title}
+              style={
+                key === "fontFamily"
+                  ? { fontFamily: c.tokens["--afk-font"] }
+                  : undefined
+              }
               value={c[key]}
               onChange={(e) =>
                 apply({
@@ -326,7 +336,8 @@ function Studio() {
         </div>
       </fieldset>
       <fieldset>
-        <legend>字体层级</legend>
+        <legend>字体与字号</legend>
+        {fields(["fontFamily", "fontWeight"])}
         {fields(["minSize", "bodySize", "sectionTitle", "pageTitle"])}
       </fieldset>
       <fieldset>

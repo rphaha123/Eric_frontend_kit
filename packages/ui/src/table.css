@@ -1,8 +1,6 @@
 .qb,
 .dt {
-  font:
-    var(--afk-body)/1.5 system-ui,
-    sans-serif;
+  font: var(--afk-weight) var(--afk-body)/1.5 var(--afk-font);
   font-variant-numeric: tabular-nums;
   color: var(--foreground);
   container-type: inline-size;
@@ -37,7 +35,7 @@
   margin-right: auto;
   white-space: nowrap;
   font-size: var(--afk-section);
-  font-weight: 600;
+  font-weight: var(--afk-heading);
 }
 .qb-search,
 .qb-tool,
@@ -165,7 +163,7 @@
 .dt th {
   background: var(--muted);
   font-size: var(--afk-small);
-  font-weight: 550;
+  font-weight: var(--afk-medium);
   color: var(--muted-foreground);
 }
 .dt[data-freeze-header="true"] th {
@@ -220,11 +218,11 @@
 .dt-actions button {
   min-height: var(--afk-control);
   color: color-mix(in srgb, var(--primary) 62%, var(--foreground));
-  font-weight: 500;
+  font-weight: var(--afk-medium);
 }
 .dt-actions .dt-copy {
   min-width: 4em;
-  font-weight: 400;
+  font-weight: var(--afk-weight);
   color: var(--muted-foreground);
 }
 .dt-actions button:hover {
@@ -473,9 +471,7 @@
   border-radius: var(--radius);
   background: var(--foreground);
   color: var(--background);
-  font:
-    400 var(--afk-small)/1.65 system-ui,
-    sans-serif;
+  font: var(--afk-weight) var(--afk-small)/1.65 var(--afk-font);
   text-align: left;
   white-space: normal;
   overflow-wrap: anywhere;

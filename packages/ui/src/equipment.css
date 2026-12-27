@@ -2,9 +2,7 @@
   container-name: equipment;
   container-type: inline-size;
   color-scheme: var(--afk-mode);
-  font:
-    var(--afk-body)/1.5 system-ui,
-    sans-serif;
+  font: var(--afk-weight) var(--afk-body)/1.5 var(--afk-font);
   font-variant-numeric: tabular-nums;
   background: var(--background);
   color: var(--foreground);
@@ -29,11 +27,11 @@
 }
 .equipment h2 {
   font-size: var(--afk-title);
-  font-weight: 600;
+  font-weight: var(--afk-heading);
 }
 .equipment h3 {
   font-size: var(--afk-section);
-  font-weight: 600;
+  font-weight: var(--afk-heading);
 }
 .equipment :is(small, p, .eq-head) {
   font-size: var(--afk-small);
@@ -88,10 +86,10 @@
   display: grid;
   text-align: left;
   line-height: 1.45;
-  font-weight: 550;
+  font-weight: var(--afk-medium);
 }
 .eq-name small {
-  font-weight: 400;
+  font-weight: var(--afk-weight);
 }
 .eq-results {
   container-type: inline-size;

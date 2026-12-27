@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./font.css";
+@import "../../../packages/ui/src/fonts.css";
 @import "../../../packages/ui/src/orders.css";
 @import "../../../packages/ui/src/equipment.css";
 @source "../../../packages/ui/src";
@@ -8,6 +9,7 @@ body {
   color: #182132;
   font:
     14px/1.5 "Public Sans",
+    "Noto Sans SC Variable",
     "PingFang SC",
     system-ui,
     sans-serif;
@@ -127,7 +129,7 @@ body {
 }
 .settings h2 {
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 500;
 }
 .settings-title button {
   color: var(--sub);
@@ -156,7 +158,7 @@ body {
   align-items: center;
   gap: 7px;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
 }
 .settings legend svg {
   color: var(--sub);
@@ -204,6 +206,7 @@ body {
 }
 .colors {
   margin-top: 9px;
+  padding-left: 4px;
 }
 .colors button,
 .colors input {
@@ -241,7 +244,7 @@ body {
 }
 .tools strong {
   font-size: 14px;
-  font-weight: 550;
+  font-weight: 500;
   margin-right: auto;
 }
 .tools button {
@@ -473,7 +476,7 @@ body {
   background: white;
   box-shadow: 0 1px 3px #162c5426;
   color: var(--blue);
-  font-weight: 550;
+  font-weight: 500;
 }
 .density button {
   height: 36px;
@@ -599,7 +602,7 @@ body {
   font-size: 12px;
 }
 .contrast span {
-  font-weight: 600;
+  font-weight: 500;
   display: inline-grid;
   place-items: center;
   width: 26px;
@@ -633,7 +636,7 @@ body {
 
 .tools .sample {
   font-size: 14px;
-  font-weight: 550;
+  font-weight: 500;
   margin-right: auto;
   background: var(--background, white);
   min-height: 32px;
@@ -648,5 +651,15 @@ body {
   }
   .tools {
     gap: 6px;
+  }
+}
+@media (min-width: 791px) and (max-height: 830px) {
+  .settings fieldset,
+  .settings fieldset:first-of-type {
+    padding-block: 9px;
+    row-gap: 7px;
+  }
+  .settings label {
+    gap: 3px;
   }
 }

@@ -8,6 +8,7 @@ export function generate(input: unknown) {
 
 使用 React、shadcn/ui 和 tokens.css。具体值见 design-contract.json。
 开发前检索项目组件，优先复用已有的业务组件和基础控件。
+字体使用 var(--afk-font)，正文、强调和标题字重分别使用 --afk-weight、--afk-medium 和 --afk-heading。
 正文使用 var(--afk-body)，页面标题使用 var(--afk-title)，辅助文字使用 var(--afk-small)。
 所有可见文字至少 ${contract.minSize}px。页面标题为 ${contract.pageTitle}px。
 区块标题使用 --afk-section，圆角使用 --radius。主题模式为 ${contract.mode}，背景和文字使用 --background 和 --foreground。

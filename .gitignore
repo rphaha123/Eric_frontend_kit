@@ -9,3 +9,6 @@ test-results/
 playwright-report/
 
 .taste-skill/
+.impeccable/config.local.json
+.impeccable/hook.cache.json
+.impeccable/hook.pending.json

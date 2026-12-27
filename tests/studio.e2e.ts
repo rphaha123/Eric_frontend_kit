@@ -172,3 +172,37 @@ test("窄屏订单抽屉沿用项目主题并返回原记录", async ({ page }) 
   await drawer.getByRole("button", { name: "关闭详情" }).click();
   await expect(trigger).toBeFocused();
 });
+test("字体和字重同步到表格与详情，可撤销、导出和恢复", async ({ page }) => {
+  await page.goto("/?example=equipment");
+  const font = page.getByLabel("项目字体"),
+    weight = page.getByLabel("字重", { exact: true });
+  const t = page.locator(".equipment");
+  await expect(t).toHaveCSS("font-weight", "360");
+  await expect(t.locator("h2")).toHaveCSS("font-weight", "500");
+  await font.selectOption("serif");
+  await weight.selectOption("regular");
+  await expect(t.locator("tbody td").first()).toHaveCSS(
+    "font-family",
+    /Noto Serif SC/,
+  );
+  await expect(t).toHaveCSS("font-weight", "400");
+  await page.getByLabel("撤销").click();
+  await expect(weight).toHaveValue("light");
+  await page.getByLabel("重做").click();
+  const download = page.waitForEvent("download");
+  await page.getByText("导出配置").click();
+  const path = await (await download).path();
+  expect(JSON.parse(await readFile(path, "utf8"))).toMatchObject({
+    fontFamily: "serif",
+    fontWeight: "regular",
+  });
+  await font.selectOption("system");
+  await page.getByLabel("导入配置").setInputFiles(path);
+  await expect(font).toHaveValue("serif");
+  await t.locator(".eq-name").first().click();
+  await expect(page.getByRole("dialog")).toHaveCSS(
+    "font-family",
+    /Noto Serif SC/,
+  );
+  await expect(page.getByRole("dialog")).toHaveCSS("font-weight", "400");
+});

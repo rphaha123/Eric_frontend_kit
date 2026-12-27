@@ -14,7 +14,7 @@ M1a 以中文采购员核单和项目负责人调整风格为例。工作台负�
 
 ## Taste 工作台复查
 
-应用 [Worktop 指南](https://github.com/Leonxlnx/taste-skill/tree/main/skills/taste-skill/subskills/workspace)。保留原有品牌，Studio 使用 Public Sans 搭配系统中文字体，许可见 [OFL](../apps/studio/public/type/OFL.txt)。生成项目沿用自己的字体设置。
+应用 [Worktop 指南](https://github.com/Leonxlnx/taste-skill/tree/main/skills/taste-skill/subskills/workspace)。保留原有品牌，Studio 使用 Public Sans 搭配 Noto Sans SC，许可见 [OFL](../apps/studio/public/type/OFL.txt)。生成项目沿用自己的字体设置。Noto 字体的授权见 [黑体](../apps/studio/public/type/OFL-noto-sans-sc.txt) 和 [宋体](../apps/studio/public/type/OFL-noto-serif-sc.txt)。
 
 桌面将主题和密度改为直接选择，配置历史保留当前会话最近 50 个状态。紧凑模式下，1366 × 768 每页 6 笔，1440 × 900 每页 10 笔。手机先显示订单，配置放在底部弹层。复测时用 390px 宽度打开设置并按 Escape，焦点应回到配置按钮。
 
@@ -27,6 +27,10 @@ M1a 以中文采购员核单和项目负责人调整风格为例。工作台负�
 1. **核对操作路径**。根据本次变更选取真实任务，记录阻塞点。宽表需用键盘逐列操作，在横向滚动后打开详情并返回，核对焦点、所选记录和操作列。修复后复现原路径，必要时补浏览器测试。
 2. **复查视觉细节**。重新打开修复后的页面，用 shot 和 measure align 检查目标区块。核对字段与数值对齐、层级、留白、明暗主题和窄屏。图形编码的业务差异不应为了对齐而消除。修复后再检查前一轮交互。
 3. **交付**。按技能说明执行检测，运行 pnpm check、pnpm taste:check、pnpm test:e2e。记录每轮结论和仍需核对的限制，再向用户展示最终结果。未实际完成的检查明确标注。
+
+## 自动检测
+
+项目的 Codex 钩子在 Edit、Write 和 apply_patch 后运行 Impeccable 检测，Stop 阶段复查已编辑文件。用 `.agents/skills/impeccable/scripts/impeccable hooks status` 查看接线状态。首次加载按客户端要求在 /hooks 中确认项目钩子。检测结果提供提示，仍需完成两轮人工复核。通过脚本批量编辑或尚未加载钩子时，手动运行 `.agents/skills/impeccable/scripts/impeccable detect --json --changed`。
 
 ## 15 个项目的采用范围
 

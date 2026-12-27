@@ -5,6 +5,15 @@ const source = (path: string) =>
 export async function project(input: unknown) {
   const assets = generate(input);
   const ui = JSON.parse(await source("packages/ui/package.json"));
+  const { fontFamily } = JSON.parse(assets["design-contract.json"]);
+  const fontPackage =
+    fontFamily === "system"
+      ? null
+      : "@fontsource-variable/noto-" + fontFamily + "-sc";
+  for (const name of Object.keys(ui.dependencies)) {
+    if (name.startsWith("@fontsource-variable/") && name !== fontPackage)
+      delete ui.dependencies[name];
+  }
   const studio = JSON.parse(await source("apps/studio/package.json"));
   const root = JSON.parse(await source("package.json"));
   const { typescript, ...dev } = root.devDependencies;
@@ -75,7 +84,15 @@ const example = new URLSearchParams(location.search).get("example");
 if (example === "equipment") document.title = "设备台账";
 createRoot(document.getElementById("root")!).render(example === "equipment" ? <Equipment /> : <Orders />);
 `,
+    ...(fontPackage
+      ? {
+          "public/OFL.txt": await source(
+            "apps/studio/public/type/OFL-noto-" + fontFamily + "-sc.txt",
+          ),
+        }
+      : {}),
     "src/style.css": `@import "tailwindcss";
+${fontPackage ? '@import "' + fontPackage + '/index.css";' : ""}
 @import "../tokens.css";
 @import "./orders.css";
 @import "./equipment.css";

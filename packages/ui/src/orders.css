@@ -11,9 +11,7 @@
   --ok: light-dark(#08795e, #52e3b1);
   --wait: light-dark(#ae5700, #ffba60);
   --line: 1px solid color-mix(in srgb, var(--border) 68%, transparent);
-  font:
-    var(--afk-body)/1.5 system-ui,
-    sans-serif;
+  font: var(--afk-weight) var(--afk-body)/1.5 var(--afk-font);
   font-variant-numeric: tabular-nums;
   color: var(--foreground);
   background: var(--background);
@@ -34,7 +32,7 @@
   flex-wrap: wrap;
 }
 .orders :is(h2, h3) {
-  font-weight: 600;
+  font-weight: var(--afk-heading);
   color: var(--foreground);
 }
 .orders h2 {
@@ -62,7 +60,7 @@
   color: var(--foreground);
   font-size: max(var(--afk-title), 1.6em);
   letter-spacing: -0.02em;
-  font-weight: 600;
+  font-weight: var(--afk-heading);
   line-height: 1.35;
   margin-top: 3px;
 }
@@ -75,7 +73,7 @@
 }
 .metrics small {
   font-size: var(--afk-small);
-  font-weight: 400;
+  font-weight: var(--afk-weight);
   color: var(--muted-foreground);
 }
 .trend {
@@ -100,7 +98,7 @@
   background: var(--foreground);
 }
 .orders .amount {
-  font-weight: 550;
+  font-weight: var(--afk-medium);
 }
 .orders .order-list details {
   cursor: pointer;
@@ -173,7 +171,7 @@
 .order-list b {
   color: var(--foreground);
   font-size: var(--afk-body);
-  font-weight: 550;
+  font-weight: var(--afk-medium);
 }
 .order-list :is(b, span):nth-child(even) {
   text-align: right;
@@ -209,7 +207,7 @@
   align-items: center;
   min-height: 28px;
   color: color-mix(in srgb, var(--primary) 32%, var(--foreground));
-  font-weight: 550;
+  font-weight: var(--afk-medium);
 }
 .orders .order-link:hover {
   text-decoration: underline;

@@ -16,6 +16,16 @@ export const options = {
   pageTitle: [18, 20, 22, 24, 28],
   radius: [0, 4, 6, 8],
 } as const;
+const fonts = {
+  sans: '"Noto Sans SC Variable", "PingFang SC", "Microsoft YaHei", sans-serif',
+  serif: '"Noto Serif SC Variable", "Songti SC", SimSun, serif',
+  system: 'system-ui, "PingFang SC", "Microsoft YaHei", sans-serif',
+};
+const weights = {
+  light: [360, 430, 500],
+  regular: [400, 500, 560],
+  strong: [450, 550, 630],
+};
 const neutrals = {
   slate: ["#f1f5f9", "#0f172a", "#475569", "#cbd5e1", "#334155", "#1e293b"],
   zinc: ["#f4f4f5", "#18181b", "#52525b", "#d4d4d8", "#3f3f46", "#27272a"],
@@ -39,6 +49,8 @@ export const config = z
       .string()
       .regex(/^#[0-9a-f]{6}$/i)
       .optional(),
+    fontFamily: z.enum(["sans", "serif", "system"]).default("sans"),
+    fontWeight: z.enum(["light", "regular", "strong"]).default("light"),
     minSize: z.literal(options.minSize).default(12),
     bodySize: z.literal(options.bodySize).default(14),
     pageTitle: z.literal(options.pageTitle).optional(),
@@ -80,8 +92,13 @@ export function resolve(input: unknown) {
     pageTitle = v.pageTitle ?? base.pageTitle;
   const layout = sizes[density];
   const text = primaryText(primary);
+  const [body, medium, heading] = weights[v.fontWeight];
   const tokens = {
     ...surfaces(v.neutral),
+    "--afk-font": fonts[v.fontFamily],
+    "--afk-weight": String(body),
+    "--afk-medium": String(medium),
+    "--afk-heading": String(heading),
     "--afk-mode": v.mode === "system" ? "light dark" : v.mode,
     "--radius": v.radius + "px",
     "--afk-section": v.sectionTitle + "px",
