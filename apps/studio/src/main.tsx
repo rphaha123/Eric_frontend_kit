@@ -28,7 +28,7 @@ import { css } from "@afk/core";
 import { useRef, useEffect, useState, type CSSProperties } from "react";
 import { createRoot } from "react-dom/client";
 import { resolve, config, options, type Config } from "@afk/core";
-import { Orders } from "@afk/ui";
+import { Orders, Equipment } from "@afk/ui";
 import "./style.css";
 
 const labels = {
@@ -154,6 +154,11 @@ function Studio() {
       return;
     apply({ version: 1, preset });
   }
+  const [sample, choose] = useState(() =>
+    new URLSearchParams(location.search).get("example") === "equipment"
+      ? "equipment"
+      : "orders",
+  );
   const [tab, view] = useState("页面预览");
   const [width, resize] = useState(0);
   const [collapsed, toggle] = useState(false);
@@ -448,13 +453,21 @@ function Studio() {
               )}
             </button>
           )}
-          <strong>
-            {tab === "页面预览"
-              ? "采购管理系统"
-              : tab === "设计变量"
-                ? "tokens.css"
-                : "frontend-kit.json"}
-          </strong>
+          {tab === "页面预览" ? (
+            <select
+              aria-label="业务示例"
+              className="sample"
+              value={sample}
+              onChange={(e) => choose(e.target.value)}
+            >
+              <option value="orders">采购订单</option>
+              <option value="equipment">设备台账</option>
+            </select>
+          ) : (
+            <strong>
+              {tab === "设计变量" ? "tokens.css" : "frontend-kit.json"}
+            </strong>
+          )}
           {tab === "页面预览" ? (
             <>
               <button
@@ -519,19 +532,24 @@ function Studio() {
               { ...preview.tokens, width: width || "100%" } as CSSProperties
             }
           >
-            <Orders
-              limit={
-                mobile || width === 390
-                  ? 6
-                  : Math.min(
-                      12,
-                      Math.max(
-                        6,
-                        Math.floor((height - 500) / preview.layout.row),
-                      ),
-                    )
-              }
-            />
+            <div hidden={sample !== "orders"}>
+              <Orders
+                limit={
+                  mobile || width === 390
+                    ? 6
+                    : Math.min(
+                        12,
+                        Math.max(
+                          6,
+                          Math.floor((height - 500) / preview.layout.row),
+                        ),
+                      )
+                }
+              />
+            </div>
+            <div hidden={sample !== "equipment"}>
+              <Equipment />
+            </div>
           </div>
           {tab !== "页面预览" && <pre>{code}</pre>}
         </div>

@@ -10,6 +10,7 @@ import {
   PackageOpen,
 } from "lucide-react";
 import { DetailDrawer } from "./detail-drawer";
+import { RecordFacts, StatusText } from "./records";
 import { Button } from "./button";
 
 const rows = [
@@ -267,20 +268,23 @@ export function Orders({ limit = 6 }: { limit?: number }) {
           <div className="order-value">
             订单金额（元）<strong>{money(current.amount)}</strong>
           </div>
-          <dl>
-            {[
-              ["订单编号", current.id],
-              ["供应商", current.name],
-              ["订单状态", current.state],
-              ["采购员", current.owner],
-              ["下单日期", current.date],
-            ].map(([label, value]) => (
-              <div key={label}>
-                <dt>{label}</dt>
-                <dd>{value}</dd>
-              </div>
-            ))}
-          </dl>
+          <RecordFacts
+            items={[
+              { label: "订单编号", value: current.id },
+              { label: "供应商", value: current.name },
+              {
+                label: "订单状态",
+                value: (
+                  <StatusText
+                    tone={current.state === "待审核" ? "warning" : "ok"}
+                    label={current.state}
+                  />
+                ),
+              },
+              { label: "采购员", value: current.owner },
+              { label: "下单日期", value: current.date },
+            ]}
+          />
         </DetailDrawer>
       )}
     </article>

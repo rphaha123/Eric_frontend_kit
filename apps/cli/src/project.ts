@@ -53,6 +53,10 @@ export async function project(input: unknown) {
       "采购管理",
     ),
     "src/button.tsx": await source("packages/ui/src/button.tsx"),
+    "src/records.tsx": await source("packages/ui/src/records.tsx"),
+    "src/records.css": await source("packages/ui/src/records.css"),
+    "src/equipment.tsx": await source("packages/ui/src/equipment.tsx"),
+    "src/equipment.css": await source("packages/ui/src/equipment.css"),
     "src/orders.tsx": await source("packages/ui/src/orders.tsx"),
     "src/detail-drawer.tsx": await source("packages/ui/src/detail-drawer.tsx"),
     "src/detail-drawer.css": await source("packages/ui/src/detail-drawer.css"),
@@ -60,17 +64,21 @@ export async function project(input: unknown) {
     "LICENSE.shadcn.md": await source("packages/ui/LICENSE.shadcn.md"),
     "src/main.tsx": `import { createRoot } from "react-dom/client";
 import { Orders } from "./orders";
+import { Equipment } from "./equipment";
 import "./style.css";
 
-createRoot(document.getElementById("root")!).render(<Orders />);
+const example = new URLSearchParams(location.search).get("example");
+if (example === "equipment") document.title = "设备台账";
+createRoot(document.getElementById("root")!).render(example === "equipment" ? <Equipment /> : <Orders />);
 `,
     "src/style.css": `@import "tailwindcss";
 @import "../tokens.css";
 @import "./orders.css";
+@import "./equipment.css";
 body { padding: var(--afk-gap); background: var(--muted); }
 `,
     ".gitignore": "node_modules/\ndist/\n.env*\n",
     "README.md":
-      "# 采购管理示例\n\n使用 Node.js 22.12+ 和 pnpm 10。执行 pnpm install 后运行 pnpm dev，执行 pnpm build 检查类型并构建。请提交首次安装生成的 pnpm-lock.yaml。\n",
+      "# 采购管理示例\n\n使用 Node.js 22.12+ 和 pnpm 10。执行 pnpm install 后运行 pnpm dev，执行 pnpm build 检查类型并构建。请提交首次安装生成的 pnpm-lock.yaml。默认展示采购订单，在根地址后添加 ?example=equipment 查看设备台账。\n",
   };
 }

@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "./font.css";
 @import "../../../packages/ui/src/orders.css";
+@import "../../../packages/ui/src/equipment.css";
 @source "../../../packages/ui/src";
 body {
   margin: 0;
@@ -627,5 +628,25 @@ body {
   }
   .tools .devices button {
     width: 30px;
+  }
+}
+
+.tools .sample {
+  font-size: 14px;
+  font-weight: 550;
+  margin-right: auto;
+  background: var(--background, white);
+  min-height: 32px;
+}
+@media (max-width: 560px) {
+  .tools .sample {
+    font-size: 12px;
+    max-width: 85px;
+  }
+  .tools .devices {
+    display: none;
+  }
+  .tools {
+    gap: 6px;
   }
 }

@@ -4,6 +4,7 @@ import { Button } from "./button";
 
 type Props = {
   title: string;
+  unit?: string;
   children: ReactNode;
   index: number;
   count: number;
@@ -12,6 +13,7 @@ type Props = {
 };
 export function DetailDrawer({
   title,
+  unit = "笔",
   children,
   index,
   count,
@@ -51,7 +53,7 @@ export function DetailDrawer({
         </section>
         <footer>
           <span>
-            第 {index + 1} / {count} 笔
+            第 {index + 1} / {count} {unit}
           </span>
           <Button
             variant="outline"
@@ -59,13 +61,13 @@ export function DetailDrawer({
             onClick={() => onMove(index - 1)}
           >
             <ChevronLeft />
-            上一笔
+            上一{unit}
           </Button>
           <Button
             disabled={index >= count - 1}
             onClick={() => onMove(index + 1)}
           >
-            下一笔
+            下一{unit}
             <ChevronRight />
           </Button>
         </footer>

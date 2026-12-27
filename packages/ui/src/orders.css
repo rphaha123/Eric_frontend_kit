@@ -1,3 +1,4 @@
+@import "./records.css";
 @import "./detail-drawer.css";
 @theme inline {
   --color-primary: var(--primary);
@@ -362,20 +363,4 @@
   color: var(--foreground);
   font-size: max(var(--afk-title), 2em);
   margin: 5px 0 24px;
-}
-.orders dl div {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--afk-gap);
-  border-bottom: var(--line);
-  padding: var(--afk-gap) 0;
-}
-.orders dt {
-  color: var(--muted-foreground);
-  white-space: nowrap;
-}
-.orders dd {
-  text-align: right;
-  overflow-wrap: anywhere;
 }

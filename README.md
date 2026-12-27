@@ -69,3 +69,7 @@ pnpm test:e2e
 ```
 
 第一条命令执行 TypeScript 检查、Vitest 测试和 Studio 生产构建。第二条使用本机 Google Chrome 执行 Playwright 测试，需确保端口 4217 空闲。
+
+## 企业组件设计
+
+[四个界面的功能拆解、组件边界与验收路径](docs/component-design.md)。在页面预览工具栏的业务示例中切换采购订单和设备台账。独立应用也可以通过 `?example=equipment` 打开台账。
