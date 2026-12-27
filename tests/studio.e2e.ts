@@ -283,6 +283,11 @@ test("键盘选择日期时横轴位置稳定，Shift 可扩展范围", async ({
   await page.evaluate(() => document.fonts.ready);
   const before = await bars.nth(4).boundingBox();
   await bars.nth(4).press("Enter");
+  await expect(bars.nth(4)).toHaveCSS("border-radius", "0px");
+  await expect(bars.nth(4).locator(".trend-date")).toHaveCSS(
+    "text-decoration-line",
+    "underline",
+  );
   expect((await bars.nth(4).boundingBox())!.x).toBeCloseTo(before!.x, 1);
   await bars.nth(7).press("Shift+Enter");
   await expect(page.locator(".trend-period[aria-pressed=true]")).toHaveCount(4);

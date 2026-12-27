@@ -105,30 +105,25 @@
   user-select: none;
   min-width: 0;
   white-space: nowrap;
-  outline-offset: -2px;
-  border-radius: var(--radius);
+  border-radius: 0;
 }
 .trend-period:is(:hover, :focus-visible) {
   background: var(--muted);
 }
 .trend-period[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--primary) 12%, var(--muted));
-  border-radius: 0;
-}
-.trend-period[aria-pressed="true"]:not([aria-pressed="true"] + *) {
-  border-start-start-radius: var(--radius);
-  border-end-start-radius: var(--radius);
-}
-.trend-period[aria-pressed="true"]:not(:has(+ [aria-pressed="true"])) {
-  border-start-end-radius: var(--radius);
-  border-end-end-radius: var(--radius);
+  background: color-mix(in srgb, var(--primary) 9%, var(--muted));
 }
 .trend-period[aria-pressed="true"] .trend-date {
   color: var(--foreground);
   font-weight: var(--afk-heading);
 }
-.trend-period:focus-visible {
-  outline: 2px solid var(--foreground);
+.trend .trend-period:focus-visible {
+  outline: none;
+}
+.trend-period:focus-visible .trend-date {
+  color: var(--foreground);
+  text-decoration: underline 2px;
+  text-underline-offset: 2px;
 }
 .trend-plot {
   touch-action: pan-y pinch-zoom;
