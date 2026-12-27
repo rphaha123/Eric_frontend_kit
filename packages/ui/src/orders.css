@@ -1,3 +1,4 @@
+@import "./table.css";
 @import "./records.css";
 @import "./detail-drawer.css";
 @theme inline {
@@ -19,16 +20,7 @@
   border-radius: var(--radius);
   padding: calc(var(--afk-gap) + 8px);
 }
-.orders
-  :is(
-    header,
-    footer,
-    .order-tools,
-    .order-tools label,
-    th button,
-    footer button,
-    .empty
-  ) {
+.orders header {
   display: flex;
   align-items: center;
 }
@@ -107,130 +99,18 @@
 .trend > div:hover span {
   background: var(--foreground);
 }
-.order-tools {
-  gap: 10px;
-  margin-bottom: var(--afk-gap);
-  flex-wrap: wrap;
-}
-.order-tools label {
-  min-height: var(--afk-control);
-  gap: 8px;
-  padding: 0 10px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  color: var(--muted-foreground);
-}
-.order-tools input {
-  width: 13em;
-  max-width: 48cqw;
-  color: var(--foreground);
-  outline: none;
-}
-.order-tools input::placeholder {
-  color: var(--muted-foreground);
-}
-.orders :is(button:focus-visible, label:focus-within) {
-  outline: 2px solid var(--foreground);
-  outline-offset: 2px;
-}
-.order-scroll {
-  overflow: auto;
-}
-.orders table {
-  width: 100%;
-  white-space: nowrap;
-}
-.orders :is(th, td) {
-  text-align: left;
-  padding: 0 var(--afk-gap);
-  height: var(--afk-row);
-  border-bottom: var(--line);
-}
-.orders :is(th, td):last-child {
-  text-align: right;
-}
-.orders th {
-  background: var(--muted);
-  font-weight: 500;
-}
-.orders th button {
-  margin-left: auto;
-  gap: 4px;
-  min-height: 28px;
-}
-.orders td:last-child {
+.orders .amount {
   font-weight: 550;
 }
-.orders tbody tr:hover {
-  background: color-mix(in srgb, var(--primary) 5%, var(--background));
-}
-.orders td span {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--ok);
-  font-size: var(--afk-small);
-}
-.orders td span::before {
-  content: "";
-  border-radius: 50%;
-  width: 6px;
-  height: 6px;
-  background: currentColor;
-}
-.orders td span[data-pending="true"] {
-  color: var(--wait);
-}
-.orders footer {
-  margin-top: var(--afk-gap);
-  gap: 5px;
-}
-.orders footer span {
-  margin-right: auto;
-}
-.orders button {
+.orders .order-list details {
   cursor: pointer;
 }
-.orders button:disabled {
-  opacity: 0.42;
-  cursor: default;
-}
-.orders > footer button {
-  justify-content: center;
-  min-width: 28px;
-  height: 28px;
-  border-radius: var(--radius);
-  border: var(--line);
-}
-.orders > footer button[aria-current] {
-  background: var(--primary);
-  color: var(--primary-foreground);
-}
-.orders .empty {
-  justify-content: center;
-  gap: 12px;
-  padding: 32px 0;
-  flex-wrap: wrap;
-}
-.orders .empty button {
-  text-decoration: underline;
-}
-
 @container (max-width:620px) {
   .metrics {
     grid-template-columns: 1.6fr 1fr 1fr;
   }
   .trend {
     display: none;
-  }
-  .orders h3 {
-    width: 100%;
-  }
-  .orders .order-scroll {
-    display: none;
-  }
-  .orders .order-list {
-    display: block;
   }
 }
 @container (max-width:460px) {
@@ -256,25 +136,6 @@
   .metrics > div:not(:first-child) strong {
     font-size: var(--afk-body);
   }
-  .orders .order-tools label {
-    flex: 1;
-    min-width: 100px;
-  }
-  .order-tools input {
-    max-width: none;
-    flex: 1;
-    min-width: 0;
-    width: 100%;
-  }
-  .orders .order-tools button {
-    padding-inline: 9px;
-  }
-  .orders :is(td, th) {
-    padding-inline: 9px;
-  }
-  .orders footer {
-    flex-wrap: wrap;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .orders button {
@@ -283,7 +144,6 @@
 }
 
 .order-list {
-  display: none;
   font-size: var(--afk-small);
   color: var(--muted-foreground);
 }

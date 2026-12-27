@@ -1,0 +1,59 @@
+# DataTable 与 QueryBar
+
+采购订单和设备台账使用同一套列表组件。查询条件由页面持有，表格只接收匹配记录。这样可以用完整结果计算金额和状态分布，再排序、分页，避免把本页数据当成全量。
+
+![按采购员查询](query-bar.png)
+
+## 接入新页面
+
+在 CLI 生成的项目中，将以下组件放到 src 目录。保留入口中的 Tailwind 和 tokens.css。工作区内可直接从 @afk/ui 导入相关组件与类型。
+
+```tsx
+import { useState } from "react"
+import { DataTable, useDataTable } from "./data-table"
+import { QueryBar, type Query } from "./query-bar"
+import "./table.css"
+
+type Supplier = { id: string; name: string; city: string; balance: number }
+
+export function Suppliers({ records }: { records: Supplier[] }) {
+  const [query, change] = useState<Query>({})
+  const rows = records.filter(r =>
+    r.name.includes(query.search?.trim() ?? "") &&
+    (!query.city || query.city === r.city)
+  )
+  const model = useDataTable({
+    rows,
+    keyOf: r => r.id,
+    columns: [
+      { id: "name", label: "供应商", value: r => r.name },
+      { id: "city", label: "城市", value: r => r.city },
+      { id: "balance", label: "余额（元）", align: "right",
+        value: r => r.balance, cell: r => r.balance.toFixed(2) },
+    ],
+  })
+  return <>
+    <QueryBar model={model} title="供应商" searchLabel="搜索供应商"
+      fields={[{ id: "city", label: "城市", options: ["上海", "苏州"] }]}
+      query={query} onChange={change} viewKey="suppliers" />
+    <DataTable model={model} label="供应商" />
+  </>
+}
+```
+
+## 行为约定
+
+| 入口 | 约定 |
+|---|---|
+| useDataTable | keyOf 必须为每行提供稳定唯一的键。pageSize 是自动模式的每页笔数，默认 10。表格外部改变查询时调用 model.first() |
+| DataColumn | id 唯一。value 提供原始排序和导出值，cell 仅负责显示。数值直接比较，文字按中文和自然数字排序，未上报传 undefined。首列固定且不能隐藏，其他必需列设置 locked |
+| QueryBar | search 是保留的关键词字段。选项值为字符串，空值表示不限。日期使用 YYYY-MM-DD，可用 minField 和 maxField 关联上下界。自定义快捷操作由 actions 提供 |
+| DataTable | 点击表头循环升序、降序、原始顺序。滚动区域内固定表头和首列。loading、error、empty 分别接收加载标志、错误内容和空结果内容。重试操作由调用方提供 |
+| 移动端 | 内容宽度不超过 620px 时使用 compact 渲染器与排序选择器。没有提供 compact 时保留横向滚动。列设置控制桌面列和 CSV，手机摘要由页面独立定义 |
+| 详情 | 使用 model.results 中的排序索引切换详情，不能用当前页的局部序号。使用 onOpen 时在首列提供键盘可操作的详情按钮 |
+| 常用视图 | 每个 viewKey 在当前浏览器保存一个视图，再次保存将覆盖原视图。应用时清空自由搜索词并回到第一页。未传 viewKey 时隐藏保存入口 |
+| CSV | 使用 UTF-8 和可见列的原始值，区分本页与全部匹配。文字中的双引号会转义，可能被识别为公式的前缀会加单引号。导出前由调用方保证字段和行的读取权限 |
+
+## 适用范围
+
+当前使用 TanStack Table v8 做客户端处理，适用于已完整加载的列表。只拿到服务端一页时，不能直接使用此处的“全部匹配”导出。远端分页、服务端聚合、跨页批量操作、虚拟滚动和团队共享视图仍需专门实现。涉及租户或用户隔离时，使用独立且不包含敏感信息的 viewKey，或关闭本地保存。

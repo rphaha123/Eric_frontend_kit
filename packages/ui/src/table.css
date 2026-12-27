@@ -1,0 +1,372 @@
+.qb,
+.dt {
+  font:
+    var(--afk-body)/1.5 system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--foreground);
+  container-type: inline-size;
+  --dt-line: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+}
+.qb {
+  margin-bottom: var(--afk-gap);
+}
+.qb-main,
+.qb-tools,
+.qb-search,
+.qb-tool,
+.qb-panel:not([hidden]),
+.qb-panel label,
+.qb-active,
+.qb-active button,
+.dt-sort,
+.dt-footer,
+.dt-footer button,
+.dt-empty {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.qb-main,
+.qb-panel,
+.qb-active,
+.dt-footer {
+  flex-wrap: wrap;
+}
+.qb .qb-main h3 {
+  margin-right: auto;
+  white-space: nowrap;
+  font-size: var(--afk-section);
+  font-weight: 600;
+}
+.qb-search,
+.qb-tool,
+.qb-panel select,
+.dt select,
+.dt-footer button {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--background);
+  color: var(--foreground);
+  padding: 0 10px;
+  min-height: var(--afk-control);
+}
+.qb-search {
+  color: var(--muted-foreground);
+  width: clamp(170px, 26cqw, 310px);
+}
+.qb-search input {
+  width: 0;
+  flex: 1;
+  outline: none;
+  color: var(--foreground);
+}
+.qb-search input::placeholder {
+  color: var(--muted-foreground);
+}
+.qb-tools {
+  gap: 6px;
+}
+.qb-tool {
+  padding: 0 8px;
+  justify-content: center;
+  min-width: var(--afk-control);
+  gap: 5px;
+}
+.qb-tool:not(:has(span)) {
+  border-color: transparent;
+  padding: 0;
+  color: var(--muted-foreground);
+}
+.qb button,
+.dt button,
+.dt select,
+.qb select {
+  cursor: pointer;
+}
+.qb button:disabled,
+.dt button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.qb-tool:hover,
+.dt-footer button:hover,
+.dt tbody tr:hover {
+  background-color: color-mix(in srgb, var(--primary) 6%, var(--background));
+}
+.qb-tool[aria-expanded="true"] {
+  background: var(--muted);
+  color: var(--foreground);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.qb :is(button:focus-visible, select:focus-visible, .qb-search:focus-within),
+.dt :focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 1px;
+}
+.qb-panel:not([hidden]) {
+  gap: 10px 20px;
+  margin-top: 10px;
+  padding: var(--afk-gap);
+  border-radius: var(--radius);
+  background: var(--muted);
+}
+.qb-panel label {
+  gap: 6px;
+  min-height: 28px;
+}
+.qb-panel input {
+  accent-color: var(--primary);
+  width: 16px;
+  height: 16px;
+}
+.qb-panel button,
+.dt-empty button {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  min-height: 28px;
+}
+.qb-panel span {
+  color: var(--muted-foreground);
+  font-size: var(--afk-small);
+}
+.qb-active {
+  margin-top: 8px;
+  font-size: var(--afk-small);
+}
+.qb-active button {
+  background: var(--muted);
+  padding: 3px 8px;
+  border-radius: var(--radius);
+  min-height: 26px;
+}
+.qb-active button:last-child {
+  background: transparent;
+  color: var(--muted-foreground);
+}
+.dt-scroll {
+  overflow: auto;
+  max-height: 70dvh;
+}
+.dt table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  white-space: nowrap;
+}
+.dt :is(td, th) {
+  height: var(--afk-row);
+  border-bottom: var(--dt-line);
+  text-align: left;
+  padding: 0 var(--afk-gap);
+}
+.dt th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--muted);
+  font-size: var(--afk-small);
+  font-weight: 550;
+  color: var(--muted-foreground);
+}
+.dt th:first-child,
+.dt td:first-child {
+  position: sticky;
+  left: 0;
+  background: var(--background);
+  z-index: 1;
+}
+.dt th:first-child {
+  background: var(--muted);
+  z-index: 2;
+}
+.dt tr[data-open="true"] {
+  cursor: pointer;
+}
+.dt tbody tr:hover td:first-child {
+  background: color-mix(in srgb, var(--primary) 6%, var(--background));
+}
+.dt-sort {
+  min-height: 30px;
+  gap: 5px;
+}
+.dt-sort svg {
+  opacity: 0.6;
+}
+.dt th[aria-sort] .dt-sort,
+.dt-sort:hover {
+  color: var(--foreground);
+}
+.dt th[aria-sort] svg {
+  opacity: 1;
+}
+.dt [data-align="right"] {
+  text-align: right;
+}
+.dt [data-align="right"] button {
+  margin-left: auto;
+}
+.dt .kit-status {
+  font-size: var(--afk-small);
+}
+.dt .kit-meter {
+  min-width: 84px;
+}
+.dt-footer {
+  margin-top: var(--afk-gap);
+  font-size: var(--afk-small);
+  color: var(--muted-foreground);
+  gap: 5px;
+}
+.dt-footer span {
+  margin-right: auto;
+}
+.dt-footer button,
+.dt-footer select {
+  min-height: 28px;
+}
+.dt-footer select {
+  padding-inline: 6px;
+  margin-right: 5px;
+}
+.dt-footer button {
+  min-width: 28px;
+  justify-content: center;
+  padding: 0 4px;
+}
+.dt-footer button[aria-current] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-color: transparent;
+}
+.dt-empty {
+  justify-content: center;
+  flex-wrap: wrap;
+  padding: 32px 0;
+  color: var(--muted-foreground);
+}
+.dt-compact {
+  display: none;
+}
+@container (max-width:680px) {
+  .qb .qb-main h3 {
+    width: 100%;
+  }
+  .qb-search {
+    flex: 1;
+    min-width: 140px;
+  }
+  .qb-tools {
+    flex-wrap: wrap;
+  }
+}
+@container (max-width:620px) {
+  .dt[data-compact="true"] .dt-scroll {
+    display: none;
+  }
+  .dt[data-compact="true"] .dt-compact {
+    display: block;
+  }
+  .dt-compact > label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: var(--afk-small);
+    background: var(--muted);
+    padding: 4px 8px;
+  }
+  .dt-compact select {
+    min-height: 28px;
+  }
+}
+@container (max-width:470px) {
+  .qb-search {
+    flex-basis: 100%;
+  }
+  .qb-tools {
+    width: 100%;
+    gap: 3px;
+  }
+  .qb-tools [data-slot] {
+    padding-inline: 9px;
+    margin-right: auto;
+  }
+  .qb-tool span {
+    display: none;
+  }
+  .qb-panel label:has(select) {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .qb-panel select {
+    width: 60%;
+  }
+  .dt-footer span {
+    width: 100%;
+    margin-bottom: 3px;
+  }
+  .dt-footer select {
+    margin-right: auto;
+  }
+  .dt-footer button {
+    min-height: 32px;
+    min-width: 30px;
+  }
+}
+.qb-panel input[type="date"] {
+  width: auto;
+  min-width: 0;
+  height: var(--afk-control);
+  background: var(--background);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding-inline: 7px;
+}
+.qb-panel label:has(input[type="date"]) {
+  justify-content: space-between;
+}
+@container (max-width:470px) {
+  .qb-panel label:has(input[type="date"]) {
+    width: 100%;
+  }
+  .qb-panel input[type="date"] {
+    width: 60%;
+  }
+}
+
+.dt-footer[hidden] {
+  display: none;
+}
+.dt-notice {
+  padding: var(--afk-gap);
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+.qb [role="alert"],
+.dt-notice[role="alert"] {
+  color: light-dark(#a12723, #ffaba7);
+}
+@container (max-width:470px) {
+  .qb-tools .qb-tool {
+    min-height: 34px;
+    min-width: 34px;
+  }
+  .qb-tools:not(:has([data-slot])) .qb-tool span {
+    display: inline;
+  }
+}
+@container (max-width: 290px) {
+  .qb-tools {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .qb-tools [data-slot] {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+  .qb-tools:not(:has([data-slot])) .qb-tool span {
+    display: none;
+  }
+}

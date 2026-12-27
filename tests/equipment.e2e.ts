@@ -4,7 +4,7 @@ test.beforeEach(async ({ page }) => {
   await page.getByLabel("业务示例").selectOption("equipment");
 });
 test("交叉筛选保留同维度的选项，详情按结果集切换", async ({ page }) => {
-  const rows = page.locator(".eq-row");
+  const rows = page.locator(".equipment tbody tr");
   await expect(rows).toHaveCount(9);
   await page.locator(".kit-metrics").getByText("高负载").click();
   await expect(rows).toHaveCount(2);
@@ -17,7 +17,7 @@ test("交叉筛选保留同维度的选项，详情按结果集切换", async ({
   await drawer.getByText("下一台").click();
   await expect(drawer).toContainText("质检工作站");
   await page.keyboard.press("Escape");
-  await expect(rows.first()).toBeFocused();
+  await expect(rows.first().locator("button")).toBeFocused();
   await page.getByLabel("业务示例").selectOption("orders");
   await page.getByLabel("业务示例").selectOption("equipment");
   await expect(rows).toHaveCount(2);
@@ -25,14 +25,14 @@ test("交叉筛选保留同维度的选项，详情按结果集切换", async ({
 test("零值、未上报和没有匹配项可区分", async ({ page }) => {
   const input = page.getByLabel("搜索设备");
   await input.fill("环境");
-  await expect(page.locator(".eq-row")).toContainText("0%");
+  await expect(page.locator(".equipment tbody tr")).toContainText("0%");
   await input.fill("仓储");
-  await expect(page.locator(".eq-row")).toContainText("—");
+  await expect(page.locator(".equipment tbody tr")).toContainText("—");
   await input.fill("无匹配");
   await expect(page.locator(".eq-empty")).toBeVisible();
   await expect(page.locator(".kit-facets")).not.toContainText("NaN");
   await page.getByText("清空条件").click();
-  await expect(page.locator(".eq-row")).toHaveCount(9);
+  await expect(page.locator(".equipment tbody tr")).toHaveCount(9);
 });
 test("窄屏明细不溢出", async ({ page }) => {
   for (const width of [1440, 1024, 768, 390, 320]) {
@@ -48,7 +48,7 @@ test("窄屏明细不溢出", async ({ page }) => {
 test("键盘打开深色设备详情，时间线区分离线与未上报", async ({ page }) => {
   await page.getByRole("button", { name: "深色" }).click();
   await page.locator(".kit-metrics").getByText("离线").click();
-  const row = page.locator(".eq-row");
+  const row = page.locator(".equipment tbody .eq-name");
   await row.focus();
   await page.keyboard.press("Enter");
   const drawer = page.getByRole("dialog", { name: "设备详情" });

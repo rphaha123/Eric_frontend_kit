@@ -1,14 +1,7 @@
 import { useState } from "react";
-import {
-  ArrowDown,
-  ArrowUp,
-  ArrowUpDown,
-  ChevronLeft,
-  ChevronRight,
-  Filter,
-  Search,
-  PackageOpen,
-} from "lucide-react";
+import { Filter } from "lucide-react";
+import { DataTable, useDataTable } from "./data-table";
+import { QueryBar, type Query } from "./query-bar";
 import { DetailDrawer } from "./detail-drawer";
 import { RecordFacts, StatusText } from "./records";
 import { Button } from "./button";
@@ -78,185 +71,163 @@ function Summary({ matches }: { matches: typeof orders }) {
   );
 }
 export function Orders({ limit = 6 }: { limit?: number }) {
-  const [pending, filter] = useState(false);
-  const [query, search] = useState("");
-  const [offset, setOffset] = useState(0);
-  const page = Math.floor(offset / limit);
-  const go = (n: number) => setOffset(n * limit);
+  const [query, change] = useState<Query>({});
   const [selected, select] = useState<number | null>(null);
-  const [sort, order] = useState(0);
+  const pending = query.state === "待审核";
   const matches = orders.filter(
     (r) =>
-      (!pending || r.state === "待审核") &&
-      [r.id, r.name, r.owner].some((s) =>
-        s.toLowerCase().includes(query.toLowerCase().trim()),
+      (!query.state || r.state === query.state) &&
+      (!query.owner || r.owner === query.owner) &&
+      (!query.start || r.date >= query.start) &&
+      (!query.end || r.date <= query.end) &&
+      (!query.amount ||
+        (query.amount === "一万元及以上"
+          ? r.amount >= 10000
+          : r.amount < 10000)) &&
+      [r.id, r.name, r.owner].some((v) =>
+        v.toLowerCase().includes(query.search?.trim().toLowerCase() ?? ""),
       ),
   );
-  if (sort) matches.sort((a, b) => sort * (a.amount - b.amount));
-  const visible = matches.slice(page * limit, (page + 1) * limit);
-  const current = selected === null ? null : matches[selected];
   function open(id: string) {
-    select(matches.findIndex((r) => r.id === id));
+    select(model.results.findIndex((r) => r.id === id));
   }
-  const SortIcon = sort === 1 ? ArrowUp : sort === -1 ? ArrowDown : ArrowUpDown;
-  const sortButton = (
-    <button
-      onClick={() => {
-        order(sort === 1 ? -1 : sort === -1 ? 0 : 1);
-        go(0);
-      }}
-    >
-      金额（元）
-      <SortIcon size={14} />
-      <span className="sr-only">
-        {sort === 1 ? "升序" : sort === -1 ? "降序" : ""}
-      </span>
-    </button>
-  );
+  const model = useDataTable({
+    rows: matches,
+    keyOf: (r) => r.id,
+    pageSize: limit,
+    columns: [
+      {
+        id: "id",
+        label: "订单编号",
+        locked: true,
+        value: (r) => r.id,
+        cell: (r) => (
+          <button
+            type="button"
+            className="order-link"
+            aria-haspopup="dialog"
+            onClick={() => open(r.id)}
+          >
+            {r.id}
+          </button>
+        ),
+      },
+      { id: "name", label: "供应商", value: (r) => r.name },
+      { id: "owner", label: "采购员", value: (r) => r.owner },
+      { id: "date", label: "下单日期", value: (r) => r.date },
+      {
+        id: "state",
+        label: "订单状态",
+        value: (r) => r.state,
+        sortable: false,
+        cell: (r) => (
+          <StatusText
+            label={r.state}
+            tone={r.state === "待审核" ? "warning" : "ok"}
+          />
+        ),
+      },
+      {
+        id: "amount",
+        label: "金额（元）",
+        value: (r) => r.amount,
+        align: "right",
+        cell: (r) => <b className="amount">{money(r.amount)}</b>,
+      },
+    ],
+  });
+  const current = selected === null ? null : model.results[selected];
   return (
     <article className="orders">
       <header>
         <h2>采购订单</h2>
         <span>
-          {pending || query.trim() ? "筛选结果 · " : ""}2026.12.13 – 12.24
+          {Object.values(query).some(Boolean) ? "筛选结果 · " : ""}2026.12.13 –
+          12.24
         </span>
       </header>
       <Summary matches={matches} />
-      <div className="order-tools">
-        <h3>订单明细</h3>
-        <label>
-          <Search size={16} />
-          <input
-            aria-label="搜索订单"
-            type="search"
-            placeholder="搜索订单"
-            title="按订单号、供应商或采购员搜索"
-            value={query}
-            onChange={(e) => {
-              search(e.target.value);
-              go(0);
-            }}
-          />
-        </label>
-        <Button
-          aria-pressed={pending}
-          onClick={() => {
-            filter(!pending);
-            go(0);
-          }}
-        >
-          <Filter />
-          {pending ? "显示全部" : "只看待审核"}
-        </Button>
-      </div>
-      <div className="order-list">
-        <div>供应商与订单号{sortButton}</div>
-        {visible.map(({ id, name, owner, date, state, amount }) => (
-          <details key={id}>
-            <summary>
-              <b>{name}</b>
-              <b>{money(amount)}</b>
-              <span>{id}</span>
-              <span data-pending={state === "待审核"}>{state}</span>
-            </summary>
-            <p>
-              采购员 {owner} · 下单日期 {date}{" "}
-              <button className="order-link" onClick={() => open(id)}>
-                查看详情
-              </button>
-            </p>
-          </details>
-        ))}
-      </div>
-      <div className="order-scroll">
-        <table aria-label="订单明细">
-          <thead>
-            <tr>
-              {["订单编号", "供应商", "采购员", "下单日期", "订单状态"].map(
-                (h) => (
-                  <th key={h}>{h}</th>
-                ),
-              )}
-              <th
-                aria-sort={
-                  sort === 1 ? "ascending" : sort === -1 ? "descending" : "none"
-                }
-              >
-                {sortButton}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {visible.map(({ id, name, owner, date, state, amount }) => (
-              <tr key={id}>
-                <td>
-                  <button
-                    className="order-link"
-                    aria-haspopup="dialog"
-                    onClick={() => open(id)}
-                  >
-                    {id}
-                  </button>
-                </td>
-                <td>{name}</td>
-                <td>{owner}</td>
-                <td>{date}</td>
-                <td>
-                  <span data-pending={state === "待审核"}>{state}</span>
-                </td>
-                <td>{money(amount)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      {!visible.length && (
-        <div className="empty">
-          <PackageOpen />
-          没有匹配的订单
-          <button
+      <QueryBar
+        title="订单明细"
+        model={model}
+        searchLabel="搜索订单"
+        placeholder="订单号、供应商或采购员"
+        viewKey="orders"
+        query={query}
+        onChange={change}
+        fields={[
+          {
+            id: "owner",
+            label: "采购员",
+            options: [...new Set(orders.map((r) => r.owner))],
+          },
+          { id: "state", label: "订单状态", options: ["待审核", "已完成"] },
+          {
+            id: "amount",
+            label: "订单金额",
+            options: ["一万元以下", "一万元及以上"],
+          },
+          {
+            id: "start",
+            label: "起始日期",
+            type: "date",
+            maxField:"end",
+          },
+          {
+            id: "end",
+            label: "截止日期",
+            type: "date",
+            minField:"start",
+          },
+        ]}
+        actions={
+          <Button
+            aria-pressed={pending}
             onClick={() => {
-              search("");
-              filter(false);
-              go(0);
+              change({ ...query, state: pending ? "" : "待审核" });
+              model.first();
             }}
           >
-            清空筛选
-          </button>
-        </div>
-      )}
-      <footer>
-        <span aria-live="polite">
-          示例数据 ·{" "}
-          {matches.length
-            ? page * limit + 1 + "–" + (page * limit + visible.length) + " / "
-            : ""}
-          {matches.length} 条
-        </span>
-        <button
-          aria-label="上一页"
-          disabled={!page}
-          onClick={() => go(page - 1)}
-        >
-          <ChevronLeft size={16} />
-        </button>
-        {Array.from({ length: Math.ceil(matches.length / limit) }, (_, i) => (
-          <button
-            key={i}
-            aria-current={page === i ? "page" : undefined}
-            onClick={() => go(i)}
-          >
-            {i + 1}
-          </button>
-        ))}
-        <button
-          aria-label="下一页"
-          disabled={(page + 1) * limit >= matches.length}
-          onClick={() => go(page + 1)}
-        >
-          <ChevronRight size={16} />
-        </button>
-      </footer>
+            <Filter />
+            {pending ? "取消待审核" : "只看待审核"}
+          </Button>
+        }
+      />
+      <DataTable
+        label="订单明细"
+        model={model}
+        empty={
+          <>
+            没有匹配的订单
+            <button
+              onClick={() => {
+                change({});
+                model.first();
+              }}
+            >
+              清空筛选
+            </button>
+          </>
+        }
+        compact={({ id, name, amount, state, owner, date }) => (
+          <div className="order-list">
+            <details>
+              <summary>
+                <b>{name}</b>
+                <b>{money(amount)}</b>
+                <span>{id}</span>
+                <span data-pending={state === "待审核"}>{state}</span>
+              </summary>
+              <p>
+                采购员 {owner} · 下单日期 {date}{" "}
+                <button className="order-link" onClick={() => open(id)}>
+                  查看详情
+                </button>
+              </p>
+            </details>
+          </div>
+        )}
+      />
       {current && selected !== null && (
         <DetailDrawer
           title="订单详情"

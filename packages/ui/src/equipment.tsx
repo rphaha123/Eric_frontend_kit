@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Search, RotateCcw } from "lucide-react";
+import { DataTable, useDataTable } from "./data-table";
+import { QueryBar, type Query } from "./query-bar";
 import { DetailDrawer } from "./detail-drawer";
 import {
   MetricFilter,
@@ -67,24 +68,70 @@ function history(device: (typeof devices)[number]) {
   ];
 }
 export function Equipment() {
-  const [query, search] = useState("");
-  const [region, locate] = useState("");
-  const [state, filter] = useState<State | "全部">("全部");
+  const [query, change] = useState<Query>({});
+  const region = query.region ?? "",
+    state = query.state || "全部";
   const [index, inspect] = useState<number | null>(null);
-  const found = devices.filter((r) =>
-    [r.name, r.id].some((text) =>
-      text.toLowerCase().includes(query.trim().toLowerCase()),
-    ),
+  const found = devices.filter(
+    (r) =>
+      (!query.resource ||
+        ((query.resource === "CPU" ? r.cpu : r.memory) ?? 0) >= threshold) &&
+      [r.name, r.id].some((text) =>
+        text.toLowerCase().includes(query.search?.trim().toLowerCase() ?? ""),
+      ),
   );
   const scope = found.filter((r) => !region || r.region === region);
   const states = found.filter((r) => state === "全部" || r.state === state);
   const results = scope.filter((r) => state === "全部" || r.state === state);
-  const current = index === null ? null : results[index];
-  function reset() {
-    search("");
-    locate("");
-    filter("全部");
+  function open(r: (typeof devices)[number]) {
+    inspect(model.results.indexOf(r));
   }
+  const model = useDataTable({
+    rows: results,
+    keyOf: (r) => r.id,
+    columns: [
+      {
+        id: "name",
+        label: "设备 / 编号",
+        locked: true,
+        value: (r) => r.name + " / " + r.id,
+        cell: (r) => (
+          <button
+            className="eq-name"
+            aria-haspopup="dialog"
+            onClick={() => open(r)}
+          >
+            {r.name}
+            <small>{r.id}</small>
+          </button>
+        ),
+      },
+      { id: "region", label: "地域", value: (r) => r.region },
+      {
+        id: "state",
+        label: "状态",
+        value: (r) => r.state,
+        cell: (r) => <StatusText tone={tones[r.state]} label={r.state} />,
+      },
+      {
+        id: "cpu",
+        label: "CPU (%)",
+        value: (r) => r.cpu ?? undefined,
+        cell: (r) => (
+          <UsageMeter label="CPU" value={r.cpu} warningAt={threshold} />
+        ),
+      },
+      {
+        id: "memory",
+        label: "内存 (%)",
+        value: (r) => r.memory ?? undefined,
+        cell: (r) => (
+          <UsageMeter label="内存" value={r.memory} warningAt={threshold} />
+        ),
+      },
+    ],
+  });
+  const current = index === null ? null : model.results[index];
   return (
     <article className="equipment">
       <header>
@@ -94,7 +141,10 @@ export function Equipment() {
       <MetricFilter
         label="设备状态"
         value={state}
-        onChange={filter}
+        onChange={(key) => {
+          change({ ...query, state: key === "全部" ? "" : key });
+          model.first();
+        }}
         items={[
           { key: "全部", label: "全部", count: scope.length },
           ...Object.keys(tones).map((s) => {
@@ -115,7 +165,10 @@ export function Equipment() {
           <FacetFilter
             label="按地域筛选"
             value={region}
-            onChange={(key) => locate(region === key ? "" : key)}
+            onChange={(key) => {
+              change({ ...query, region: region === key ? "" : key });
+              model.first();
+            }}
             items={regions.map((key) => ({
               key,
               label: key,
@@ -124,62 +177,53 @@ export function Equipment() {
           />
         </section>
         <section className="eq-results">
-          <div className="eq-tools">
-            <h3 aria-live="polite">
-              {region || "全部地域"} · {results.length} 台
-            </h3>
-            <label>
-              <Search size={16} />
-              <input
-                aria-label="搜索设备"
-                type="search"
-                placeholder="设备名称或编号"
-                value={query}
-                onChange={(e) => search(e.target.value)}
-              />
-            </label>
-            <button onClick={reset}>
-              <RotateCcw size={14} />
-              清空条件
-            </button>
-          </div>
-          <div className="eq-head">
-            <span>设备 / 编号</span>
-            <span>地域</span>
-            <span>状态</span>
-            <span>CPU</span>
-            <span>内存</span>
-          </div>
-          {results.map((r, i) => (
-            <button
-              key={r.id}
-              className="eq-row"
-              aria-haspopup="dialog"
-              onClick={() => inspect(i)}
-            >
-              <span>
-                {r.name}
-                <small>{r.id}</small>
-              </span>
-              <span>{r.region}</span>
-              <StatusText tone={tones[r.state]} label={r.state} />
-              <span>
-                <small>CPU</small>
-                <UsageMeter label="CPU" value={r.cpu} warningAt={threshold} />
-              </span>
-              <span>
-                <small>内存</small>
-                <UsageMeter
-                  label="内存"
-                  value={r.memory}
-                  warningAt={threshold}
-                />
-              </span>
-            </button>
-          ))}
-          {!results.length && (
-            <p className="eq-empty">没有匹配的设备，请调整筛选条件。</p>
-          )}
+          <QueryBar
+            title={`${region || "全部地域"} · ${results.length} 台`}
+            model={model}
+            searchLabel="搜索设备"
+            placeholder="设备名称或编号"
+            viewKey="equipment"
+            query={query}
+            onChange={change}
+            fields={[
+              { id: "state", label: "设备状态", options: Object.keys(tones) },
+              { id: "region", label: "设备地域", options: regions },
+              { id: "resource", label: "高负载指标", options: ["CPU", "内存"] },
+            ]}
+          />
+          <DataTable
+            label="设备台账"
+            model={model}
+            onOpen={open}
+            empty={<p className="eq-empty">没有匹配的设备，请调整筛选条件。</p>}
+            compact={(r) => (
+              <button
+                key={r.id}
+                className="eq-row"
+                aria-haspopup="dialog"
+                onClick={() => open(r)}
+              >
+                <span>
+                  {r.name}
+                  <small>{r.id}</small>
+                </span>
+                <span>{r.region}</span>
+                <StatusText tone={tones[r.state]} label={r.state} />
+                <span>
+                  <small>CPU</small>
+                  <UsageMeter label="CPU" value={r.cpu} warningAt={threshold} />
+                </span>
+                <span>
+                  <small>内存</small>
+                  <UsageMeter
+                    label="内存"
+                    value={r.memory}
+                    warningAt={threshold}
+                  />
+                </span>
+              </button>
+            )}
+          />
           <p>CPU 或内存达到 {threshold}% 计为高负载。未上报显示“—”。</p>
         </section>
       </div>

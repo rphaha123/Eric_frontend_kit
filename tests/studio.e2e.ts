@@ -44,7 +44,7 @@ test("失败的导入和取消重置不丢失已导入配置", async ({ page }) 
 });
 test("从明细切换到生成内容再返回，查询和排序仍生效", async ({ page }) => {
   await page.goto("/");
-  const rows = page.locator("tbody tr");
+  const rows = page.locator(".orders tbody tr");
   await page.getByRole("button", { name: "下一页" }).click();
   await expect(rows.first()).toContainText("PO-24012");
   await page.getByRole("button", { name: "金额（元）" }).click();
@@ -97,7 +97,7 @@ test("按筛选结果汇总，撤销重做不改变查询", async ({ page }) => 
     "true",
   );
   await page.getByRole("button", { name: "重做" }).click();
-  await expect(page.locator("tbody tr")).toHaveCount(1);
+  await expect(page.locator(".orders tbody tr")).toHaveCount(1);
   await page.getByLabel("搜索订单").fill("无结果");
   await expect(metrics.locator("strong").first()).toHaveText("0.00");
 });
@@ -117,9 +117,9 @@ test("手机配置面板关闭后焦点回到触发按钮", async ({ page }) => 
 test("桌面按高度调整每页笔数", async ({ page }) => {
   await page.goto("/");
   await page.setViewportSize({ width: 1440, height: 900 });
-  await expect(page.locator("tbody tr")).toHaveCount(10);
+  await expect(page.locator(".orders tbody tr")).toHaveCount(10);
   await page.setViewportSize({ width: 1366, height: 768 });
-  await expect(page.locator("tbody tr")).toHaveCount(6);
+  await expect(page.locator(".orders tbody tr")).toHaveCount(6);
 });
 test("品牌色校验、文字对比度和原始预设对照", async ({ page }) => {
   await page.goto("/");
