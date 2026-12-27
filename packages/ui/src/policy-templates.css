@@ -49,10 +49,13 @@
 .pt-bar,
 .pt-search,
 .pt aside section button,
-.pt-rule span,
-.pt-action,
-.pt-remove,
-.pt-controls {
+.pt-heading button,
+.pt-heading span,
+.pt-detection fieldset,
+.pt-more,
+.pt-link,
+.pt-channels label,
+.pt-ex {
   display: flex;
   align-items: center;
   gap: 7px;
@@ -109,12 +112,10 @@
 }
 .pt aside section button:hover,
 .pt-fold:hover,
-.pt li:hover,
-.pt-controls button:not(:disabled):hover {
+.pt-detection:hover {
   background: var(--muted);
 }
-.pt aside section button[aria-pressed="true"],
-.pt li[data-hit="true"] {
+.pt aside section button[aria-pressed="true"] {
   background: var(--wash);
   color: var(--accent);
 }
@@ -141,224 +142,18 @@
 .pt-count {
   margin-left: auto;
 }
-.pt-flow {
-  position: relative;
-  background:
-    radial-gradient(
-        circle,
-        color-mix(in srgb, var(--accent) 9%, transparent) 0.8px,
-        transparent 1px
-      )
-      0 0 / 14px 14px,
-    color-mix(in srgb, var(--muted) 58%, var(--background));
-  border-block: 1px solid var(--border);
-  padding: 9px 14px 16px;
-}
-.pt-test {
-  margin-left: auto;
-  max-width: 9em;
-  color: var(--accent);
-  padding: 3px;
-  background: transparent;
-}
-.pt select option {
-  background: var(--background);
-  color: var(--foreground);
-}
-.pt-route {
-  display: grid;
-  grid-template-columns: 1fr 1.4fr 1fr 1.4fr 1fr;
-  align-items: center;
-  margin: auto;
-  max-width: 880px;
-}
-.pt-route > div {
-  display: grid;
-  justify-items: center;
-  gap: 6px;
-  min-width: 0;
-  color: var(--accent);
-}
-.pt-route > div:not(.pt-wire) {
-  grid-template-rows: 34px var(--afk-control);
-  align-items: center;
-}
-.pt-route select {
-  background: var(--background);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 2px 6px;
-  height: var(--afk-control);
-  color: var(--foreground);
-  max-width: 100%;
-}
-.pt-route select:hover {
-  border-color: var(--accent);
-}
-.pt [data-pass="true"] {
-  --verdict: var(--go);
-}
-.pt [data-pass="false"] {
-  --verdict: var(--stop);
-}
-.pt-route .pt-gate,
-.pt-action,
-.pt-route .pt-gate + .pt-wire {
-  color: var(--verdict);
-}
-.pt-route .pt-wire {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 2px;
-  background: currentColor;
-  margin-inline: -16%;
-  margin-top: calc(-6px - var(--afk-control));
-}
-.pt-wire svg {
-  position: absolute;
-  right: -2px;
-  width: 18px;
-  height: 18px;
-}
-.pt-wire :is(select, strong) {
-  position: absolute;
-  top: 21px;
-  font-weight: var(--afk-medium);
-  white-space: nowrap;
-}
-.pt-wire strong {
-  line-height: var(--afk-control);
-}
-.pt-caption {
-  padding-block: var(--afk-gap);
-}
-.pt-caption [data-slot] {
-  margin-right: 5px;
-}
-.pt ol {
-  border-top: 1px solid var(--border);
-}
-.pt li {
-  display: grid;
-  grid-template-columns: 2.45em minmax(0, 1fr) 4.7em auto;
-  align-items: center;
-  min-height: calc(var(--afk-row) + 6px);
-  border-bottom: 1px solid var(--border);
-}
-.pt-num {
-  justify-self: center;
-  display: grid;
-  place-items: center;
-  min-width: 1.55em;
-  height: 1.55em;
-  border-radius: 50%;
-}
-.pt li[data-hit="true"] .pt-num {
-  background: var(--primary);
-  color: var(--primary-foreground);
-}
-.pt-rule {
-  display: grid;
-  grid-template-columns: 1fr 1.32fr 0.8fr;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 5px;
-  text-align: left;
-  overflow-wrap: anywhere;
-}
-.pt-rule:not(:disabled) b {
-  color: var(--accent);
-  font-weight: var(--afk-medium);
-}
-.pt-rule:hover:not(:disabled) b {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.pt-controls {
-  gap: 0;
-}
-.pt-controls button {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 32px;
-  border-radius: var(--radius);
-}
-.pt-controls button:disabled {
-  opacity: 0.25;
-}
-.pt-controls svg {
-  width: 15px;
-}
-.pt-controls [role="switch"] {
-  width: 44px;
-}
-.pt-controls i {
-  display: flex;
-  align-items: center;
-  width: 29px;
-  height: 16px;
-  border-radius: 12px;
-  background: var(--ink);
-  padding: 2px;
-}
-.pt-controls i:after {
-  content: "";
-  width: 12px;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--background);
-}
-.pt-controls [aria-checked="true"] i {
-  background: var(--primary);
-  justify-content: flex-end;
-}
-.pt-controls [aria-checked="true"] i:after {
-  background: var(--primary-foreground);
-}
-.pt li[data-off="true"] :is(.pt-rule, .pt-action) {
-  color: var(--ink);
-  text-decoration: line-through;
-}
-.pt-warn {
-  grid-column: 2/-1;
-  color: var(--stop);
-  padding: 0 5px 6px;
-}
-.pt article footer {
-  min-height: var(--afk-row);
-  padding-inline: 10px;
-  gap: 12px;
-  background: var(--muted);
-}
 .pt-drawer {
   width: min(100%, 440px);
 }
 .pt-drawer form > label {
   display: grid;
-  grid-template-columns: 5em 1fr;
+  grid-template-columns: 5em minmax(0, 1fr);
   align-items: center;
   min-height: calc(var(--afk-row) + 5px);
 }
 .pt-drawer :is(input, select) {
   min-width: 0;
   accent-color: var(--primary);
-}
-.pt-drawer fieldset {
-  display: flex;
-  gap: 18px;
-  margin-block: 12px;
-}
-.pt-drawer legend {
-  float: left;
-  width: 5em;
-}
-.pt-drawer fieldset label {
-  display: flex;
-  gap: 6px;
-  align-items: center;
 }
 .pt-drawer form > .pt-bar,
 .pt-drawer form > [data-slot] {
@@ -388,140 +183,220 @@
     background: var(--background);
   }
 }
-@container policy (max-width:740px) {
-  .pt-rule {
-    grid-template-columns: auto 1fr;
-    gap: 2px 12px;
+.pt fieldset {
+  min-width: 0;
+}
+.pt article select,
+.pt .pt-detection select {
+  background: var(--background);
+  border-radius: var(--radius);
+  padding: 2px 6px;
+  min-height: var(--afk-control);
+  color: inherit;
+}
+.pt-notice {
+  background: color-mix(in srgb, var(--wash) 53%, var(--background));
+  padding: var(--afk-gap) var(--pad);
+  border-block: 1px solid var(--border);
+}
+.pt-notice .pt-bar {
+  flex-wrap: wrap;
+}
+.pt-notice fieldset {
+  margin-top: 8px;
+}
+.pt-notice select {
+  border: 1px solid var(--border);
+}
+.pt-notice .pt-more {
+  margin-left: auto;
+  color: var(--accent);
+}
+.pt-notice [role="status"] {
+  color: var(--stop);
+  margin-top: 5px;
+}
+.pt-channels {
+  gap: 16px;
+}
+.pt-channels input {
+  accent-color: var(--primary);
+}
+.pt-summary {
+  flex-wrap: wrap;
+  padding-block: var(--afk-gap);
+}
+.pt-summary > div {
+  margin-left: auto;
+  gap: 3px;
+}
+.pt-summary button:not(.kit-help) {
+  padding: 4px 9px;
+  border-radius: var(--radius);
+}
+.pt-summary [aria-pressed="true"] {
+  background: var(--wash);
+  color: var(--accent);
+}
+.pt-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) 1fr 1fr minmax(12em, 1.45fr) 5em;
+  align-items: center;
+  gap: 6px;
+  min-height: calc(var(--afk-row) + 2px);
+  padding-inline: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.pt-heading {
+  background: var(--muted);
+  min-height: var(--afk-control);
+  padding-block: 5px;
+}
+.pt-heading button:not(.kit-help) {
+  font-weight: var(--afk-heading);
+  text-align: left;
+}
+.pt-heading span {
+  gap: 3px;
+}
+.pt-detection b {
+  padding-left: 22px;
+  font-weight: var(--afk-medium);
+}
+.pt .pt-detection select {
+  background: transparent;
+  padding-inline: 0 4px;
+  max-width: 100%;
+}
+.pt-detection select option {
+  background: var(--background);
+}
+.pt-detection fieldset {
+  gap: 5px;
+}
+.pt-detection i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.pt-detection [data-level="高危"] i {
+  background: light-dark(#cb4540, #fc8282);
+}
+.pt-detection [data-level="中危"] i {
+  background: light-dark(#bc7406, #f3bd46);
+}
+.pt-grid .pt-segment {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: stretch;
+  gap: 0;
+  min-height: calc(var(--afk-control) - 4px);
+  border: 1px solid var(--border);
+  background: var(--background);
+  border-radius: var(--radius);
+  margin-right: 12px;
+  overflow: hidden;
+}
+.pt-segment button {
+  color: var(--ink);
+  font-size: var(--afk-small);
+}
+.pt-segment button + button {
+  border-left: 1px solid var(--border);
+}
+.pt-segment [aria-pressed="true"] {
+  background: var(--muted);
+  font-weight: var(--afk-heading);
+}
+.pt-segment [aria-pressed="true"][data-action="告警"] {
+  color: light-dark(#925200, #ffcb74);
+  background: light-dark(#fff3dc, #493413);
+}
+.pt-segment [aria-pressed="true"][data-action="拦截"] {
+  color: var(--accent);
+  background: var(--wash);
+}
+.pt-segment button:not(:disabled):hover {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.pt .pt-segment button:focus-visible {
+  outline-offset: -2px;
+}
+.pt-link,
+.pt-empty {
+  color: var(--accent);
+}
+.pt-ex {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  padding-block: 9px;
+  overflow-wrap: anywhere;
+}
+.pt-drawer section form {
+  margin-top: var(--pad);
+}
+
+@container policy (max-width:650px) {
+  .pt-grid {
+    grid-template-columns: minmax(0, 1fr) 6.2em 5em;
+    gap: 6px;
+    padding: 6px;
   }
-  .pt-rule b {
+  .pt-heading button:not(.kit-help) {
     grid-column: 1/-1;
   }
-  .pt-rule span {
-    gap: 3px;
+  .pt-heading span {
+    display: none;
   }
-  .pt-route {
-    grid-template-columns: 1fr 1.2fr 1fr 1.2fr 1fr;
+  .pt-detection b {
+    padding: 0;
   }
-  .pt-flow {
-    padding-inline: 4px;
+  .pt-grid .pt-segment {
+    grid-column: 1/3;
+    min-height: var(--afk-control);
   }
-  .pt-route select {
-    padding-inline: 1px;
-  }
-}
-@container policy (max-width:540px) {
-  .pt article {
-    padding-inline: 9px;
-  }
-  .pt-tools {
+  .pt-summary > div {
     margin-left: 0;
     flex-wrap: wrap;
   }
-  .pt button[data-slot] {
+  .pt-tools {
+    flex-wrap: wrap;
+    margin-left: 0;
+  }
+}
+@container policy (max-width:490px) {
+  .pt article {
     padding-inline: 8px;
   }
-  .pt-route {
-    grid-template-columns: 1fr 1.2fr 1fr;
+  .pt-notice {
+    padding: 8px;
   }
-  .pt-route .pt-wire {
-    grid-row: 2;
-    height: auto;
-    background: none;
-    margin: 0;
+  .pt button[data-slot],
+  .pt-summary button:not(.kit-help) {
+    padding-inline: 6px;
   }
-  .pt-route .pt-wire svg {
-    display: none;
+  .pt-grid {
+    grid-template-columns: 1fr 1fr auto;
   }
-  .pt-wire :is(select, strong) {
-    position: static;
-  }
-
-  .pt-route .pt-gate + .pt-wire {
-    grid-column: 3;
-  }
-  .pt-route > div:not(.pt-wire) {
-    position: relative;
-    margin: 8px 0;
-  }
-  .pt-route > div:not(.pt-wire):not(:last-child):after {
-    content: "→";
-    position: absolute;
-    left: 100%;
-    top: 0;
-    transform: translateX(-50%);
-    font-size: var(--afk-section);
-  }
-  .pt-route .pt-gate:after {
-    color: var(--verdict);
-  }
-  .pt-route .pt-wire:nth-child(2) {
+  .pt-detection b {
     grid-column: 1/3;
-    justify-content: start;
-    padding-left: 4px;
   }
-  .pt li {
-    grid-template-columns: 2em 1fr auto;
-    padding-block: 6px;
+  .pt-detection fieldset[data-level] {
+    grid-column: 1;
   }
-  .pt-rule {
-    display: flex;
-    flex-wrap: wrap;
-    padding: 2px 0;
-  }
-  .pt-rule b {
-    width: 100%;
-  }
-  .pt-controls {
+  .pt-link {
     grid-column: 3;
     grid-row: 1;
-    align-self: start;
   }
-  .pt-action {
-    grid-column: 3;
-    grid-row: 2;
-    justify-self: end;
+  .pt-grid .pt-segment {
+    grid-column: 1/-1;
+    margin-right: 0;
   }
-  .pt li .pt-rule,
-  .pt-num {
-    grid-row: 1/3;
+  .pt-detection fieldset:nth-of-type(2) {
+    grid-column: 2/4;
   }
-  .pt-num {
-    align-self: start;
+  .pt-detection fieldset:nth-of-type(2):before {
+    content: "灵敏度";
   }
-  .pt-caption {
-    flex-wrap: wrap;
-    gap: 4px;
-  }
-  .pt-count {
-    margin-left: auto;
-  }
-}
-.pt-impact {
-  border-block: 1px solid var(--border);
-  padding-block: var(--afk-gap);
-  margin-top: var(--pad);
-}
-.pt-impact .pt-bar + .pt-bar {
-  margin-top: 6px;
-  gap: 18px;
-}
-.pt-impact summary {
-  cursor: pointer;
-  color: var(--accent);
-  margin-top: 8px;
-}
-.pt-impact details {
-  max-height: 30dvh;
-  overflow: auto;
-}
-.pt-impact details .pt-bar {
-  border-bottom: 1px solid var(--border);
-  min-height: var(--afk-row);
-  flex-wrap: wrap;
-}
-.pt-impact details span {
-  margin-left: auto;
-}
-.pt-drawer form > label {
-  grid-template-columns: 5em minmax(0, 1fr);
 }

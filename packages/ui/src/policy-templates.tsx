@@ -1,358 +1,578 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import {
-  ArrowDown,
-  ArrowUp,
-  ArrowRight,
-  Ban,
-  CheckCircle2,
+  BellRing,
+  ChevronDown,
+  ChevronRight,
   Copy,
   FilePlus2,
   Globe,
-  LockKeyhole,
-  Monitor,
-  Network,
   PanelLeftClose,
   PanelLeftOpen,
   Plus,
   Search,
-  Server,
   ShieldCheck,
-  ShieldX,
-  Trash2,
   Undo2,
-  BrickWall,
+  Braces,
+  ShoppingBag,
+  ScanEye,
+  ShieldAlert,
+  Trash2,
+  SlidersHorizontal,
+  Bug,
+  FileSearch,
 } from "lucide-react";
 import { Button } from "./button";
 import { HelpTip } from "./help-tip";
 import { SideDrawer } from "./detail-drawer";
 import type { Entry } from "./business-list";
 
-const any = "任意";
-const zones = [
-  "办公区",
-  "研发区",
-  "访客区",
-  "运维区",
-  "业务区",
-  "数据库区",
-  "互联网",
+const groups = [
+  {
+    name: "Web 攻击防护",
+    icon: ShieldCheck,
+    items: [
+      "SQL 注入",
+      "跨站脚本（XSS）",
+      "命令注入",
+      "路径遍历",
+      "服务端请求伪造",
+    ],
+  },
+  {
+    name: "文件与协议安全",
+    icon: FileSearch,
+    items: ["恶意文件上传", "敏感文件访问", "HTTP 协议异常"],
+  },
+  {
+    name: "自动化威胁",
+    icon: Bug,
+    items: ["扫描器探测", "异常爬虫", "登录频率异常"],
+  },
 ];
-const services = [
-  "HTTPS · 443",
-  "HTTP · 80",
-  "SSH · 22",
-  "RDP · 3389",
-  "MySQL · 3306",
-  "DNS · 53",
-];
-type Flow = { from: string; to: string; service: string };
-type Rule = Flow & { name: string; allow: boolean; enabled: boolean };
-function rule(
-  name: string,
-  from: string,
-  to: string,
-  service: string,
-  allow = true,
-): Rule {
-  return { name, from, to, service, allow, enabled: true };
+const actions = ["关闭", "告警", "拦截"] as const;
+type Action = (typeof actions)[number];
+const levels = ["高危", "中危", "低危"];
+const strengths = ["宽松", "标准", "严格"];
+type Detection = {
+  name: string;
+  action: Action;
+  level: string;
+  strength: string;
+};
+type Exception = { name: string; path: string; field: string; reason: string };
+type Profile = {
+  detections: Detection[];
+  exceptions: Exception[];
+  scope: string;
+  window: string;
+  threshold: string;
+  cooldown: string;
+  minimum: string;
+  channels: string[];
+};
+function profile(block: string[], strength = "标准"): Profile {
+  return {
+    detections: groups
+      .flatMap((g) => g.items)
+      .map((name, i) => ({
+        name,
+        action: block.includes(name) ? "拦截" : "告警",
+        level: [0, 1, 2, 4, 5].includes(i) ? "高危" : i === 9 ? "低危" : "中危",
+        strength,
+      })),
+    exceptions: [],
+    scope: "来源 IP",
+    window: "5 分钟",
+    threshold: "10",
+    cooldown: "30 分钟",
+    minimum: "中危",
+    channels: ["站内信"],
+  };
 }
-const [office, dev, guest, ops, app, db, wan] = zones;
-const [https, http, ssh, rdp, sql, dns] = services;
-const isolate = rule("隔离访客终端", guest, any, any, false);
-const directDB = rule("禁止直连数据库", any, db, any, false);
-const web = rule("访问业务门户", office, app, https);
-const remote = rule("远程维护", ops, app, ssh);
-const backend = rule("应用读写数据", app, db, sql);
-const internet = rule("外网安全浏览", office, wan, https);
-const resolve = rule("域名解析", any, wan, dns);
+const standard = [
+  "SQL 注入",
+  "跨站脚本（XSS）",
+  "命令注入",
+  "路径遍历",
+  "恶意文件上传",
+];
 const initial = [
+  { name: "门户网站防护", icon: Globe, config: profile(standard) },
   {
-    name: "办公网访问控制",
-    icon: Network,
-    rules: [isolate, web, remote, backend, directDB, resolve, internet],
+    name: "开放 API 防护",
+    icon: Braces,
+    config: profile([
+      "SQL 注入",
+      "命令注入",
+      "服务端请求伪造",
+      "HTTP 协议异常",
+    ]),
   },
   {
-    name: "研发环境隔离",
-    icon: Monitor,
-    rules: [
-      rule("研发部署", dev, app, ssh),
-      rule("研发接口联调", dev, app, https),
-      rule("限制跨区访问", dev, any, any, false),
-      web,
-    ],
+    name: "交易系统防护",
+    icon: ShoppingBag,
+    config: profile([...standard, "登录频率异常", "扫描器探测"], "严格"),
   },
+  { name: "观察模式", icon: ScanEye, config: profile([]), builtin: true },
   {
-    name: "数据中心边界",
-    icon: Server,
-    rules: [backend, directDB, remote, rule("远程桌面运维", ops, app, rdp)],
-  },
-  {
-    name: "访客网络",
-    icon: Globe,
-    rules: [
-      rule("访客解析", guest, wan, dns),
-      rule("访客上网", guest, wan, https),
-      isolate,
-    ],
-  },
-  { name: "最小权限", icon: LockKeyhole, rules: [web, backend], builtin: true },
-  {
-    name: "互联网出口",
-    icon: Globe,
-    rules: [resolve, internet, rule("禁止明文访问", any, wan, http, false)],
+    name: "标准防护",
+    icon: ShieldCheck,
+    config: profile(standard),
     builtin: true,
   },
   {
-    name: "运维专用通道",
-    icon: BrickWall,
-    rules: [remote, rule("数据库维护", ops, db, ssh), directDB],
+    name: "严格防护",
+    icon: ShieldAlert,
+    config: profile(
+      groups.flatMap((g) => g.items),
+      "严格",
+    ),
     builtin: true,
   },
-].map((t, i) => ({ ...t, id: "TPL-" + (100 + i), version: 1, saved: t.rules }));
+].map((t, i) => ({
+  ...t,
+  id: "WAF-" + (100 + i),
+  version: 1,
+  saved: t.config,
+}));
 type Template = (typeof initial)[number];
-const fields = ["from", "to", "service"] as const;
-const labels = { from: "源区域", to: "目的区域", service: "服务" };
-function covers(r: Rule, f: Flow) {
-  return r.enabled && fields.every((k) => r[k] === any || r[k] === f[k]);
-}
-function ZoneIcon({ zone }: { zone: string }) {
-  const Icon =
-    zone === wan ? Globe : zone === app || zone === db ? Server : Monitor;
-  return <Icon size={28} strokeWidth={1.6} />;
-}
-function Traffic({
-  rules,
-  hit,
-  flow,
-  set,
+
+function Choice({
+  label,
+  value,
+  options,
+  change,
 }: {
-  rules: Rule[];
-  hit: number;
-  flow: Flow;
-  set: (flow: Flow) => void;
+  label: string;
+  value: string;
+  options: string[];
+  change: (v: string) => void;
 }) {
-  const allow = rules[hit]?.allow ?? false;
-  const Shield = allow ? ShieldCheck : ShieldX;
-  function select(k: keyof Flow) {
-    return (
-      <select
-        aria-label={"模拟" + labels[k]}
-        value={flow[k]}
-        onChange={(e) => set({ ...flow, [k]: e.target.value })}
-      >
-        {(k === "service" ? services : zones).map((item) => (
-          <option key={item}>{item}</option>
-        ))}
-      </select>
-    );
-  }
   return (
-    <section className="pt-flow" aria-label="流量模拟">
-      <div className="pt-bar">
-        <h3>流量模拟</h3>
-        <HelpTip
-          label="流量模拟"
-          text="切换两端区域或服务，即时检查当前草稿。按规则试算时，“任意”沿用当前值，仍按顺序匹配。仅本地模拟。"
-        />
-        {rules.length > 0 && (
-          <select
-            className="pt-test"
-            aria-label="按规则试算"
-            value=""
-            onChange={(e) => {
-              const target = rules[Number(e.target.value)];
-              set({
-                from: target.from === any ? flow.from : target.from,
-                to: target.to === any ? flow.to : target.to,
-                service: target.service === any ? flow.service : target.service,
-              });
-            }}
-          >
-            <option value="" disabled>
-              按规则试算
-            </option>
-            {rules.map((r, i) => (
-              <option key={i} value={i}>
-                #{i + 1} {r.name}
-              </option>
-            ))}
-          </select>
-        )}
-      </div>
-      <div className="pt-route" data-pass={allow} role="status">
-        <div>
-          <ZoneIcon zone={flow.from} />
-          {select("from")}
-        </div>
-        <div className="pt-wire">
-          {select("service")}
-          <ArrowRight />
-        </div>
-        <div className="pt-gate">
-          <Shield size={34} strokeWidth={1.7} />
-          <b>{hit < 0 ? "默认拒绝" : "命中 #" + (hit + 1)}</b>
-        </div>
-        <div className="pt-wire">
-          <strong>{allow ? "允许访问" : "拒绝访问"}</strong>
-          {allow ? <ArrowRight /> : <Ban />}
-        </div>
-        <div>
-          <ZoneIcon zone={flow.to} />
-          {select("to")}
-        </div>
-      </div>
-    </section>
+    <select
+      aria-label={label}
+      value={value}
+      onChange={(e) => change(e.target.value)}
+    >
+      {options.map((o) => (
+        <option key={o}>{o}</option>
+      ))}
+    </select>
   );
 }
 
-const samples = zones.flatMap((from) =>
-  zones.flatMap((to) => services.map((service) => ({ from, to, service }))),
-);
-function Impact({ before, after }: { before: Rule[]; after: Rule[] }) {
-  const permits = (rules: Rule[], f: Flow) =>
-    rules.find((r) => covers(r, f))?.allow ?? false;
-  const changed = samples.filter(
-    (f) => permits(before, f) !== permits(after, f),
+function Notifications({
+  config: c,
+  patch,
+  readonly,
+}: {
+  readonly: boolean;
+  config: Profile;
+  patch: (p: Partial<Profile>) => void;
+}) {
+  const [details, expand] = useState(false);
+  const eligible = c.detections.filter(
+    (d) =>
+      d.action !== "关闭" &&
+      levels.indexOf(d.level) <= levels.indexOf(c.minimum),
   );
-  const opened = changed.filter((f) => permits(after, f)).length;
   return (
-    <section className="pt-impact">
+    <section className="pt-notice">
       <div className="pt-bar">
-        <h3>访问变化</h3>
+        <BellRing size={16} />
+        <h3>告警通知</h3>
         <HelpTip
-          label="访问变化"
-          text={`对比修改前后的草稿，逐一检查 ${zones.length} 个源区域、${zones.length} 个目的区域与 ${services.length} 种服务的全部组合。只统计允许与拒绝之间的变化。`}
+          label="告警通知"
+          text="告警和拦截都会记录安全事件。仅统计达到风险级别的事件，按所选维度分别累计。静默期间仍记录和防护，不重复通知。"
         />
+        <button
+          className="pt-more"
+          aria-expanded={details}
+          onClick={() => expand(!details)}
+        >
+          <SlidersHorizontal size={15} />
+          {c.channels.join("、") || "不通知"}
+          {details ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+        </button>
       </div>
-      <div role="status" className="pt-bar">
-        <span className="pt-action" data-pass="true">
-          新增允许 {opened}
+      <fieldset disabled={readonly} className="pt-bar">
+        <span className="pt-bar">
+          同一
+          <Choice
+            label="聚合维度"
+            value={c.scope}
+            options={["来源 IP", "受保护站点", "请求路径"]}
+            change={(scope) => patch({ scope })}
+          />
         </span>
-        <span className="pt-action" data-pass="false">
-          新增拒绝 {changed.length - opened}
+        <span className="pt-bar">
+          <Choice
+            label="统计周期"
+            value={c.window}
+            options={["1 分钟", "5 分钟", "15 分钟", "1 小时"]}
+            change={(window) => patch({ window })}
+          />
+          内
         </span>
-      </div>
-      {changed.length > 0 && (
-        <details>
-          <summary>查看 {changed.length} 个受影响的组合</summary>
-          {changed.map((f) => (
-            <div key={f.from + f.to + f.service} className="pt-bar">
-              {f.from} → {f.to} · {f.service}
-              <span className="pt-action" data-pass={permits(after, f)}>
-                {permits(after, f) ? "允许" : "拒绝"}
-              </span>
-            </div>
+        <span className="pt-bar">
+          <Choice
+            label="最低风险"
+            value={c.minimum}
+            options={levels}
+            change={(minimum) => patch({ minimum })}
+          />
+          及以上
+        </span>
+        <span className="pt-bar">
+          累计
+          <Choice
+            label="触发次数"
+            value={c.threshold}
+            options={["1", "3", "5", "10", "20", "50", "100"]}
+            change={(threshold) => patch({ threshold })}
+          />
+          次触发
+        </span>
+        <span className="pt-bar">
+          静默
+          <Choice
+            label="静默时间"
+            value={c.cooldown}
+            options={["0 分钟", "5 分钟", "15 分钟", "30 分钟", "1 小时"]}
+            change={(cooldown) => patch({ cooldown })}
+          />
+        </span>
+      </fieldset>
+      {details && (
+        <fieldset disabled={readonly} className="pt-bar pt-channels">
+          <span>通知渠道</span>
+          {["站内信", "邮件", "企业微信"].map((ch) => (
+            <label key={ch}>
+              <input
+                type="checkbox"
+                checked={c.channels.includes(ch)}
+                onChange={(e) =>
+                  patch({
+                    channels: e.target.checked
+                      ? [...c.channels, ch]
+                      : c.channels.filter((v) => v !== ch),
+                  })
+                }
+              />
+              {ch}
+            </label>
           ))}
-        </details>
+          <span>参与统计 {eligible.length} 项</span>
+        </fieldset>
+      )}
+      {(!eligible.length || !c.channels.length) && (
+        <div role="status">
+          {!eligible.length
+            ? "没有符合通知级别的检测项"
+            : "未选择通知渠道，安全事件仅留存记录"}
+        </div>
       )}
     </section>
   );
 }
-function RuleEditor({
-  value,
-  index,
-  rules,
+
+function Exceptions({
+  name,
+  items,
+  save,
   close,
-  apply,
-  remove,
+  readonly,
 }: {
-  value: Rule;
-  index: number;
-  rules: Rule[];
+  name: string;
+  items: Exception[];
+  save: (items: Exception[]) => void;
   close: () => void;
-  apply: (next: Rule[]) => void;
-  remove?: () => void;
+  readonly: boolean;
 }) {
-  const [draft, set] = useState(value);
-  const [position, place] = useState(index);
-  const rest = rules.filter((_, i) => i !== index);
-  const next = rest.slice();
-  next.splice(position, 0, { ...draft, name: draft.name.trim() });
-  const shadow = next.findIndex((r, i) => i < position && covers(r, draft));
+  const formId = useId();
+  const [list, set] = useState(items);
+  const [path, input] = useState("");
+  const [field, param] = useState("");
+  const [reason, note] = useState("");
+  const duplicate = list.some(
+    (e) => e.path === path.trim() && e.field === field.trim(),
+  );
+  const pending = !!(path || field || reason);
   return (
     <SideDrawer
-      title={remove ? "编辑规则 #" + (index + 1) : "新增规则"}
-      className="pt-drawer"
-      closeLabel="关闭规则"
+      title={name + " · 误报例外"}
+      closeLabel="关闭例外"
       onDismiss={close}
+      className="pt-drawer"
     >
-      <form
-        className="detail-body"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (draft.name.trim()) apply(next);
-        }}
-      >
-        <label>
-          规则名称
-          <input
-            autoFocus
-            required
-            maxLength={24}
-            value={draft.name}
-            onChange={(e) => set({ ...draft, name: e.target.value })}
-          />
-        </label>
-        {fields.map((k) => (
-          <label key={k}>
-            {labels[k]}
-            <select
-              value={draft[k]}
-              onChange={(e) => set({ ...draft, [k]: e.target.value })}
-            >
-              {[any, ...(k === "service" ? services : zones)].map((v) => (
-                <option key={v}>{v}</option>
-              ))}
-            </select>
-          </label>
-        ))}
-        <label>
-          插入位置
-          <select
-            value={position}
-            onChange={(e) => place(Number(e.target.value))}
-          >
-            {rest.map((r, i) => (
-              <option key={i} value={i}>
-                第 {i + 1} 条 · 在「{r.name}」之前
-              </option>
-            ))}
-            <option value={rest.length}>第 {rest.length + 1} 条 · 末尾</option>
-          </select>
-        </label>
-        <fieldset>
-          <legend>命中动作</legend>
-          {[true, false].map((pass) => (
-            <label key={String(pass)}>
-              <input
-                type="radio"
-                name="action"
-                checked={pass === draft.allow}
-                onChange={() => set({ ...draft, allow: pass })}
-              />
-              {pass ? "允许" : "拒绝"}
-            </label>
-          ))}
-        </fieldset>
-        {!draft.enabled ? (
-          <div>此规则已停用</div>
-        ) : (
-          shadow >= 0 && (
-            <div className="pt-warn">已被第 {shadow + 1} 条规则覆盖</div>
-          )
-        )}
-        <Impact before={rules} after={next} />
+      <section className="detail-body">
         <div className="pt-bar">
-          {remove && (
-            <button type="button" className="pt-remove" onClick={remove}>
-              <Trash2 size={15} />
-              删除规则
-            </button>
-          )}
-          <Button disabled={!draft.name.trim()}>应用到草稿</Button>
+          <h3>仅对此检测项生效</h3>
+          <HelpTip
+            label="误报例外"
+            text="仅排除精确路径下指定名称的请求参数。其余参数和其他检测项继续检查。不支持通配符。"
+          />
         </div>
-      </form>
+        {list.map((e, i) => (
+          <div className="pt-ex" key={e.path + "?" + e.field}>
+            <div>
+              <b>
+                {e.path} · {e.field}
+              </b>
+              <p>{e.reason}</p>
+            </div>
+            {!readonly && (
+              <button
+                aria-label={"移除" + e.field}
+                onClick={() => set(list.filter((_, j) => i !== j))}
+              >
+                <Trash2 size={16} />
+              </button>
+            )}
+          </div>
+        ))}
+        {!list.length && readonly && <p>未配置例外</p>}
+        {!readonly && (
+          <form
+            id={formId}
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!pending) return save(list);
+              if (duplicate || !reason.trim()) return;
+              save([
+                ...list,
+                {
+                  name,
+                  path: path.trim(),
+                  field: field.trim(),
+                  reason: reason.trim(),
+                },
+              ]);
+            }}
+          >
+            <label>
+              精确路径
+              <input
+                value={path}
+                onChange={(e) => input(e.target.value)}
+                placeholder="/articles/edit"
+                required={pending}
+                pattern={"/[^*?#\\s]*"}
+                maxLength={150}
+              />
+            </label>
+            <label>
+              请求参数
+              <input
+                value={field}
+                onChange={(e) => param(e.target.value)}
+                placeholder="content"
+                required={pending}
+                pattern={"[^*\\s]+"}
+                maxLength={64}
+              />
+            </label>
+            <label>
+              例外原因
+              <input
+                value={reason}
+                onChange={(e) => note(e.target.value)}
+                placeholder="富文本内容误报"
+                maxLength={80}
+                required={pending}
+              />
+            </label>
+            {duplicate && <div role="alert">该路径和参数已添加</div>}
+          </form>
+        )}
+      </section>
+      {!readonly && (
+        <footer>
+          <Button variant="outline" onClick={close}>
+            取消
+          </Button>
+          <Button
+            type="submit"
+            form={formId}
+            disabled={duplicate || (pending && !reason.trim())}
+          >
+            应用到草稿
+          </Button>
+        </footer>
+      )}
     </SideDrawer>
+  );
+}
+
+function Protection({
+  config,
+  patch,
+  readonly,
+}: {
+  config: Profile;
+  patch: (v: Partial<Profile>) => void;
+  readonly: boolean;
+}) {
+  const [fold, setFold] = useState<string[]>([]);
+  const [editing, edit] = useState("");
+  const [filter, show] = useState<Action | "全部">("全部");
+  const rules = config.detections;
+  const count = (a: Action) => rules.filter((r) => r.action === a).length;
+  function change(r: Detection, changes: Partial<Detection>) {
+    patch({
+      detections: rules.map((row) =>
+        r === row ? { ...row, ...changes } : row,
+      ),
+    });
+  }
+  return (
+    <>
+      <Notifications config={config} patch={patch} readonly={readonly} />
+      <div className="pt-bar pt-summary">
+        <h3>防护检测项</h3>
+        <HelpTip
+          label="防护动作"
+          text="告警仅记录事件，拦截同时阻止请求并记录事件。关闭后停止该项检测。上方通知条件只决定何时发送消息。"
+        />
+        <div className="pt-bar">
+          {(["全部", ...actions] as const).map((a) => (
+            <button
+              key={a}
+              aria-pressed={filter === a}
+              onClick={() => {
+                show(a);
+                setFold([]);
+              }}
+            >
+              {a} {a === "全部" ? rules.length : count(a)}
+            </button>
+          ))}
+        </div>
+      </div>
+      {filter !== "全部" && !count(filter) && (
+        <button className="pt-empty" onClick={() => show("全部")}>
+          暂无{filter}项，查看全部
+        </button>
+      )}
+      {groups.map((g) => {
+        const rows = rules.filter(
+          (r) =>
+            g.items.includes(r.name) &&
+            (filter === "全部" || filter === r.action),
+        );
+        if (!rows.length) return null;
+        const closed = fold.includes(g.name);
+        return (
+          <section className="pt-group" key={g.name}>
+            <div className="pt-grid pt-heading">
+              <button
+                aria-expanded={!closed}
+                onClick={() =>
+                  setFold(
+                    closed
+                      ? fold.filter((v) => v !== g.name)
+                      : [...fold, g.name],
+                  )
+                }
+              >
+                {closed ? (
+                  <ChevronRight size={15} />
+                ) : (
+                  <ChevronDown size={15} />
+                )}
+                <g.icon size={16} />
+                {g.name} {rows.length}
+              </button>
+              {!closed && (
+                <>
+                  <span>风险级别</span>
+                  <span>
+                    灵敏度
+                    <HelpTip
+                      label="灵敏度"
+                      text="严格模式覆盖更多可疑特征，也可能增加误报。宽松模式只检查高置信度特征。"
+                    />
+                  </span>
+                  <span>防护动作</span>
+                  <span>误报例外</span>
+                </>
+              )}
+            </div>
+            {!closed &&
+              rows.map((r) => {
+                const disabled = readonly || r.action === "关闭";
+                const n = config.exceptions.filter(
+                  (e) => e.name === r.name,
+                ).length;
+                return (
+                  <div key={r.name} className="pt-grid pt-detection">
+                    <b>{r.name}</b>
+                    <fieldset disabled={disabled} data-level={r.level}>
+                      <i />
+                      <Choice
+                        label={r.name + "风险级别"}
+                        options={levels}
+                        value={r.level}
+                        change={(level) => change(r, { level })}
+                      />
+                    </fieldset>
+                    <fieldset disabled={disabled}>
+                      <Choice
+                        label={r.name + "灵敏度"}
+                        options={strengths}
+                        value={r.strength}
+                        change={(strength) => change(r, { strength })}
+                      />
+                    </fieldset>
+                    <div
+                      role="group"
+                      className="pt-segment"
+                      aria-label={r.name + "防护动作"}
+                    >
+                      {actions.map((a) => (
+                        <button
+                          disabled={readonly}
+                          key={a}
+                          data-action={a}
+                          aria-pressed={r.action === a}
+                          onClick={() => change(r, { action: a })}
+                        >
+                          {a}
+                        </button>
+                      ))}
+                    </div>
+                    <button
+                      className="pt-link"
+                      aria-label={r.name + "误报例外"}
+                      onClick={() => edit(r.name)}
+                    >
+                      {n ? n + " 项" : readonly ? "查看" : "例外"}
+                      <ChevronRight size={13} />
+                    </button>
+                  </div>
+                );
+              })}
+          </section>
+        );
+      })}
+      {editing && (
+        <Exceptions
+          name={editing}
+          readonly={readonly}
+          items={config.exceptions.filter((e) => e.name === editing)}
+          close={() => edit("")}
+          save={(list) => {
+            patch({
+              exceptions: [
+                ...config.exceptions.filter((e) => e.name !== editing),
+                ...list,
+              ],
+            });
+            edit("");
+          }}
+        />
+      )}
+    </>
   );
 }
 function TemplateForm({
@@ -364,9 +584,11 @@ function TemplateForm({
   copy?: string;
   names: string[];
   close: () => void;
-  create: (name: string) => void;
+  create: (name: string, base: Profile) => void;
 }) {
-  const [value, set] = useState(copy ? copy + " 副本" : "");
+  const bases = initial.filter((t) => t.builtin);
+  const [base, selectBase] = useState(bases[0].name);
+  const [value, set] = useState(copy ? copy.slice(0, 29) + " 副本" : "");
   const name = value.trim(),
     duplicate = names.includes(name);
   return (
@@ -380,7 +602,8 @@ function TemplateForm({
         className="detail-body"
         onSubmit={(e) => {
           e.preventDefault();
-          if (name && !duplicate) create(name);
+          if (name && !duplicate)
+            create(name, bases.find((t) => t.name === base)!.config);
         }}
       >
         <label>
@@ -393,6 +616,17 @@ function TemplateForm({
             onChange={(e) => set(e.target.value)}
           />
         </label>
+        {!copy && (
+          <label>
+            防护基线
+            <Choice
+              label="防护基线"
+              value={base}
+              options={bases.map((t) => t.name)}
+              change={selectBase}
+            />
+          </label>
+        )}
         {duplicate && <div role="alert">模板名称已存在</div>}
         <Button disabled={!name || duplicate}>确认创建</Button>
       </form>
@@ -409,17 +643,14 @@ export function PolicyTemplates({
   const [active, choose] = useState(initial[0].id);
   const [query, search] = useState("");
   const [collapsed, toggle] = useState(false);
-  const [modal, open] = useState<number | "new" | "copy" | null>(null);
-  const [flow, simulate] = useState<Flow>({
-    from: office,
-    to: app,
-    service: https,
-  });
+  const [modal, open] = useState<"new" | "copy" | null>(null);
   const current = items.find((t) => t.id === active)!;
-  const { rules, builtin, saved } = current;
-  const dirty = JSON.stringify(saved) !== JSON.stringify(rules);
-  const hit = rules.findIndex((r) => covers(r, flow));
-  const visible = items.filter((t) => t.name.includes(query.trim()));
+  const { config, builtin, saved } = current;
+  const dirty = JSON.stringify(saved) !== JSON.stringify(config);
+
+  const visible = items.filter((t) =>
+    t.name.toLowerCase().includes(query.trim().toLowerCase()),
+  );
   function update(changes: Partial<Template>) {
     set(items.map((t) => (t === current ? { ...t, ...changes } : t)));
   }
@@ -427,29 +658,28 @@ export function PolicyTemplates({
     log(
       action,
       { id: t.id, name: t.name, state: "已保存" },
-      "版本 " + t.version + " · " + t.rules.length + " 条规则",
+      "版本 " +
+        t.version +
+        " · " +
+        t.config.detections.filter((d) => d.action !== "关闭").length +
+        " 个检测项启用",
     );
   }
-  function create(name: string) {
-    const list = modal === "copy" ? rules : [];
+  function create(name: string, base: Profile) {
+    const list = modal === "copy" ? config : base;
     const item = {
-      id: "TPL-" + (100 + items.length),
+      id: "WAF-" + (100 + items.length),
       name,
-      rules: list,
+      config: list,
       saved: list,
       version: 1,
-      icon: Network,
+      icon: ShieldCheck,
     };
     set([item, ...items]);
     choose(item.id);
     record(item, "创建策略模板");
     search("");
     open(null);
-  }
-  function move(i: number, d: number) {
-    const next = rules.slice();
-    next.splice(i + d, 0, ...next.splice(i, 1));
-    update({ rules: next });
   }
   const close = () => open(null);
   const Icon = collapsed ? PanelLeftOpen : PanelLeftClose;
@@ -459,7 +689,7 @@ export function PolicyTemplates({
         {!collapsed && (
           <aside>
             <div className="pt-bar">
-              <h2>策略模板</h2>
+              <h2>WAF 模板</h2>
               <Button onClick={() => open("new")}>
                 <Plus />
                 新建
@@ -492,7 +722,7 @@ export function PolicyTemplates({
                     >
                       <t.icon size={16} />
                       <span>{t.name}</span>
-                      {JSON.stringify(t.rules) !== JSON.stringify(t.saved) && (
+                      {JSON.stringify(t.config) !== JSON.stringify(t.saved) && (
                         <i aria-label="未保存" />
                       )}
                     </button>
@@ -538,7 +768,7 @@ export function PolicyTemplates({
                 <button
                   aria-label="撤销全部更改"
                   title="撤销全部更改"
-                  onClick={() => update({ rules: saved })}
+                  onClick={() => update({ config: saved })}
                 >
                   <Undo2 size={16} />
                 </button>
@@ -553,7 +783,7 @@ export function PolicyTemplates({
                   onClick={() => {
                     const next = {
                       ...current,
-                      saved: rules,
+                      saved: config,
                       version: current.version + 1,
                     };
                     update(next);
@@ -565,132 +795,21 @@ export function PolicyTemplates({
               )}
             </div>
           </header>
-          <Traffic hit={hit} rules={rules} flow={flow} set={simulate} />
-          <div className="pt-bar pt-caption">
-            {!builtin && (
-              <Button onClick={() => open(rules.length)}>
-                <Plus />
-                新增规则
-              </Button>
-            )}
-            <span>规则顺序</span>
-            <HelpTip
-              label="规则顺序"
-              text="按优先级从上到下检查已启用的规则，首次命中即停止。完全被前序规则覆盖的条件会标出遮挡来源。未命中时默认拒绝。"
-            />
-            <span className="pt-count">
-              已启用 {rules.filter((r) => r.enabled).length} / {rules.length}
-            </span>
-          </div>
-          <ol>
-            {rules.map((r, i) => {
-              const blocked = r.enabled
-                ? rules.findIndex((earlier, j) => j < i && covers(earlier, r))
-                : -1;
-              const Action = r.allow ? CheckCircle2 : Ban;
-              return (
-                <li key={i} data-hit={hit === i} data-off={!r.enabled}>
-                  <span className="pt-num">{i + 1}</span>
-                  <button
-                    className="pt-rule"
-                    disabled={builtin}
-                    title={builtin ? undefined : "编辑规则"}
-                    aria-label={(builtin ? "" : "编辑") + r.name}
-                    onClick={() => open(i)}
-                  >
-                    <b>{r.name}</b>
-                    <span>
-                      {r.from}
-                      <ArrowRight size={14} />
-                      {r.to}
-                    </span>
-                    <span>{r.service}</span>
-                  </button>
-                  <span className="pt-action" data-pass={r.allow}>
-                    <Action size={15} />
-                    {r.allow ? "允许" : "拒绝"}
-                  </span>
-                  {!builtin && (
-                    <div className="pt-controls">
-                      <button
-                        aria-label={"上移" + r.name}
-                        disabled={!i}
-                        onClick={() => move(i, -1)}
-                      >
-                        <ArrowUp />
-                      </button>
-                      <button
-                        aria-label={"下移" + r.name}
-                        disabled={i === rules.length - 1}
-                        onClick={() => move(i, 1)}
-                      >
-                        <ArrowDown />
-                      </button>
-                      <button
-                        role="switch"
-                        aria-label={r.name}
-                        aria-checked={r.enabled}
-                        onClick={() =>
-                          update({
-                            rules: rules.map((row) =>
-                              row === r ? { ...r, enabled: !r.enabled } : row,
-                            ),
-                          })
-                        }
-                      >
-                        <i />
-                      </button>
-                    </div>
-                  )}
-                  {blocked >= 0 && (
-                    <div role="status" className="pt-warn">
-                      已被第 {blocked + 1} 条规则覆盖
-                    </div>
-                  )}
-                </li>
-              );
-            })}
-          </ol>
-          <footer className="pt-bar">
-            <LockKeyhole size={15} />
-            未匹配流量
-            <span className="pt-action" data-pass="false">
-              <Ban size={15} />
-              默认拒绝
-            </span>
-          </footer>
+          <Protection
+            key={active}
+            config={config}
+            readonly={!!builtin}
+            patch={(changes) => update({ config: { ...config, ...changes } })}
+          />
         </article>
       </div>
-      {typeof modal === "number" ? (
-        <RuleEditor
-          value={
-            rules[modal] ?? rule("", flow.from, flow.to, flow.service, false)
-          }
-          index={modal}
-          rules={rules}
+      {modal && (
+        <TemplateForm
+          copy={modal === "copy" ? current.name : undefined}
+          names={items.map((t) => t.name)}
           close={close}
-          apply={(next) => {
-            update({ rules: next });
-            close();
-          }}
-          remove={
-            rules[modal]
-              ? () => {
-                  update({ rules: rules.filter((_, i) => i !== modal) });
-                  close();
-                }
-              : undefined
-          }
+          create={create}
         />
-      ) : (
-        modal && (
-          <TemplateForm
-            copy={modal === "copy" ? current.name : undefined}
-            names={items.map((t) => t.name)}
-            close={close}
-            create={create}
-          />
-        )
       )}
     </div>
   );
