@@ -159,10 +159,6 @@ export function Orders({ limit = 6 }: { limit?: number }) {
     <article className="orders">
       <header>
         <h2>采购订单</h2>
-        <span>
-          {Object.values(query).some(Boolean) ? "筛选结果 · " : ""}2026.12.13 –
-          12.24
-        </span>
       </header>
       <Summary matches={matches} />
       <QueryBar

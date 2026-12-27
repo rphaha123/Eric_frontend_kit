@@ -31,6 +31,7 @@ test("overrides propagate to every asset", () => {
   expect(files["tokens.css"]).toContain("--afk-small: 14px");
   expect(files["tokens.css"]).toContain("--primary-foreground: #000000");
   expect(files["AGENTS.md"]).toContain("至少 14px");
+  expect(files["AGENTS.md"]).toContain("HelpTip");
 });
 test.each([
   { bodySize: 16, sectionTitle: 14 },

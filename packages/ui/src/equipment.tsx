@@ -166,7 +166,6 @@ export function Equipment() {
             }),
           ]}
         />
-        <span>示例快照 · 2026.12.24 14:30</span>
       </header>
       <div className="eq-layout">
         <section className="eq-distribution">
@@ -196,7 +195,7 @@ export function Equipment() {
         </section>
         <section className="eq-results">
           <QueryBar
-            help="显示符合全部查询条件的设备总数，包含其他分页。点击设备名称可查看详情。"
+            help={`总数包含所有匹配页。CPU 或内存达到 ${threshold}% 计为高负载，“—”表示未上报。`}
             title={`${region || "全部地域"} · ${results.length} 台`}
             model={model}
             searchLabel="搜索设备"
@@ -243,7 +242,6 @@ export function Equipment() {
               </button>
             )}
           />
-          <p>CPU 或内存达到 {threshold}% 计为高负载。未上报显示“—”。</p>
         </section>
       </div>
       {current && index !== null && (

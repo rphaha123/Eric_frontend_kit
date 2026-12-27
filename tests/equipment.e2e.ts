@@ -61,17 +61,17 @@ test("键盘打开深色设备详情，时间线区分离线与未上报", async
 test("桌面标题与状态同行，地域单行且保留点击高度", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   const t = page.locator(".equipment");
-  const [title, metrics, snapshot] = await Promise.all(
-    ["h2", ".kit-metrics", "header > span"].map((s) =>
+  await expect(t).not.toContainText("示例快照");
+  await expect(t.locator(".eq-results > p")).toHaveCount(0);
+  const [title, metrics] = await Promise.all(
+    ["h2", ".kit-metrics"].map((s) =>
       t.locator(s).evaluate((el) => {
         const box = el.getBoundingClientRect();
         return box.y + box.height / 2;
       }),
     ),
   );
-  expect(
-    Math.max(title, metrics, snapshot) - Math.min(title, metrics, snapshot),
-  ).toBeLessThan(2);
+  expect(Math.abs(title - metrics)).toBeLessThan(2);
   const height = await t
     .locator(".kit-facets button")
     .first()

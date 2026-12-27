@@ -35,7 +35,7 @@
   font-size: var(--afk-section);
   font-weight: 600;
 }
-.equipment :is(header > span, small, p, .eq-head) {
+.equipment :is(small, p, .eq-head) {
   font-size: var(--afk-small);
   color: var(--muted-foreground);
 }
@@ -116,7 +116,6 @@
 .eq-row > span:nth-child(n + 4) > small {
   display: none;
 }
-.eq-results > p,
 .eq-log {
   margin-top: var(--afk-gap);
 }
