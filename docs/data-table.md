@@ -49,7 +49,7 @@ export function Suppliers({ records }: { records: Supplier[] }) {
 
 把同一份 `columns` 和原始数据 `source` 传给 `CreatePage`。通过 `useCreatePage` 提供的 `startCreate` 接入查询栏，表单取消或保存成功后调用 `closeCreate`，保留挂载的列表以恢复焦点。提交值按列 ID 组织成字符串字典，业务层负责数字转换、生成编号和写入。
 
-- 默认根据列值和枚举配置生成文本、数值、日期或下拉控件。输入框直接铺满值单元格，不重复绘制边框。按抽屉实际宽度每行最多四组键值，窄屏自动换行。
+- 默认根据列值和枚举配置生成文本、数值、日期或下拉控件。输入框直接铺满值单元格，不重复绘制边框。按抽屉实际宽度每行最多三组键值，窄屏自动换行。
 - 用 `create: false` 排除编号、状态、采样指标等系统字段。空数据源可通过 `create.type` 或 `create.options` 指定控件。
 - 在 `create` 中设置 `stage` 划分步骤，`section` 划分同一步的区域。未指定步骤且超过八项时，默认每八项分一步。当前步骤通过校验才能继续，回退保留输入。字段区独立纵向滚动。
 - `required`、`maxLength`、`min`、`max` 和 `step` 控制输入校验。日期可通过 `minField` 引用另一字段作为下限。

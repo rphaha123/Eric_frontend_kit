@@ -140,15 +140,25 @@ test("新增订单校验、取消、保存与汇总联动", async ({ page }) => 
   await t.getByLabel("搜索订单").fill("不存在");
   await add.click();
   await page.setViewportSize({ width: 1920, height: 900 });
-  const columns = () =>
+  const firstRowSize = () =>
     form
-      .locator(".create-grid")
-      .evaluate(
-        (el) => getComputedStyle(el).gridTemplateColumns.split(" ").length,
+      .locator(".create-grid label")
+      .evaluateAll(
+        (labels) =>
+          labels.filter(
+            (label) =>
+              label.getBoundingClientRect().top ===
+              labels[0].getBoundingClientRect().top,
+          ).length,
       );
-  expect(await columns()).toBe(4);
+  expect(await firstRowSize()).toBe(3);
   await page.setViewportSize({ width: 1200, height: 900 });
-  expect(await columns()).toBe(2);
+  expect(await firstRowSize()).toBe(3);
+  await page.setViewportSize({ width: 640, height: 900 });
+  expect(await firstRowSize()).toBe(2);
+  await page.setViewportSize({ width: 390, height: 900 });
+  expect(await firstRowSize()).toBe(1);
+  await page.setViewportSize({ width: 1366, height: 900 });
   await form.getByLabel("供应商").fill("测试供应商");
   await form.getByLabel("采购员").fill("陈明远");
   await form.getByLabel("下单日期").fill("2026-12-24");
@@ -176,6 +186,16 @@ test("设备全列筛选和新增未采样设备", async ({ page }) => {
   const form = t.getByRole("form");
   const drawer = t.getByRole("dialog", { name: /新增设备/ });
   await expect(drawer).toBeVisible();
+  for (const group of await form.locator(".create-grid").all()) {
+    const labels = group.locator("label");
+    await expect(labels).toHaveCount(3);
+    expect(
+      await labels.evaluateAll(
+        (nodes) =>
+          new Set(nodes.map((n) => n.getBoundingClientRect().top)).size,
+      ),
+    ).toBe(1);
+  }
   const box = await drawer.boundingBox();
   expect(box!.x).toBeGreaterThan(0);
   expect(box!.x + box!.width).toBeCloseTo(page.viewportSize()!.width, 0);

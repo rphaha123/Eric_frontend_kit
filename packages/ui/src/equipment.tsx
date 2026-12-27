@@ -64,7 +64,7 @@ const assetCreate: Record<
   },
   model: {
     stage: "设备档案",
-    section: "基本信息",
+    section: "安装位置与标识",
     required: true,
     maxLength: 48,
   },
