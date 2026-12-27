@@ -59,13 +59,18 @@ export const config = z
     { path: ["sectionTitle"], message: "区块标题应介于正文和页面标题之间" },
   );
 export type Config = z.input<typeof config>;
-function foreground(hex: string) {
+function primaryText(hex: string) {
   const linear = [1, 3, 5]
     .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
     .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
   const luminance =
     linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722;
-  return (luminance + 0.05) ** 2 >= 1.05 * 0.05 ? "#000000" : "#ffffff";
+  const black = (luminance + 0.05) / 0.05,
+    white = 1.05 / (luminance + 0.05);
+  return {
+    foreground: black >= white ? "#000000" : "#ffffff",
+    ratio: Math.max(black, white),
+  };
 }
 export function resolve(input: unknown) {
   const v = config.parse(input),
@@ -74,13 +79,14 @@ export function resolve(input: unknown) {
     density = v.density ?? base.density,
     pageTitle = v.pageTitle ?? base.pageTitle;
   const layout = sizes[density];
+  const text = primaryText(primary);
   const tokens = {
     ...surfaces(v.neutral),
     "--afk-mode": v.mode === "system" ? "light dark" : v.mode,
     "--radius": v.radius + "px",
     "--afk-section": v.sectionTitle + "px",
     "--primary": primary,
-    "--primary-foreground": foreground(primary),
+    "--primary-foreground": text.foreground,
     "--afk-small": v.minSize + "px",
     "--afk-body": v.bodySize + "px",
     "--afk-title": pageTitle + "px",
@@ -88,7 +94,15 @@ export function resolve(input: unknown) {
     "--afk-row": layout.row + "px",
     "--afk-gap": layout.gap + "px",
   };
-  return { ...v, primary, density, pageTitle, layout, tokens };
+  return {
+    ...v,
+    primary,
+    density,
+    pageTitle,
+    layout,
+    tokens,
+    primaryTextContrast: Number(text.ratio.toFixed(2)),
+  };
 }
 export function css(tokens: ReturnType<typeof resolve>["tokens"]) {
   return (

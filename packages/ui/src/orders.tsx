@@ -9,6 +9,7 @@ import {
   Search,
   PackageOpen,
 } from "lucide-react";
+import { DetailDrawer } from "./detail-drawer";
 import { Button } from "./button";
 
 const rows = [
@@ -81,6 +82,7 @@ export function Orders({ limit = 6 }: { limit?: number }) {
   const [offset, setOffset] = useState(0);
   const page = Math.floor(offset / limit);
   const go = (n: number) => setOffset(n * limit);
+  const [selected, select] = useState<number | null>(null);
   const [sort, order] = useState(0);
   const matches = orders.filter(
     (r) =>
@@ -91,6 +93,10 @@ export function Orders({ limit = 6 }: { limit?: number }) {
   );
   if (sort) matches.sort((a, b) => sort * (a.amount - b.amount));
   const visible = matches.slice(page * limit, (page + 1) * limit);
+  const current = selected === null ? null : matches[selected];
+  function open(id: string) {
+    select(matches.findIndex((r) => r.id === id));
+  }
   const SortIcon = sort === 1 ? ArrowUp : sort === -1 ? ArrowDown : ArrowUpDown;
   const sortButton = (
     <button
@@ -122,7 +128,8 @@ export function Orders({ limit = 6 }: { limit?: number }) {
           <input
             aria-label="搜索订单"
             type="search"
-            placeholder="搜索订单" title="按订单号、供应商或采购员搜索"
+            placeholder="搜索订单"
+            title="按订单号、供应商或采购员搜索"
             value={query}
             onChange={(e) => {
               search(e.target.value);
@@ -152,7 +159,10 @@ export function Orders({ limit = 6 }: { limit?: number }) {
               <span data-pending={state === "待审核"}>{state}</span>
             </summary>
             <p>
-              采购员 {owner} · 下单日期 {date}
+              采购员 {owner} · 下单日期 {date}{" "}
+              <button className="order-link" onClick={() => open(id)}>
+                查看详情
+              </button>
             </p>
           </details>
         ))}
@@ -178,7 +188,15 @@ export function Orders({ limit = 6 }: { limit?: number }) {
           <tbody>
             {visible.map(({ id, name, owner, date, state, amount }) => (
               <tr key={id}>
-                <td>{id}</td>
+                <td>
+                  <button
+                    className="order-link"
+                    aria-haspopup="dialog"
+                    onClick={() => open(id)}
+                  >
+                    {id}
+                  </button>
+                </td>
                 <td>{name}</td>
                 <td>{owner}</td>
                 <td>{date}</td>
@@ -238,6 +256,33 @@ export function Orders({ limit = 6 }: { limit?: number }) {
           <ChevronRight size={16} />
         </button>
       </footer>
+      {current && selected !== null && (
+        <DetailDrawer
+          title="订单详情"
+          index={selected}
+          count={matches.length}
+          onMove={select}
+          onDismiss={() => select(null)}
+        >
+          <div className="order-value">
+            订单金额（元）<strong>{money(current.amount)}</strong>
+          </div>
+          <dl>
+            {[
+              ["订单编号", current.id],
+              ["供应商", current.name],
+              ["订单状态", current.state],
+              ["采购员", current.owner],
+              ["下单日期", current.date],
+            ].map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </DetailDrawer>
+      )}
     </article>
   );
 }

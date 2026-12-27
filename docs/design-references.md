@@ -22,12 +22,12 @@ M1a 以中文采购员核单和项目负责人调整风格为例。工作台负�
 
 ## 15 个项目的采用范围
 
-本轮直接使用了 Taste Skill 2.6 的工作台指南、方向选择和响应式检查工具，无需全局安装。未来复制源码、规则或图形前需单独核对其许可。
+仓库固定使用 Taste 2.6.0 官方精简包 design-taste-frontend-2.6.0.zip，保留上游许可。下载归档的 SHA-256 为 `9b7262eb51a2d6c08e924ccf037743f3dc72870dd9405ddf4d73c56a29e67c02`。升级时核对官方发布摘要，替换完整目录后运行 pnpm taste:check 和 pnpm test:e2e。未来复制源码、规则或图形前需单独核对其许可。
 
 | 项目 | 本轮决策 | 在 Kit 中的用途或引入条件 |
 |---|---|---|
 | [Playwright](https://github.com/microsoft/playwright) | 扩展已有测试 | 实测导航不重叠、表格局部滚动、切换视图不丢状态。后续固定字体和浏览器版本再建立截图基线 |
-| [Taste Skill](https://github.com/Leonxlnx/taste-skill) | 已用于评审 | 从核单任务和真实长度的中文供应商名称开始排版，检查紧凑密度能否容纳金额和状态 |
+| [Taste Skill](https://github.com/Leonxlnx/taste-skill) | 项目常驻 | 从核单任务和真实长度的中文供应商名称开始排版，检查紧凑密度能否容纳金额和状态 |
 | [shadcn/ui](https://github.com/shadcn-ui/ui) | 保留已有源码 | Button 复用项目变量。下一个适合接入的是表单控件，先检查浮层和辅助文本的最小字号 |
 | [Motion](https://github.com/motiondivision/motion) | 暂缓 | 抽屉存在可中断的进退场或拖动需求时再评估。表格翻页和输入筛选直接更新 |
 | [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | 借鉴 | 把行业和使用频率作为预设选择依据，候选方案经人工确认后写入 core，避免不同页面单独生成风格 |

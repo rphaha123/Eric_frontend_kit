@@ -1,5 +1,6 @@
 import { Toaster, toast } from "sonner";
 import {
+  Columns2,
   Upload,
   Download,
   SlidersHorizontal,
@@ -40,6 +41,47 @@ const labels = {
 const choices = {
   neutral: { slate: "蓝灰", zinc: "锌灰", neutral: "中性灰" },
 };
+function BrandValue({
+  color,
+  change,
+}: {
+  color: string;
+  change: (value: string) => void;
+}) {
+  const [value, edit] = useState(color);
+  const valid = /^#?[a-f0-9]{6}$/i.test(value);
+  return (
+    <div className="brand">
+      <label htmlFor="brand-hex">品牌色</label>
+      <input
+        id="brand-hex"
+        aria-label="品牌色 HEX"
+        autoComplete="off"
+        spellCheck={false}
+        value={value}
+        aria-invalid={!valid}
+        aria-describedby={valid ? undefined : "hex-error"}
+        onFocus={(e) => e.target.select()}
+        onChange={(e) => edit(e.target.value.trim())}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && valid) e.currentTarget.blur();
+          if (e.key === "Escape") {
+            edit(color);
+            e.preventDefault();
+          }
+        }}
+        onBlur={() => {
+          if (valid) {
+            const hex = "#" + value.replace(/^#/, "").toUpperCase();
+            edit(hex);
+            if (hex !== color) change(hex);
+          } else edit(color);
+        }}
+      />
+      {!valid && <small id="hex-error">请输入六位色值，例如 #185ABD</small>}
+    </div>
+  );
+}
 function Studio() {
   const [versions, save] = useState<Config[]>([{ version: 1, preset: "erp" }]);
   const [position, jump] = useState(0);
@@ -63,11 +105,15 @@ function Studio() {
     return () => query.removeEventListener("change", update);
   }, []);
   function restore(index: number) {
+    showPreset(false);
     jump(index);
     warn("");
   }
   const [error, warn] = useState("");
   const c = resolve(draft);
+  const [compare, showPreset] = useState(false);
+  const preset = resolve({ version: 1, preset: draft.preset });
+  const preview = compare ? preset : c;
   const json =
     "data:application/json;charset=utf-8," +
     encodeURIComponent(JSON.stringify(draft, null, 2));
@@ -86,6 +132,7 @@ function Studio() {
         ...versions.slice(0, position + 1),
         next as Config,
       ].slice(-50);
+      showPreset(false);
       save(history);
       jump(history.length - 1);
     }
@@ -203,9 +250,11 @@ function Studio() {
       <fieldset>
         <legend>色彩与主题</legend>
         <div className="full">
-          <div className="brand">
-            品牌色 <span>{c.primary.toUpperCase()}</span>
-          </div>
+          <BrandValue
+            key={c.primary}
+            color={c.primary.toUpperCase()}
+            change={(primary) => apply({ ...draft, primary })}
+          />
           <div className="colors">
             {[
               "#185ABD",
@@ -234,6 +283,18 @@ function Studio() {
               onChange={(e) => apply({ ...draft, primary: e.target.value })}
             />
           </div>
+        </div>
+        <div className="contrast full">
+          <span
+            style={{
+              background: c.primary,
+              color: c.tokens["--primary-foreground"],
+            }}
+          >
+            Aa
+          </span>
+          主按钮文字对比度{" "}
+          <output>{c.primaryTextContrast.toFixed(2)} : 1</output>
         </div>
         {fields(["neutral"])}
         <div className="modes">
@@ -322,7 +383,10 @@ function Studio() {
             <button
               key={name}
               aria-pressed={tab === name}
-              onClick={() => view(name)}
+              onClick={() => {
+                showPreset(false);
+                view(name);
+              }}
             >
               <Icon />
               {name}
@@ -392,25 +456,36 @@ function Studio() {
                 : "frontend-kit.json"}
           </strong>
           {tab === "页面预览" ? (
-            <div className="devices">
-              {(
-                [
-                  [0, Monitor, "自适应"],
-                  [768, Tablet, "平板"],
-                  [390, Smartphone, "手机"],
-                ] as const
-              ).map(([n, Icon, label]) => (
-                <button
-                  key={n}
-                  aria-label={label}
-                  title={label}
-                  aria-pressed={width === n}
-                  onClick={() => resize(n)}
-                >
-                  <Icon />
-                </button>
-              ))}
-            </div>
+            <>
+              <button
+                className="compare"
+                aria-pressed={compare}
+                title="查看原始预设"
+                onClick={() => showPreset(!compare)}
+              >
+                <Columns2 />
+                {compare ? "返回草稿" : "对照预设"}
+              </button>
+              <div className="devices">
+                {(
+                  [
+                    [0, Monitor, "自适应"],
+                    [768, Tablet, "平板"],
+                    [390, Smartphone, "手机"],
+                  ] as const
+                ).map(([n, Icon, label]) => (
+                  <button
+                    key={n}
+                    aria-label={label}
+                    title={label}
+                    aria-pressed={width === n}
+                    onClick={() => resize(n)}
+                  >
+                    <Icon />
+                  </button>
+                ))}
+              </div>
+            </>
           ) : (
             <button
               className="copy"
@@ -440,7 +515,9 @@ function Studio() {
           <div
             className="canvas"
             hidden={tab !== "页面预览"}
-            style={{ ...c.tokens, width: width || "100%" } as CSSProperties}
+            style={
+              { ...preview.tokens, width: width || "100%" } as CSSProperties
+            }
           >
             <Orders
               limit={
@@ -448,7 +525,10 @@ function Studio() {
                   ? 6
                   : Math.min(
                       12,
-                      Math.max(6, Math.floor((height - 500) / c.layout.row)),
+                      Math.max(
+                        6,
+                        Math.floor((height - 500) / preview.layout.row),
+                      ),
                     )
               }
             />
@@ -456,11 +536,11 @@ function Studio() {
           {tab !== "页面预览" && <pre>{code}</pre>}
         </div>
         <footer className="status">
-          <span>实时预览</span>
+          <span>{compare ? "原始预设 · 导出仍使用草稿" : "当前草稿"}</span>
           <span>{c.preset.toUpperCase()}</span>
-          <span>控件 {c.layout.control}px</span>
-          <span>表格行 {c.layout.row}px</span>
-          <span>间距 {c.layout.gap}px</span>
+          <span>控件 {preview.layout.control}px</span>
+          <span>表格行 {preview.layout.row}px</span>
+          <span>间距 {preview.layout.gap}px</span>
         </footer>
       </section>
     </main>

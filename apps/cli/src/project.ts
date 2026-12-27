@@ -54,6 +54,8 @@ export async function project(input: unknown) {
     ),
     "src/button.tsx": await source("packages/ui/src/button.tsx"),
     "src/orders.tsx": await source("packages/ui/src/orders.tsx"),
+    "src/detail-drawer.tsx": await source("packages/ui/src/detail-drawer.tsx"),
+    "src/detail-drawer.css": await source("packages/ui/src/detail-drawer.css"),
     "src/orders.css": await source("packages/ui/src/orders.css"),
     "LICENSE.shadcn.md": await source("packages/ui/LICENSE.shadcn.md"),
     "src/main.tsx": `import { createRoot } from "react-dom/client";

@@ -9,7 +9,8 @@
     "afk": "tsx apps/cli/src/index.ts",
     "test": "vitest run",
     "check": "tsc --noEmit && pnpm test && pnpm build",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "taste:check": "pnpm build && node .agents/skills/design-taste-frontend/scripts/look.mjs apps/studio/dist/index.html --kind dashboard"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",

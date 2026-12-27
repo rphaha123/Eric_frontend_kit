@@ -19,6 +19,16 @@ pnpm dev
 
 打开终端打印的本地地址。选择 ERP、MES 或 SaaS，调整品牌色、中性色、明暗模式、最小字号、正文字号、两级标题、圆角和密度。支持切换页面预览、设计变量和配置源码。桌面可直接切换主题和密度，撤销或重做配置更改。手机通过“配置”打开底部面板。可收起左栏或进入专注模式，使用 Esc 退出。订单明细支持搜索、筛选、金额排序和分页，汇总随筛选更新。点击“导出配置”保存 frontend-kit.json。可重新导入配置。无效输入会显示错误并保留最后有效的预览。切换预设或重置时，有自定义参数会弹出确认框。
 
+在品牌色输入框粘贴六位 HEX，按 Enter 应用，按 Esc 取消。旁边显示主按钮纯色背景与文字的对比度。点击“对照预设”可临时预览原始设置，导出仍使用草稿。点击桌面订单号或展开手机订单后选择“查看详情”，可按当前排序和筛选连续核单。
+
+![订单详情](docs/order-detail.png)
+
+## 项目常驻 Taste
+
+仓库包含 [Taste 2.6.0 官方精简版](https://github.com/Leonxlnx/taste-skill/releases/tag/v2.6.0)，入口为 [design-taste-frontend](.agents/skills/design-taste-frontend/SKILL.md)。支持项目技能的 Agent 可直接发现它，其他工具可依照 [AGENTS.md](AGENTS.md) 读取。无需全局安装。此依赖仅供 Kit 仓库开发使用。
+
+安装依赖后执行 `pnpm taste:check`，使用本机 Chrome 检查 Studio 生产构建。查看 .taste-skill/look/ 下的截图与报告。此命令用于辅助审阅，不会自动批准视觉变更。交互行为另用 Playwright 验证。
+
 ## 生成独立 React 项目
 
 在仓库根目录执行以下命令。目标目录必须尚不存在，建议放在工作区外。
@@ -49,7 +59,7 @@ pnpm afk generate examples/erp.json out
 | out/design-contract.json | 读取完整预设结果和派生变量 |
 | out/AGENTS.md | 将规则合并到目标项目，保留已有说明，并将契约和样式文件路径调整到实际位置 |
 
-当前处于 M1a。两个命令都只写新目录。已有项目的增量更新、差异预览、完整组件库、项目 Skill 和视觉回归仍在规划中。
+当前处于 M1a。两个命令都只写新目录。已有项目的增量更新、差异预览、完整组件库、向生成项目分发业务 Skill 和视觉回归仍在规划中。
 
 ## 验证改动
 

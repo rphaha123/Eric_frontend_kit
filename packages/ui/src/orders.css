@@ -1,3 +1,4 @@
+@import "./detail-drawer.css";
 @theme inline {
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
@@ -193,14 +194,14 @@
   opacity: 0.42;
   cursor: default;
 }
-.orders footer button {
+.orders > footer button {
   justify-content: center;
   min-width: 28px;
   height: 28px;
   border-radius: var(--radius);
   border: var(--line);
 }
-.orders footer button[aria-current] {
+.orders > footer button[aria-current] {
   background: var(--primary);
   color: var(--primary-foreground);
 }
@@ -341,4 +342,40 @@
 .order-list details[open] summary span:nth-child(3)::after {
   transform: rotate(225deg);
   margin-bottom: 0;
+}
+.orders button.order-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  color: color-mix(in srgb, var(--primary) 32%, var(--foreground));
+  font-weight: 550;
+}
+.orders .order-link:hover {
+  text-decoration: underline;
+}
+.orders .order-value {
+  color: var(--muted-foreground);
+  font-size: var(--afk-small);
+}
+.orders .order-value strong {
+  display: block;
+  color: var(--foreground);
+  font-size: max(var(--afk-title), 2em);
+  margin: 5px 0 24px;
+}
+.orders dl div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--afk-gap);
+  border-bottom: var(--line);
+  padding: var(--afk-gap) 0;
+}
+.orders dt {
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+.orders dd {
+  text-align: right;
+  overflow-wrap: anywhere;
 }

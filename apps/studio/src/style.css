@@ -499,7 +499,7 @@ body {
 .settings fieldset:first-of-type {
   padding-top: 16px;
 }
-.studio dialog {
+.studio > dialog {
   position: fixed;
   inset: auto 0 0;
   margin: 0 auto;
@@ -510,7 +510,7 @@ body {
   border-radius: 16px 16px 0 0;
   overscroll-behavior: contain;
 }
-.studio dialog::backdrop {
+.studio > dialog::backdrop {
   background: #0b152633;
 }
 @media (max-width: 790px) {
@@ -566,5 +566,66 @@ body {
   .actions a,
   .actions label {
     font-size: 12px;
+  }
+}
+.settings .brand {
+  flex-wrap: wrap;
+  row-gap: 5px;
+}
+.brand input {
+  font:
+    13px ui-monospace,
+    monospace;
+  width: 92px;
+  border: 1px solid #d6dce5;
+  border-radius: 5px;
+  padding: 3px 7px;
+  text-align: center;
+}
+.brand small {
+  width: 100%;
+  color: #a72922;
+  font-size: 12px;
+}
+.brand input[aria-invalid="true"] {
+  border-color: #a72922;
+}
+.contrast {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--sub);
+  font-size: 12px;
+}
+.contrast span {
+  font-weight: 600;
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 22px;
+  border-radius: 5px;
+}
+.contrast output {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  color: #192438;
+}
+.tools .compare {
+  padding: 0 9px;
+  min-width: fit-content;
+}
+.tools .compare[aria-pressed="true"] {
+  color: var(--blue);
+  background: #edf3ff;
+}
+@media (max-width: 480px) {
+  .tools .compare svg {
+    display: none;
+  }
+  .tools .compare {
+    padding-inline: 4px;
+  }
+  .tools .devices button {
+    width: 30px;
   }
 }

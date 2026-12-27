@@ -1,0 +1,63 @@
+.detail-drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  width: min(420px, 100%);
+  height: 100dvh;
+  max-height: none;
+  max-width: none;
+  background: var(--background);
+  color: var(--foreground);
+  color-scheme: var(--afk-mode);
+  font: inherit;
+  box-shadow: -12px 0 36px #07142614;
+}
+.detail-drawer::backdrop {
+  background: rgb(10 22 40 / 30%);
+}
+.detail-drawer > div {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.detail-drawer > div :is(header, footer) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+  margin: 0;
+  padding: var(--afk-gap) 20px;
+}
+.detail-drawer header {
+  border-bottom: 1px solid var(--border);
+}
+.detail-drawer header button {
+  display: grid;
+  place-items: center;
+  min-height: 36px;
+  width: 36px;
+  border-radius: var(--radius);
+}
+.detail-drawer header button:hover {
+  background: var(--muted);
+}
+.detail-drawer section {
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 22px;
+}
+.detail-drawer footer {
+  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.detail-drawer footer span {
+  margin-right: auto;
+  white-space: nowrap;
+}
+.detail-drawer footer button {
+  width: auto;
+  min-width: 0;
+  height: auto;
+  padding: 0 10px;
+}
