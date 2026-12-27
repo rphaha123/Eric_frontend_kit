@@ -31,6 +31,7 @@ type Props<T> = {
   query: Query;
   onChange: (query: Query) => void;
   onCreate?: (trigger: HTMLButtonElement) => void;
+  primaryActions?: ReactNode;
   actions?: ReactNode;
   viewKey?: string;
 };
@@ -43,6 +44,7 @@ export function QueryBar<T>({
   fields,
   query,
   onChange,
+  primaryActions,
   actions,
   onCreate,
   viewKey,
@@ -186,11 +188,24 @@ export function QueryBar<T>({
         }
       }}
     >
-      <div className="qb-main">
-        <h3 className="kit-with-help">
-          {title}
-          {help && <HelpTip label={title} text={help} />}
-        </h3>
+      <div className="qb-main" role="group" aria-label={title}>
+        {(onCreate || primaryActions) && (
+          <div className="qb-primary">
+            {onCreate && (
+              <Button
+                type="button"
+                onClick={(event) => {
+                  setPanel("");
+                  onCreate(event.currentTarget);
+                }}
+              >
+                <Plus />
+                新增
+              </Button>
+            )}
+            {primaryActions}
+          </div>
+        )}
         <label className="qb-search">
           <Search size={16} />
           <input
@@ -200,20 +215,10 @@ export function QueryBar<T>({
             value={query.search ?? ""}
             onChange={(e) => change({ ...query, search: e.target.value })}
           />
+          <span aria-hidden="true">{searchLabel}</span>
         </label>
         <div className="qb-tools">
-          {onCreate && (
-            <Button
-              type="button"
-              onClick={(event) => {
-                setPanel("");
-                onCreate(event.currentTarget);
-              }}
-            >
-              <Plus />
-              新增
-            </Button>
-          )}
+          {help && <HelpTip label={title} text={help} />}
           {fields.length > 0 && (
             <button
               type="button"

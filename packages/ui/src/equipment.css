@@ -26,6 +26,9 @@
   flex-wrap: wrap;
 }
 .equipment h2 {
+  display: flex;
+  align-items: center;
+  gap: 3px;
   font-size: var(--afk-title);
   font-weight: var(--afk-heading);
 }
@@ -42,7 +45,7 @@
   align-items: center;
   gap: 6px;
 }
-.eq-title button {
+.eq-title > button {
   display: grid;
   place-items: center;
   width: var(--afk-control);
@@ -50,7 +53,7 @@
   border-radius: var(--radius);
   color: var(--muted-foreground);
 }
-.eq-title button:is(:hover, :focus-visible) {
+.eq-title > button:is(:hover, :focus-visible) {
   background: var(--muted);
   color: var(--foreground);
 }
@@ -147,11 +150,11 @@
   padding: 32px 0;
 }
 @container (max-width:850px) {
-  .eq-title button {
+  .eq-title > button {
     min-width: 36px;
     min-height: 36px;
   }
-  .eq-title button svg {
+  .eq-title > button svg {
     transform: rotate(90deg);
   }
   .eq-layout {

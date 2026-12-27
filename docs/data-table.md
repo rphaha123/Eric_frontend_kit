@@ -83,7 +83,7 @@ export function Suppliers({ records }: { records: Supplier[] }) {
 
 - 桌面端将短标题和可点击的状态计数排在同一行。空间不足时优先让状态组整体换行，保留项目配置的字号。
 - 地域等分组筛选按行对齐名称、比例条、数量和占比。紧凑模式下单行点击高度至少 32px，窄屏允许拆成两行。
-- QueryBar 常驻搜索和筛选。显示列、导出 CSV 和常用视图共用一个“更多操作”入口。未传入 viewKey 时隐藏常用视图。业务快捷操作通过 actions 注入。
+- QueryBar 不重复显示表格标题或统计摘要。`title` 用于无障碍分组和 CSV 文件名。新增与 `primaryActions` 中的常用操作靠左，搜索、筛选和更多操作靠右。显示列、导出 CSV 和常用视图共用一个“更多操作”入口。未传入 viewKey 时隐藏常用视图。低频操作通过 `actions` 注入。
 - 键盘打开“更多操作”后用 Tab 选择功能，Enter 进入对应面板，Esc 收起并返回触发按钮。
 
 - 列表和筛选项的选中态使用浅色底、轻阴影或高光，禁止左侧色条和单侧描边。键盘焦点独立显示。
@@ -93,7 +93,7 @@ export function Suppliers({ records }: { records: Supplier[] }) {
 
 ![设备台账 CPU 使用率说明](help-tip.png)
 
-在 DataColumn 上填写 `help`，或给 QueryBar 传入 `help`，即可在对应标题右侧显示说明。省略时不占位。列名仍用于排序、列设置和 CSV 导出。其他区块可使用独立组件，样式来自 table.css。
+在 DataColumn 上填写 `help`，即可在列名旁显示说明。统计口径放到页面主标题旁，查询规则可通过 QueryBar 的 `help` 放到筛选按钮旁。省略时不占位。列名仍用于排序、列设置和 CSV 导出。其他区块可使用独立组件，样式来自 table.css。
 
 ```tsx
 <h3 className="kit-with-help">

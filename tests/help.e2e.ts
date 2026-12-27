@@ -37,7 +37,7 @@ test.describe("触屏说明", () => {
     await expect(tip).toBeInViewport({ ratio: 1 });
     await page.locator(".equipment h2").tap();
     await expect(tip).toBeHidden();
-    await page.getByRole("button", { name: "全部地域 · 9 台说明" }).tap();
+    await page.getByRole("button", { name: "设备台账说明" }).tap();
     await expect(tip).toContainText("85%");
     await expect(tip).toContainText("未上报");
   });

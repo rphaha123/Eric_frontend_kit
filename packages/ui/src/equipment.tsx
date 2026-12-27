@@ -338,7 +338,13 @@ export function Equipment() {
             >
               <ToggleIcon size={16} aria-hidden="true" />
             </button>
-            <h2>设备台账</h2>
+            <h2>
+              设备台账
+              <HelpTip
+                label="设备台账"
+                text={`总数包含所有匹配页。CPU 或内存达到 ${threshold}% 计为高负载，“—”表示未上报。`}
+              />
+            </h2>
           </div>
           <MetricFilter
             label="设备状态"
@@ -393,8 +399,7 @@ export function Equipment() {
           </section>
           <section className="eq-results">
             <QueryBar
-              help={`总数包含所有匹配页。CPU 或内存达到 ${threshold}% 计为高负载，“—”表示未上报。`}
-              title={`${region || "全部地域"} · ${results.length} 台`}
+              title="设备台账"
               model={model}
               searchLabel="搜索设备"
               placeholder="设备名称或编号"

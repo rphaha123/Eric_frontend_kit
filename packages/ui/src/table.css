@@ -10,6 +10,7 @@
   margin-bottom: var(--afk-gap);
 }
 .qb-main,
+.qb-primary,
 .qb-tools,
 .qb-search,
 .qb-tool,
@@ -31,11 +32,12 @@
 .dt-footer {
   flex-wrap: wrap;
 }
-.qb .qb-main h3 {
-  margin-right: auto;
-  white-space: nowrap;
-  font-size: var(--afk-section);
-  font-weight: var(--afk-heading);
+.qb-main {
+  justify-content: flex-end;
+}
+.qb-primary {
+  margin-inline-end: auto;
+  flex-wrap: wrap;
 }
 .qb-search,
 .qb-tool,
@@ -58,6 +60,9 @@
   flex: 1;
   outline: none;
   color: var(--foreground);
+}
+.qb-search span {
+  display: none;
 }
 .qb-search input::placeholder {
   color: var(--muted-foreground);
@@ -300,15 +305,12 @@
   display: none;
 }
 @container (max-width:680px) {
-  .qb .qb-main h3 {
-    width: 100%;
-  }
   .qb-search {
     flex: 1;
-    min-width: 140px;
+    min-width: 0;
   }
-  .qb-tools {
-    flex-wrap: wrap;
+  .qb-search input {
+    text-overflow: ellipsis;
   }
 }
 @container (max-width:620px) {
@@ -331,15 +333,12 @@
   }
 }
 @container (max-width:470px) {
-  .qb-tools:has([data-slot]) {
-    width: 100%;
-    gap: 3px;
-  }
-  .qb-tools [data-slot] {
+  .qb-primary [data-slot] {
     padding-inline: 9px;
-    margin-right: auto;
   }
-
+  .qb-main {
+    gap: 6px;
+  }
   .dt-footer span {
     width: 100%;
     margin-bottom: 3px;
@@ -370,12 +369,30 @@
     min-width: 34px;
   }
 }
-@container (max-width: 290px) {
+@container (max-width: 390px) {
   .qb-tool span {
     display: none;
   }
   .qb-search {
-    min-width: 100px;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    padding-inline: 7px;
+    gap: 4px;
+  }
+  .qb-search :is(input, span) {
+    grid-area: 1/2;
+    width: 100%;
+    min-width: 0;
+  }
+  .qb-search input::placeholder {
+    color: transparent;
+  }
+  .qb-search input:placeholder-shown:not(:focus) + span {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    pointer-events: none;
   }
 }
 .qb-more {

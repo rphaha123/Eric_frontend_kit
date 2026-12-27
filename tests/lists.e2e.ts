@@ -293,3 +293,26 @@ test("窄屏新增抽屉独立滚动，操作区保持可见，取消返回原�
   await t.getByRole("button", { name: "取消" }).click();
   await expect(t.getByLabel("搜索设备")).toHaveValue("冷链");
 });
+test("列表工具栏不重复标题，常用操作靠左，查询靠右", async ({ page }) => {
+  for (const example of ["orders", "equipment"]) {
+    await page.goto("/?example=" + example);
+    const bar = page.locator("." + example + " .qb-main");
+    await expect(bar.getByRole("heading")).toHaveCount(0);
+    for (const width of [1440, 390, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      const box = (await bar.boundingBox())!;
+      const add = (await bar
+        .getByRole("button", { name: "新增" })
+        .boundingBox())!;
+      const search = (await bar.locator(".qb-search").boundingBox())!;
+      const more = (await bar.getByLabel("更多操作").boundingBox())!;
+      expect(add.x).toBeCloseTo(box.x, 0);
+      expect(more.x + more.width).toBeCloseTo(box.x + box.width, 0);
+      expect(add.x + add.width).toBeLessThan(search.x);
+      expect(search.x + search.width).toBeLessThan(more.x);
+      expect(add.y + add.height / 2).toBeCloseTo(more.y + more.height / 2, 0);
+      if (width === 1440)
+        expect(search.x).toBeGreaterThan(box.x + box.width / 2);
+    }
+  }
+});

@@ -82,7 +82,7 @@ test("桌面标题与状态同行，地域单行且保留点击高度", async ({
 test("工具栏保留筛选与更多，键盘可进入和退出二级操作", async ({ page }) => {
   const t = page.locator(".equipment");
   const more = t.getByLabel("更多操作");
-  await expect(t.locator(".qb-tools button")).toHaveCount(3);
+  await expect(t.locator(".qb-tools button")).toHaveCount(2);
   await more.focus();
   await page.keyboard.press("Enter");
   await page.keyboard.press("Tab");
@@ -253,7 +253,7 @@ test("专注模式收起地域栏释放全宽，保留筛选、排序和焦点",
   const t = page.locator(".equipment");
   const panel = t.locator(".eq-distribution");
   const grid = t.locator(".dt-scroll");
-  const toggle = t.locator(".eq-title button");
+  const toggle = t.locator(".eq-title > button");
   expect((await panel.boundingBox())!.width).toBeLessThan(200);
   await panel.getByText("上海").click();
   await t.getByRole("button", { name: "CPU (%)", exact: true }).click();

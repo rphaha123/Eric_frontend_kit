@@ -32,6 +32,9 @@ test("overrides propagate to every asset", () => {
   expect(files["tokens.css"]).toContain("--primary-foreground: #000000");
   expect(files["AGENTS.md"]).toContain("至少 14px");
   expect(files["AGENTS.md"]).toContain("HelpTip");
+  expect(files["AGENTS.md"]).toContain(
+    "新增等常用操作靠左，搜索、筛选和更多操作靠右",
+  );
 });
 test.each([
   { bodySize: 16, sectionTitle: 14 },

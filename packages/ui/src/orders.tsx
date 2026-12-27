@@ -11,7 +11,7 @@ import {
 import { QueryBar, type Query } from "./query-bar";
 import { DetailDrawer } from "./detail-drawer";
 import { StatusText } from "./records";
-import { TooltipButton } from "./help-tip";
+import { HelpTip, TooltipButton } from "./help-tip";
 
 const rows = [
   ["江南精密制造", "待审核", 12480, "陈明远"],
@@ -88,7 +88,13 @@ function Summary({
   return (
     <div className="metrics">
       <div className="order-total">
-        <h2>采购订单</h2>
+        <h2>
+          采购订单
+          <HelpTip
+            label="采购订单"
+            text="点击柱形筛选当天，拖选连续日期，再点同一天可取消单日筛选。柱高保留各日金额，汇总和明细按选区更新。"
+          />
+        </h2>
         采购金额（元）<strong>{money(total)}</strong>
       </div>
       <figure
@@ -334,7 +340,6 @@ export function Orders({ limit = 6 }: { limit?: number }) {
         />
         <QueryBar
           title="订单明细"
-          help="点击柱形筛选当天，拖选连续日期，再点同一天可取消单日筛选。柱高保留各日金额，汇总和明细按选区更新。"
           model={model}
           searchLabel="搜索订单"
           placeholder="订单号、供应商或采购员"
