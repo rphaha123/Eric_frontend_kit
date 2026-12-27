@@ -20,6 +20,14 @@ M1a 以中文采购员核单和项目负责人调整风格为例。工作台负�
 
 核对汇总时搜索“江南”，应显示 2 笔合计 25,360.00 元。再点击“只看待审核”，应剩 1 笔 12,480.00 元。无匹配时金额应为 0.00。
 
+## Impeccable 两轮复核
+
+仓库随附 [Impeccable 4.13.21](https://github.com/pbakaus/impeccable/tree/6e7765487e0753ba4ac7fd9cd8af6b6086e7d78a/.agents/skills/impeccable)，保留上游 LICENSE 和 NOTICE.md。项目内的技能仅供开发使用，首次运行启动器会按平台下载并校验对应引擎。Studio 和共享组件分别以 apps/studio 与 packages/ui 为工作目录，使用仓库根目录下的启动器。读取 [技能说明](../.agents/skills/impeccable/SKILL.md) 和 [polish](../.agents/skills/impeccable/reference/polish.md)，遵循现有产品设计。
+
+1. **核对操作路径**。根据本次变更选取真实任务，记录阻塞点。宽表需用键盘逐列操作，在横向滚动后打开详情并返回，核对焦点、所选记录和操作列。修复后复现原路径，必要时补浏览器测试。
+2. **复查视觉细节**。重新打开修复后的页面，用 shot 和 measure align 检查目标区块。核对字段与数值对齐、层级、留白、明暗主题和窄屏。图形编码的业务差异不应为了对齐而消除。修复后再检查前一轮交互。
+3. **交付**。按技能说明执行检测，运行 pnpm check、pnpm taste:check、pnpm test:e2e。记录每轮结论和仍需核对的限制，再向用户展示最终结果。未实际完成的检查明确标注。
+
 ## 15 个项目的采用范围
 
 仓库固定使用 Taste 2.6.0 官方精简包 design-taste-frontend-2.6.0.zip，保留上游许可。下载归档的 SHA-256 为 `9b7262eb51a2d6c08e924ccf037743f3dc72870dd9405ddf4d73c56a29e67c02`。升级时核对官方发布摘要，替换完整目录后运行 pnpm taste:check 和 pnpm test:e2e。未来复制源码、规则或图形前需单独核对其许可。
@@ -33,7 +41,7 @@ M1a 以中文采购员核单和项目负责人调整风格为例。工作台负�
 | [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | 借鉴 | 把行业和使用频率作为预设选择依据，候选方案经人工确认后写入 core，避免不同页面单独生成风格 |
 | [Sonner](https://github.com/emilkowalski/sonner) | 新增，仅 Studio | 导入和复制反馈。导入校验错误留在工作区，独立项目无需安装此依赖 |
 | [Penpot](https://github.com/penpot/penpot) | 暂缓 | 设计师开始维护共享变量后，再定义令牌映射与单向导出，避免两份配置相互覆盖 |
-| [Impeccable](https://github.com/pbakaus/impeccable) | 借鉴 | 评审先检查能否完成任务、对比度和溢出，再检查字重、对齐与间距 |
+| [Impeccable](https://github.com/pbakaus/impeccable) | 项目常驻 | 评审先检查能否完成任务、对比度和溢出，再检查字重、对齐与间距 |
 | [Lucide](https://github.com/lucide-icons/lucide) | 新增，Studio 和独立项目 | 按名称导入图标。纯图标按钮提供名称和选中状态，危险操作保留文字 |
 | [Storybook](https://github.com/storybookjs/storybook) | M1b 优先评估 | 将表单、状态标签、弹层拆成可隔离组件后建立故事，复用同一组主题和密度输入 |
 | [Emil Kowalski Skills](https://github.com/emilkowalski/skills) | 借鉴 | 按操作频率评审动效。检查连续点击和系统减少动态效果偏好，避免反复播放入场动画 |

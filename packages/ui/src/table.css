@@ -222,7 +222,13 @@
   color: color-mix(in srgb, var(--primary) 62%, var(--foreground));
   font-weight: 500;
 }
+.dt-actions .dt-copy {
+  min-width: 4em;
+  font-weight: 400;
+  color: var(--muted-foreground);
+}
 .dt-actions button:hover {
+  color: var(--foreground);
   text-decoration: underline;
   text-underline-offset: 4px;
 }

@@ -46,10 +46,12 @@
   gap: calc(var(--afk-gap) + 6px);
 }
 .eq-distribution {
+  --facet-inset: 8px;
   border-right: 1px solid var(--border);
   padding-right: var(--afk-gap);
 }
 .eq-region-heading {
+  padding-inline: var(--facet-inset);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -170,9 +172,12 @@
     gap: 2px;
     font-size: var(--afk-small);
   }
+  .eq-distribution {
+    --facet-inset: 6px;
+  }
   .equipment .kit-facets button {
     gap: 4px;
-    padding: 6px;
+    padding-block: 6px;
     font-size: var(--afk-small);
   }
 }

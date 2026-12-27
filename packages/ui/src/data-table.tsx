@@ -187,6 +187,31 @@ export function DataTable<T>({
       )}
       <div
         className="dt-scroll"
+        onFocus={({ currentTarget: viewport, target }) => {
+          if (!target.matches(":focus-visible")) return;
+          const cell = target.closest("th, td");
+          const row = cell?.parentElement;
+          if (
+            !row ||
+            (freeze.left && cell === row.firstElementChild) ||
+            (freeze.right && cell === row.lastElementChild)
+          )
+            return;
+          // Native focus scrolling can leave controls partly behind sticky cells.
+          const bounds = viewport.getBoundingClientRect();
+          const left = freeze.left
+            ? row.firstElementChild!.getBoundingClientRect().right
+            : bounds.left;
+          const right = freeze.right
+            ? row.lastElementChild!.getBoundingClientRect().left
+            : bounds.left + viewport.clientWidth;
+          const control = target.getBoundingClientRect();
+          const margin = 4;
+          if (control.left < left + margin)
+            viewport.scrollLeft += control.left - left - margin;
+          else if (control.right > right - margin)
+            viewport.scrollLeft += control.right - right + margin;
+        }}
         tabIndex={0}
         role="region"
         aria-label={label + "表格区域"}
@@ -413,7 +438,12 @@ export function RecordActions({
       <button type="button" aria-haspopup="dialog" onClick={onOpen}>
         详情
       </button>
-      <button type="button" aria-live="polite" onClick={copy}>
+      <button
+        type="button"
+        className="dt-copy"
+        aria-live="polite"
+        onClick={copy}
+      >
         {message || "复制编号"}
       </button>
     </>

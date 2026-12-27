@@ -169,7 +169,7 @@
     minmax(2em, auto) minmax(12px, 1fr) minmax(2ch, auto)
     5ch;
   gap: 6px;
-  padding: 4px 8px;
+  padding: 4px var(--facet-inset, 8px);
   min-height: max(32px, var(--afk-control));
   overflow-wrap: anywhere;
   text-align: left;

@@ -225,3 +225,25 @@ test("横滚到底后仍可复制编号和查看对应记录", async ({ page, co
   await row.getByText("详情").click();
   await expect(page.getByRole("dialog")).toContainText("EQ-1086");
 });
+test("键盘切换表头时，控件不会被冻结列遮挡", async ({ page }) => {
+  const grid = page.locator(".equipment .dt-scroll");
+  for (const width of [1280, 1024, 768]) {
+    await page.setViewportSize({ width, height: 768 });
+    await grid.evaluate((el) => (el.scrollLeft = 0));
+    await grid.focus();
+    const controls = grid.locator("thead button");
+    for (let i = 0; i < (await controls.count()); i++) {
+      await page.keyboard.press("Tab");
+      const button = controls.nth(i);
+      await expect(button).toBeFocused();
+      expect(
+        await button.evaluate((el) => {
+          const { left, right, top, height } = el.getBoundingClientRect();
+          return [left + 2, right - 2].every((x) =>
+            el.contains(document.elementFromPoint(x, top + height / 2)),
+          );
+        }),
+      ).toBe(true);
+    }
+  }
+});
