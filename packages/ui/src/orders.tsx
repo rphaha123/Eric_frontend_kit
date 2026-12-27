@@ -99,6 +99,7 @@ export function Orders({ limit = 6 }: { limit?: number }) {
       {
         id: "id",
         label: "订单编号",
+        help: "每笔订单的唯一编号。点击编号查看订单详情。",
         locked: true,
         value: (r) => r.id,
         cell: (r) => (
@@ -112,12 +113,28 @@ export function Orders({ limit = 6 }: { limit?: number }) {
           </button>
         ),
       },
-      { id: "name", label: "供应商", value: (r) => r.name },
-      { id: "owner", label: "采购员", value: (r) => r.owner },
-      { id: "date", label: "下单日期", value: (r) => r.date },
+      {
+        id: "name",
+        label: "供应商",
+        help: "该笔订单的供货企业，可在搜索框输入部分名称查找。",
+        value: (r) => r.name,
+      },
+      {
+        id: "owner",
+        label: "采购员",
+        help: "负责该笔订单的人员。可在筛选中按采购员查询。",
+        value: (r) => r.owner,
+      },
+      {
+        id: "date",
+        label: "下单日期",
+        help: "订单创建日期。筛选日期范围时包含起始日和截止日。",
+        value: (r) => r.date,
+      },
       {
         id: "state",
         label: "订单状态",
+        help: "待审核表示仍需核对。点击“只看待审核”可集中查看这些订单。",
         value: (r) => r.state,
         sortable: false,
         cell: (r) => (
@@ -130,6 +147,7 @@ export function Orders({ limit = 6 }: { limit?: number }) {
       {
         id: "amount",
         label: "金额（元）",
+        help: "单笔订单的人民币金额。点击列名可按金额排序。",
         value: (r) => r.amount,
         align: "right",
         cell: (r) => <b className="amount">{money(r.amount)}</b>,
@@ -149,6 +167,7 @@ export function Orders({ limit = 6 }: { limit?: number }) {
       <Summary matches={matches} />
       <QueryBar
         title="订单明细"
+        help="搜索订单号、供应商或采购员。上方金额和笔数随筛选条件更新，包含所有匹配页。"
         model={model}
         searchLabel="搜索订单"
         placeholder="订单号、供应商或采购员"
@@ -171,13 +190,13 @@ export function Orders({ limit = 6 }: { limit?: number }) {
             id: "start",
             label: "起始日期",
             type: "date",
-            maxField:"end",
+            maxField: "end",
           },
           {
             id: "end",
             label: "截止日期",
             type: "date",
-            minField:"start",
+            minField: "start",
           },
         ]}
         actions={

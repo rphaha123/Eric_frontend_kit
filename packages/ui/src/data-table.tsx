@@ -1,3 +1,4 @@
+import { HelpTip } from "./help-tip";
 import { useState, type ReactNode } from "react";
 import {
   getCoreRowModel,
@@ -27,6 +28,7 @@ const collator = new Intl.Collator("zh-CN", {
 export type DataColumn<T> = {
   id: string;
   label: string;
+  help?: string;
   value: (item: T) => string | number | undefined;
   cell?: (item: T) => ReactNode;
   align?: "right" | "left";
@@ -183,7 +185,10 @@ export function DataTable<T>({
                           : undefined
                     }
                   >
-                    <SortLabel column={col} />
+                    <span className="kit-with-help">
+                      <SortLabel column={col} />
+                      {c.help && <HelpTip label={c.label} text={c.help} />}
+                    </span>
                   </th>
                 );
               })}

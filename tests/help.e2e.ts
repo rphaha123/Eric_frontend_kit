@@ -1,0 +1,41 @@
+import { test, expect } from "@playwright/test";
+test("台账七处说明支持悬停、键盘和独立排序", async ({ page }) => {
+  await page.goto("/?example=equipment");
+  const table = page.locator(".equipment");
+  await expect(table.locator(".kit-help")).toHaveCount(7);
+  const cpu = table.getByRole("button", { name: "CPU (%)说明" });
+  const tip = page.getByRole("tooltip");
+  await cpu.hover();
+  await expect(tip).toContainText("未上报");
+  await expect(cpu).toHaveAccessibleDescription(/使用率/);
+  await tip.hover();
+  await expect(tip).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(tip).toBeHidden();
+  await cpu.click();
+  await expect(table.locator("th[aria-sort]")).toHaveCount(0);
+  await page.mouse.move(1, 1);
+  await table.getByRole("button", { name: "CPU (%)", exact: true }).focus();
+  await page.keyboard.press("Tab");
+  await expect(cpu).toBeFocused();
+  await expect(tip).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(tip).toBeHidden();
+  await expect(cpu).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Enter");
+  await expect(table.locator("th[aria-sort]")).toHaveCount(1);
+});
+test.describe("触屏说明", () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+  test("点按显示，点击外部关闭", async ({ page }) => {
+    await page.goto("/?example=equipment");
+    const help = page.getByRole("button", { name: "地域分布说明" });
+    await help.tap();
+    const tip = page.getByRole("tooltip");
+    await expect(tip).toContainText("全部地域");
+    await expect(tip).toBeInViewport({ ratio: 1 });
+    await page.locator(".equipment h2").tap();
+    await expect(tip).toBeHidden();
+  });
+});

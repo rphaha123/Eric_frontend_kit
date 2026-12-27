@@ -388,3 +388,44 @@
   outline: 2px solid var(--primary);
   outline-offset: 1px;
 }
+
+.kit-with-help {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  gap: 2px;
+}
+.kit-help {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  color: var(--muted-foreground);
+  cursor: help;
+}
+.kit-help:is(:hover, :focus-visible, [aria-describedby]) {
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--foreground) 8%, transparent);
+}
+.kit-help:focus-visible {
+  outline: 2px solid currentColor;
+}
+.kit-tip {
+  inset: auto;
+  margin: 0;
+  border: none;
+  padding: 8px 11px;
+  width: max-content;
+  max-width: min(23em, calc(100vw - 20px));
+  border-radius: var(--radius);
+  background: var(--foreground);
+  color: var(--background);
+  font:
+    400 var(--afk-small)/1.65 system-ui,
+    sans-serif;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 14%);
+}

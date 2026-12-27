@@ -1,3 +1,4 @@
+import { HelpTip } from "./help-tip";
 import { useState } from "react";
 import { DataTable, useDataTable } from "./data-table";
 import { QueryBar, type Query } from "./query-bar";
@@ -93,6 +94,7 @@ export function Equipment() {
       {
         id: "name",
         label: "设备 / 编号",
+        help: `点击设备名称查看采样记录。可按设备名称或编号搜索。`,
         locked: true,
         value: (r) => r.name + " / " + r.id,
         cell: (r) => (
@@ -106,16 +108,23 @@ export function Equipment() {
           </button>
         ),
       },
-      { id: "region", label: "地域", value: (r) => r.region },
+      {
+        id: "region",
+        label: "地域",
+        help: `设备所在城市。点击地域分布中的城市可筛选，再点一次取消。`,
+        value: (r) => r.region,
+      },
       {
         id: "state",
         label: "状态",
+        help: `CPU 或内存达到 ${threshold}% 计为高负载。本次未收到数据的设备显示为离线。`,
         value: (r) => r.state,
         cell: (r) => <StatusText tone={tones[r.state]} label={r.state} />,
       },
       {
         id: "cpu",
         label: "CPU (%)",
+        help: `本次采样的 CPU 使用率。0% 表示已上报且使用率为零，“—”表示未上报。`,
         value: (r) => r.cpu ?? undefined,
         cell: (r) => (
           <UsageMeter label="CPU" value={r.cpu} warningAt={threshold} />
@@ -124,6 +133,7 @@ export function Equipment() {
       {
         id: "memory",
         label: "内存 (%)",
+        help: `本次采样中已用内存占总内存的比例。达到 ${threshold}% 时标为高负载。`,
         value: (r) => r.memory ?? undefined,
         cell: (r) => (
           <UsageMeter label="内存" value={r.memory} warningAt={threshold} />
@@ -161,7 +171,13 @@ export function Equipment() {
       <div className="eq-layout">
         <section className="eq-distribution">
           <div className="eq-region-heading">
-            <h3>地域分布</h3>
+            <h3 className="kit-with-help">
+              地域分布
+              <HelpTip
+                label="地域分布"
+                text="占比按当前状态、搜索和指标条件下的全部地域计算。选择城市只缩小右侧列表范围。"
+              />
+            </h3>
             <small>共 {states.length} 台</small>
           </div>
           <FacetFilter
@@ -180,6 +196,7 @@ export function Equipment() {
         </section>
         <section className="eq-results">
           <QueryBar
+            help="显示符合全部查询条件的设备总数，包含其他分页。点击设备名称可查看详情。"
             title={`${region || "全部地域"} · ${results.length} 台`}
             model={model}
             searchLabel="搜索设备"

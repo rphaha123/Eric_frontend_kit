@@ -1,3 +1,4 @@
+import { HelpTip } from "./help-tip";
 import { useId, useState, useRef, useEffect, type ReactNode } from "react";
 import {
   Ellipsis,
@@ -22,6 +23,7 @@ export type Query = Record<string, string>;
 type Props<T> = {
   model: DataModel<T>;
   title: string;
+  help?: string;
   searchLabel: string;
   placeholder?: string;
   fields: QueryField[];
@@ -33,6 +35,7 @@ type Props<T> = {
 export function QueryBar<T>({
   model,
   title,
+  help,
   searchLabel,
   placeholder,
   fields,
@@ -156,7 +159,10 @@ export function QueryBar<T>({
       }}
     >
       <div className="qb-main">
-        <h3>{title}</h3>
+        <h3 className="kit-with-help">
+          {title}
+          {help && <HelpTip label={title} text={help} />}
+        </h3>
         <label className="qb-search">
           <Search size={16} />
           <input

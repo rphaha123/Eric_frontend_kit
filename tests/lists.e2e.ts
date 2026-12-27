@@ -25,7 +25,7 @@ test("视图恢复筛选、排序、分页和列，不保存自由搜索词", as
   const t = page.locator(".orders");
   await t.getByLabel("每页条数").selectOption("5");
   await t.getByText("只看待审核").click();
-  await t.getByRole("button", { name: "金额（元）" }).click();
+  await t.getByRole("button", { name: "金额（元）", exact: true }).click();
   await t.getByLabel("更多操作").click();
   await t.getByRole("button", { name: "显示列" }).click();
   await expect(t.getByRole("checkbox", { name: "订单编号" })).toBeDisabled();
@@ -52,7 +52,7 @@ test("导出仅包含可见列，按当前排序区分本页与全部匹配", as
   await t.getByRole("button", { name: "显示列" }).click();
   await t.getByRole("checkbox", { name: "采购员" }).uncheck();
   await page.keyboard.press("Escape");
-  await t.getByRole("button", { name: "金额（元）" }).click();
+  await t.getByRole("button", { name: "金额（元）", exact: true }).click();
   await t.getByLabel("更多操作").click();
   await t.getByRole("button", { name: "导出 CSV" }).click();
   for (const [name, n] of [
@@ -70,9 +70,9 @@ test("导出仅包含可见列，按当前排序区分本页与全部匹配", as
 test("设备排序保持缺测在末尾，详情顺序匹配视图", async ({ page }) => {
   await page.goto("/?example=equipment");
   const t = page.locator(".equipment");
-  await t.getByRole("button", { name: "CPU (%)" }).click();
+  await t.getByRole("button", { name: "CPU (%)", exact: true }).click();
   await expect(t.locator("tbody tr").first()).toContainText("环境监测终端");
-  await t.getByRole("button", { name: "CPU (%)" }).click();
+  await t.getByRole("button", { name: "CPU (%)", exact: true }).click();
   await expect(t.locator("tbody tr").first()).toContainText("冷链监测终端");
   await expect(t.locator("tbody tr").last()).toContainText("仓储读码器");
   await t.locator(".eq-name").first().click();

@@ -47,7 +47,7 @@ test("从明细切换到生成内容再返回，查询和排序仍生效", async
   const rows = page.locator(".orders tbody tr");
   await page.getByRole("button", { name: "下一页" }).click();
   await expect(rows.first()).toContainText("PO-24012");
-  await page.getByRole("button", { name: "金额（元）" }).click();
+  await page.getByRole("button", { name: "金额（元）", exact: true }).click();
   await expect(rows.first()).toContainText("3,600.00");
   await page.getByLabel("搜索订单").fill("江南");
   await expect(rows).toHaveCount(2);
@@ -141,7 +141,7 @@ test("品牌色校验、文字对比度和原始预设对照", async ({ page }) 
 test("抽屉按筛选与排序连续核对，关闭恢复焦点", async ({ page }) => {
   await page.goto("/");
   await page.getByLabel("搜索订单").fill("江南");
-  await page.getByRole("button", { name: "金额（元）" }).click();
+  await page.getByRole("button", { name: "金额（元）", exact: true }).click();
   const trigger = page.getByRole("button", { name: "PO-24018" });
   await trigger.click();
   const drawer = page.getByRole("dialog", { name: "订单详情" });

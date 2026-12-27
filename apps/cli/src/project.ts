@@ -53,6 +53,7 @@ export async function project(input: unknown) {
       "采购管理",
     ),
     "src/button.tsx": await source("packages/ui/src/button.tsx"),
+    "src/help-tip.tsx": await source("packages/ui/src/help-tip.tsx"),
     "src/data-table.tsx": await source("packages/ui/src/data-table.tsx"),
     "src/query-bar.tsx": await source("packages/ui/src/query-bar.tsx"),
     "src/table.css": await source("packages/ui/src/table.css"),
