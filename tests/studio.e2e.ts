@@ -4,7 +4,9 @@ test("切换主题、字号和密度时保留筛选", async ({ page }) => {
   await page.goto("/");
   const orders = page.locator(".orders");
   const btn = orders.locator("[data-slot=button]");
-  await btn.click();
+  await page.locator(".orders").getByLabel("筛选", { exact: true }).click();
+  await page.getByLabel("订单状态", { exact: true }).selectOption("待审核");
+  await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "深色" }).click();
   await expect(orders).toHaveCSS("background-color", "rgb(15, 23, 42)");
   await page.getByLabel("最小字号").selectOption("14");
@@ -88,7 +90,9 @@ test("按筛选结果汇总，撤销重做不改变查询", async ({ page }) => 
   await page.getByLabel("搜索订单").fill("江南");
   const metrics = page.locator(".metrics");
   await expect(metrics).toContainText("25,360.00");
-  await page.getByRole("button", { name: "只看待审核" }).click();
+  await page.locator(".orders").getByLabel("筛选", { exact: true }).click();
+  await page.getByLabel("订单状态", { exact: true }).selectOption("待审核");
+  await page.keyboard.press("Escape");
   await expect(metrics).toContainText("12,480.00");
   await page.getByRole("button", { name: "宽松" }).click();
   await page.getByRole("button", { name: "撤销" }).click();
@@ -131,7 +135,7 @@ test("品牌色校验、文字对比度和原始预设对照", async ({ page }) 
   await hex.fill("ffffff");
   await hex.press("Enter");
   await expect(page.locator(".contrast output")).toHaveText("21.00 : 1");
-  const btn = page.getByRole("button", { name: "只看待审核" });
+  const btn = page.locator(".orders").getByRole("button", { name: "新增" });
   await expect(btn).toHaveCSS("color", "rgb(0, 0, 0)");
   await page.getByRole("button", { name: "对照预设" }).click();
   await expect(btn).toHaveCSS("background-color", "rgb(24, 90, 189)");
@@ -235,7 +239,9 @@ test("按日汇总，点击单日、取消和组合筛选", async ({ page }) => 
   await expect(page.locator(".qb-active button")).toHaveCount(2);
   await last.click();
   await expect(page.locator(".order-total strong")).toHaveText("165,320.00");
-  await page.getByText("只看待审核").click();
+  await page.locator(".orders").getByLabel("筛选", { exact: true }).click();
+  await page.getByLabel("订单状态", { exact: true }).selectOption("待审核");
+  await page.keyboard.press("Escape");
   await expect(chart.locator(".trend-done")).toHaveCount(0);
   await expect(chart.locator(".trend-wait")).toHaveCount(3);
   await page.getByLabel("搜索订单").fill("不存在");

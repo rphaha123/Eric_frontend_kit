@@ -340,13 +340,6 @@
     margin-right: auto;
   }
 
-  .qb-panel label:has(select) {
-    width: 100%;
-    justify-content: space-between;
-  }
-  .qb-panel select {
-    width: 60%;
-  }
   .dt-footer span {
     width: 100%;
     margin-bottom: 3px;
@@ -359,28 +352,6 @@
     min-width: 30px;
   }
 }
-.qb-panel input[type="date"] {
-  width: auto;
-  min-width: 0;
-  height: var(--afk-control);
-  background: var(--background);
-  color: var(--foreground);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding-inline: 7px;
-}
-.qb-panel label:has(input[type="date"]) {
-  justify-content: space-between;
-}
-@container (max-width:470px) {
-  .qb-panel label:has(input[type="date"]) {
-    width: 100%;
-  }
-  .qb-panel input[type="date"] {
-    width: 60%;
-  }
-}
-
 .dt-footer[hidden] {
   display: none;
 }
@@ -477,4 +448,114 @@
   white-space: normal;
   overflow-wrap: anywhere;
   box-shadow: 0 4px 14px rgb(0 0 0 / 14%);
+}
+.qb-filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 18px;
+  width: 100%;
+}
+.qb-field label,
+.kit-create label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+}
+.qb-field legend {
+  margin-bottom: 5px;
+}
+.qb-range {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+}
+.qb-field :is(select, input),
+.kit-create :is(input, select) {
+  min-width: 0;
+  width: 100%;
+  height: var(--afk-control);
+  background: var(--background);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding-inline: 9px;
+}
+.qb-range input {
+  padding-inline: 5px;
+}
+.qb-field :is(input, select):focus-visible,
+.kit-create :is(input, select):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+.qb-field strong {
+  font-weight: var(--afk-medium);
+  font-size: var(--afk-small);
+}
+.qb-active button {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+@container (max-width:1000px) {
+  .qb-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (max-width:670px) {
+  .qb-filters {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+  }
+}
+.kit-create {
+  margin: auto;
+  width: min(420px, calc(100vw - 32px));
+  padding: 22px;
+  background: var(--background);
+  color: var(--foreground);
+  border-radius: calc(var(--radius) + 4px);
+  border: 1px solid var(--border);
+  box-shadow: 0 16px 54px #07193426;
+}
+.kit-create::backdrop {
+  background: #0b152d55;
+}
+.kit-create form {
+  display: grid;
+  gap: 14px;
+}
+.kit-create h3 {
+  font-size: var(--afk-section);
+  font-weight: var(--afk-heading);
+}
+.kit-create footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 6px;
+}
+.qb-panel .qb-expand {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: -4px auto -6px;
+  font-size: var(--afk-small);
+  text-decoration: none;
+}
+.qb-expand[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.qb-expand:hover {
+  color: var(--primary);
+}
+@container (max-width:335px) {
+  .qb-range:has(input[type="date"]) {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .qb-range:has(input[type="date"])::before {
+    content: "从";
+    font-size: var(--afk-small);
+    color: var(--muted-foreground);
+  }
 }

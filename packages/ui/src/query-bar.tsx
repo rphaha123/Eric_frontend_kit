@@ -12,14 +12,15 @@ import {
 } from "lucide-react";
 import { exportCsv, type DataModel } from "./data-table";
 
-export type QueryField = {
-  id: string;
-  label: string;
-} & (
-  | { options: readonly string[] }
-  | { type: "date"; minField?: string; maxField?: string }
-);
-export type Query = Record<string, string>;
+import { Button } from "./button";
+import { Plus, ChevronDown } from "lucide-react";
+import {
+  reversed,
+  validDate,
+  type Query,
+  type QueryField,
+} from "./column-filters";
+export type { Query, QueryField } from "./column-filters";
 type Props<T> = {
   model: DataModel<T>;
   title: string;
@@ -29,6 +30,7 @@ type Props<T> = {
   fields: QueryField[];
   query: Query;
   onChange: (query: Query) => void;
+  onCreate?: () => void;
   actions?: ReactNode;
   viewKey?: string;
 };
@@ -42,10 +44,25 @@ export function QueryBar<T>({
   query,
   onChange,
   actions,
+  onCreate,
   viewKey,
 }: Props<T>) {
   const [panel, setPanel] = useState("");
-  const [dateError, report] = useState("");
+  const [expanded, expand] = useState(false);
+  const groups = fields.filter(
+    (f) =>
+      !(
+        "minField" in f &&
+        f.minField &&
+        fields.some(
+          (other) =>
+            other.id === f.minField &&
+            "maxField" in other &&
+            other.maxField === f.id,
+        )
+      ),
+  );
+  const invalid = fields.some((f) => reversed(f, query));
   const [notice, notify] = useState("");
   const id = useId();
   const { table } = model;
@@ -75,7 +92,6 @@ export function QueryBar<T>({
   }, [panel]);
   const key = "afk:view:v1:" + viewKey;
   function change(q: Query) {
-    report("");
     model.first();
     onChange(q);
   }
@@ -116,13 +132,16 @@ export function QueryBar<T>({
         if (
           "options" in f
             ? f.options.includes(v)
-            : /^\d{4}-\d{2}-\d{2}$/.test(v) &&
-              (!f.minField ||
-                !filters[f.minField] ||
-                v >= filters[f.minField]) &&
-              (!f.maxField || !filters[f.maxField] || v <= filters[f.maxField])
+            : f.type === "text" ||
+              (f.type === "date"
+                ? validDate(v)
+                : v.trim() && Number.isFinite(Number(v)))
         )
           next[f.id] = v;
+      }
+      if (fields.some((f) => reversed(f, next))) {
+        notify("视图中的范围无效，请重新保存");
+        return;
       }
       const sort = sorting[0];
       table.setColumnVisibility(
@@ -183,7 +202,18 @@ export function QueryBar<T>({
           />
         </label>
         <div className="qb-tools">
-          {actions}
+          {onCreate && (
+            <Button
+              type="button"
+              onClick={() => {
+                setPanel("");
+                onCreate();
+              }}
+            >
+              <Plus />
+              新增
+            </Button>
+          )}
           {fields.length > 0 && (
             <button
               type="button"
@@ -219,6 +249,7 @@ export function QueryBar<T>({
                 role="group"
                 aria-label="表格操作"
               >
+                {actions}
                 {tools.map(([name, label, Icon]) =>
                   name === "view" && !viewKey ? null : (
                     <button
@@ -246,36 +277,91 @@ export function QueryBar<T>({
         hidden={!panel || panel === "more"}
         className="qb-panel"
       >
-        {panel === "filters" &&
-          fields.map((f) => (
-            <label key={f.id}>
-              {f.label}
-              {"options" in f ? (
-                <select
-                  aria-label={f.label}
-                  value={query[f.id] ?? ""}
-                  onChange={(e) => change({ ...query, [f.id]: e.target.value })}
-                >
-                  <option value="">全部</option>
-                  {f.options.map((o) => (
-                    <option key={o}>{o}</option>
-                  ))}
-                </select>
-              ) : (
-                <input
-                  type="date"
-                  min={f.minField ? query[f.minField] : undefined}
-                  max={f.maxField ? query[f.maxField] : undefined}
-                  value={query[f.id] ?? ""}
-                  onChange={(e) => {
-                    if (e.target.validity.valid)
-                      change({ ...query, [f.id]: e.target.value });
-                    else report(f.label + "超出可选日期范围，未应用更改");
-                  }}
-                />
-              )}
-            </label>
-          ))}
+        {panel === "filters" && (
+          <>
+            <div className="qb-filters">
+              {groups.slice(0, expanded ? undefined : 6).map((f) => {
+                const end =
+                  "maxField" in f
+                    ? fields.find((other) => other.id === f.maxField)
+                    : undefined;
+                const rangeError = reversed(f, query);
+                const control = (field: QueryField) => {
+                  const props = {
+                    "aria-label": field.label,
+                    value: query[field.id] ?? "",
+                    onChange: (
+                      e: React.ChangeEvent<
+                        HTMLInputElement | HTMLSelectElement
+                      >,
+                    ) => change({ ...query, [field.id]: e.target.value }),
+                  };
+                  return "options" in field ? (
+                    <select {...props}>
+                      <option value="">全部</option>
+                      {field.options.map((o) => (
+                        <option key={o}>{o}</option>
+                      ))}
+                    </select>
+                  ) : (
+                    <input
+                      {...props}
+                      type={field.type}
+                      step={field.type === "number" ? "any" : undefined}
+                      aria-invalid={rangeError || undefined}
+                      placeholder={
+                        field.type === "text"
+                          ? "包含关键词"
+                          : "minField" in field
+                            ? "上限"
+                            : "下限"
+                      }
+                    />
+                  );
+                };
+                return (
+                  <div key={f.id} className="qb-field">
+                    {end ? (
+                      <fieldset>
+                        <legend>{("group" in f && f.group) || f.label}</legend>
+                        <div className="qb-range">
+                          {control(f)}
+                          <span>至</span>
+                          {control(end)}
+                        </div>
+                      </fieldset>
+                    ) : (
+                      <label>
+                        {f.label}
+                        {control(f)}
+                      </label>
+                    )}
+                    {rangeError && (
+                      <strong role="alert">
+                        {"type" in f && f.type === "date"
+                          ? "起始日期不能晚于截止日期"
+                          : "下限不能大于上限"}
+                      </strong>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+            {groups.length > 6 && (
+              <button
+                className="qb-expand"
+                type="button"
+                aria-expanded={expanded}
+                onClick={() => expand(!expanded)}
+              >
+                {expanded
+                  ? "收起更多条件"
+                  : "更多条件（" + (groups.length - 6) + "）"}
+                <ChevronDown size={14} />
+              </button>
+            )}
+          </>
+        )}
         {panel === "columns" && (
           <>
             <span>桌面列</span>
@@ -350,7 +436,7 @@ export function QueryBar<T>({
         {panel === "view" && (
           <>
             <span>本机保存筛选、排序、列和分页大小，不保存搜索词</span>
-            <button type="button" onClick={save}>
+            <button type="button" disabled={!!invalid} onClick={save}>
               保存当前视图
             </button>
             <button type="button" onClick={restore}>
@@ -360,7 +446,7 @@ export function QueryBar<T>({
           </>
         )}
       </div>
-      {dateError && <span role="alert">{dateError}</span>}
+
       {(active.length > 0 || query.search) && (
         <div className="qb-active">
           {active.map((f) => {
@@ -386,7 +472,8 @@ export function QueryBar<T>({
                   })
                 }
               >
-                {endId ? "日期" : f.label} · {query[f.id]}
+                {endId && "group" in f ? (f.group ?? f.label) : f.label} ·{" "}
+                {query[f.id]}
                 {end && end !== query[f.id] ? " 至 " + end : ""}
                 <X size={14} />
               </button>

@@ -82,7 +82,7 @@ test("桌面标题与状态同行，地域单行且保留点击高度", async ({
 test("工具栏保留筛选与更多，键盘可进入和退出二级操作", async ({ page }) => {
   const t = page.locator(".equipment");
   const more = t.getByLabel("更多操作");
-  await expect(t.locator(".qb-tools button")).toHaveCount(2);
+  await expect(t.locator(".qb-tools button")).toHaveCount(3);
   await more.focus();
   await page.keyboard.press("Enter");
   await page.keyboard.press("Tab");

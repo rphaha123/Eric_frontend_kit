@@ -65,6 +65,8 @@ export async function project(input: unknown) {
     "src/help-tip.tsx": await source("packages/ui/src/help-tip.tsx"),
     "src/data-table.tsx": await source("packages/ui/src/data-table.tsx"),
     "src/query-bar.tsx": await source("packages/ui/src/query-bar.tsx"),
+    "src/column-filters.ts": await source("packages/ui/src/column-filters.ts"),
+    "src/create-dialog.tsx": await source("packages/ui/src/create-dialog.tsx"),
     "src/table.css": await source("packages/ui/src/table.css"),
     "src/records.tsx": await source("packages/ui/src/records.tsx"),
     "src/records.css": await source("packages/ui/src/records.css"),

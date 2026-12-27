@@ -10,7 +10,8 @@
 
 ```tsx
 import { useState } from "react"
-import { DataTable, useDataTable } from "./data-table"
+import { columnFilters } from "./column-filters"
+import { DataTable, useDataTable, type DataColumn } from "./data-table"
 import { QueryBar, type Query } from "./query-bar"
 import "./table.css"
 
@@ -18,28 +19,35 @@ type Supplier = { id: string; name: string; city: string; balance: number }
 
 export function Suppliers({ records }: { records: Supplier[] }) {
   const [query, change] = useState<Query>({})
+  const columns: DataColumn<Supplier>[] = [
+    { id: "name", label: "供应商", value: r => r.name },
+    { id: "city", label: "城市", filter: "select", value: r => r.city },
+    { id: "balance", label: "余额（元）", align: "right",
+      value: r => r.balance, cell: r => r.balance.toFixed(2) },
+  ]
+  const filters = columnFilters(columns, records)
   const rows = records.filter(r =>
-    r.name.includes(query.search?.trim() ?? "") &&
-    (!query.city || query.city === r.city)
+    r.name.includes(query.search?.trim() ?? "") && filters.matches(r, query)
   )
-  const model = useDataTable({
-    rows,
-    keyOf: r => r.id,
-    columns: [
-      { id: "name", label: "供应商", value: r => r.name },
-      { id: "city", label: "城市", value: r => r.city },
-      { id: "balance", label: "余额（元）", align: "right",
-        value: r => r.balance, cell: r => r.balance.toFixed(2) },
-    ],
-  })
+  const model = useDataTable({ rows, columns, keyOf: r => r.id })
   return <>
     <QueryBar model={model} title="供应商" searchLabel="搜索供应商"
-      fields={[{ id: "city", label: "城市", options: ["上海", "苏州"] }]}
+      fields={filters.fields}
       query={query} onChange={change} viewKey="suppliers" />
     <DataTable model={model} label="供应商" />
   </>
 }
 ```
+
+## 新增和组合筛选
+
+传入 `onCreate` 后，工具栏显示使用项目主色的“新增”按钮。只读列表可省略。两个示例通过 `CreateDialog` 收集必填字段，保存后清除查询和排序，回到第一页。新增订单默认待审核，新增设备在收到采样前显示离线。示例记录只保留在页面内存中，接入业务时由调用方提交并刷新数据。
+
+用全部原始记录调用 `columnFilters`，避免选项随筛选结果缩减。数字自动生成上下限，YYYY-MM-DD 日期生成起止日期，其他值按文本包含匹配。区间包含两端，可只填一端。缺测值不匹配区间。多条件取交集，每行最多三组，超过六组时点“更多条件”展开。
+
+- 对枚举列设置 `filter: "select"` 从原始值去重，或用 `filter: { options: [...] }` 提供固定选项。
+- 空数据源可显式指定 `"number"`、`"text"` 或 `"date"`。不参与筛选的列设为 `false`。
+- 范围默认使用列 ID 加 `.min` 和 `.max`。可用 `filter: { type: "date", keys: ["start", "end"] }` 与外部日期选择共享状态。
 
 ## 行为约定
 
@@ -47,7 +55,7 @@ export function Suppliers({ records }: { records: Supplier[] }) {
 |---|---|
 | useDataTable | keyOf 必须为每行提供稳定唯一的键。pageSize 是自动模式的每页笔数，默认 10。表格外部改变查询时调用 model.first() |
 | DataColumn | id 唯一。value 提供原始排序和导出值，cell 仅负责显示。数值直接比较，文字按中文和自然数字排序，未上报传 undefined。首列默认冻结且不能隐藏，其他必需列设置 locked |
-| QueryBar | search 是保留的关键词字段。选项值为字符串，空值表示不限。日期使用 YYYY-MM-DD，可用 minField 和 maxField 关联上下界。自定义快捷操作由 actions 提供 |
+| QueryBar | search 是保留的关键词字段。选项值为字符串，空值表示不限。日期使用 YYYY-MM-DD，可用 minField 和 maxField 关联上下界。actions 中的次要操作放入“更多”菜单 |
 | DataTable | 点击表头循环升序、降序、原始顺序。滚动区域内可分别冻结表头、首列和末列。loading、error、empty 分别接收加载标志、错误内容和空结果内容。重试操作由调用方提供 |
 | 移动端 | 内容宽度不超过 620px 时使用 compact 渲染器与排序选择器。没有提供 compact 时保留横向滚动。列设置控制桌面列和 CSV，手机摘要由页面独立定义 |
 | 详情 | 使用 model.results 中的排序索引切换详情，不能用当前页的局部序号。使用 onOpen 时在首列提供键盘可操作的详情按钮 |

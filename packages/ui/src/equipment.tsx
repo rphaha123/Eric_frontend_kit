@@ -1,7 +1,14 @@
 import { HelpTip } from "./help-tip";
 import { useId, useState } from "react";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
-import { DataTable, RecordActions, useDataTable } from "./data-table";
+import { columnFilters } from "./column-filters";
+import { CreateDialog } from "./create-dialog";
+import {
+  type DataColumn,
+  DataTable,
+  RecordActions,
+  useDataTable,
+} from "./data-table";
 import { QueryBar, type Query } from "./query-bar";
 import { DetailDrawer } from "./detail-drawer";
 import {
@@ -36,51 +43,61 @@ const assetFields = [
   ["installed", "投用日期"],
   ["service", "下次巡检"],
 ] as const;
-const devices = inventory.map(([name, region, cpu, memory], i) => {
-  const state: State =
-    cpu === null
-      ? "离线"
-      : Math.max(cpu, memory) >= threshold
-        ? "高负载"
-        : "在线";
-  return {
-    name,
-    site: [
-      "包装一线",
-      "冷链仓",
-      "入库区",
-      "生产二线",
-      "质检室",
-      "分拣区",
-      "环境站",
-      "装配线",
-      "出库区",
-    ][i],
-    owner: ["陈明远", "林悦", "赵松"][i % 3],
-    model: [
-      "PLC-400",
-      "T-210",
-      "RF-300",
-      "DAQ-16",
-      "QC-10",
-      "ST-20",
-      "ENV-8",
-      "PLC-320",
-      "RF-310",
-    ][i],
-    serial: "SN-2025-" + (32018 + i),
-    firmware: ["3.2.1", "2.8.0", "1.9.4"][i % 3],
-    network: i % 3 === 1 ? "无线网络" : "以太网",
-    installed: "2025-03-" + (12 + i),
-    service: "2027-01-" + (10 + i),
-    id: "EQ-" + (1086 - i),
-    region: regions[region],
-    cpu,
-    memory,
-    state,
-  };
-});
-function history(device: (typeof devices)[number]) {
+type Device = Record<(typeof assetFields)[number][0], string> & {
+  name: string;
+  id: string;
+  region: (typeof regions)[number];
+  state: State;
+  cpu: number | null;
+  memory: number | null;
+};
+const initialDevices: Device[] = inventory.map(
+  ([name, region, cpu, memory], i) => {
+    const state: State =
+      cpu === null
+        ? "离线"
+        : Math.max(cpu, memory) >= threshold
+          ? "高负载"
+          : "在线";
+    return {
+      name,
+      site: [
+        "包装一线",
+        "冷链仓",
+        "入库区",
+        "生产二线",
+        "质检室",
+        "分拣区",
+        "环境站",
+        "装配线",
+        "出库区",
+      ][i],
+      owner: ["陈明远", "林悦", "赵松"][i % 3],
+      model: [
+        "PLC-400",
+        "T-210",
+        "RF-300",
+        "DAQ-16",
+        "QC-10",
+        "ST-20",
+        "ENV-8",
+        "PLC-320",
+        "RF-310",
+      ][i],
+      serial: "SN-2025-" + (32018 + i),
+      firmware: ["3.2.1", "2.8.0", "1.9.4"][i % 3],
+      network: i % 3 === 1 ? "无线网络" : "以太网",
+      installed: "2025-03-" + (12 + i),
+      service: "2027-01-" + (10 + i),
+      id: "EQ-" + (1086 - i),
+      region: regions[region],
+      cpu,
+      memory,
+      state,
+    };
+  },
+);
+function history(device: Device) {
   const { cpu, memory, state } = device;
   return [
     {
@@ -115,8 +132,80 @@ export function Equipment() {
   const region = query.region ?? "",
     state = query.state || "全部";
   const [index, inspect] = useState<number | null>(null);
+  const [creating, create] = useState(false);
+  const [devices, setDevices] = useState(initialDevices);
+  const columns: DataColumn<Device>[] = [
+    {
+      id: "name",
+      label: "设备 / 编号",
+      minWidth: 156,
+      help: `点击设备名称查看采样记录。可按设备名称或编号搜索。`,
+      locked: true,
+      value: (r) => r.name + " / " + r.id,
+      cell: (r) => (
+        <button
+          className="eq-name"
+          aria-haspopup="dialog"
+          onClick={() => open(r)}
+        >
+          {r.name}
+          <small>{r.id}</small>
+        </button>
+      ),
+    },
+    {
+      id: "region",
+      filter: { options: regions },
+      label: "地域",
+      help: `设备所在城市。点击地域分布中的城市可筛选，再点一次取消。`,
+      value: (r) => r.region,
+    },
+    {
+      id: "state",
+      filter: { options: Object.keys(tones) },
+      label: "状态",
+      help: `CPU 或内存达到 ${threshold}% 计为高负载。本次未收到数据的设备显示为离线。`,
+      value: (r) => r.state,
+      cell: (r) => <StatusText tone={tones[r.state]} label={r.state} />,
+    },
+    {
+      id: "cpu",
+      label: "CPU (%)",
+      minWidth: 130,
+      help: `本次采样的 CPU 使用率。0% 表示已上报且使用率为零，“—”表示未上报。`,
+      value: (r) => r.cpu ?? undefined,
+      cell: (r) => (
+        <UsageMeter label="CPU" value={r.cpu} warningAt={threshold} />
+      ),
+    },
+    {
+      id: "memory",
+      label: "内存 (%)",
+      minWidth: 130,
+      help: `本次采样中已用内存占总内存的比例。达到 ${threshold}% 时标为高负载。`,
+      value: (r) => r.memory ?? undefined,
+      cell: (r) => (
+        <UsageMeter label="内存" value={r.memory} warningAt={threshold} />
+      ),
+    },
+    ...assetFields.map<DataColumn<Device>>(([id, label]) => ({
+      id,
+      label,
+      minWidth: 112,
+      filter:
+        id === "network" || id === "owner"
+          ? "select"
+          : id === "installed" || id === "service"
+            ? "date"
+            : "text",
+      value: (r) => r[id] || undefined,
+    })),
+  ];
+  const filters = columnFilters(columns, devices);
+  const base = { ...query, region: "", state: "" };
   const found = devices.filter(
     (r) =>
+      filters.matches(r, base) &&
       (!query.resource ||
         ((query.resource === "CPU" ? r.cpu : r.memory) ?? 0) >= threshold) &&
       [r.name, r.id].some((text) =>
@@ -126,72 +215,14 @@ export function Equipment() {
   const scope = found.filter((r) => !region || r.region === region);
   const states = found.filter((r) => state === "全部" || r.state === state);
   const results = scope.filter((r) => state === "全部" || r.state === state);
-  function open(r: (typeof devices)[number]) {
+  function open(r: Device) {
     inspect(model.results.indexOf(r));
   }
   const model = useDataTable({
     rows: results,
     keyOf: (r) => r.id,
     rowActions: (r) => <RecordActions id={r.id} onOpen={() => open(r)} />,
-    columns: [
-      {
-        id: "name",
-        label: "设备 / 编号",
-        minWidth: 156,
-        help: `点击设备名称查看采样记录。可按设备名称或编号搜索。`,
-        locked: true,
-        value: (r) => r.name + " / " + r.id,
-        cell: (r) => (
-          <button
-            className="eq-name"
-            aria-haspopup="dialog"
-            onClick={() => open(r)}
-          >
-            {r.name}
-            <small>{r.id}</small>
-          </button>
-        ),
-      },
-      {
-        id: "region",
-        label: "地域",
-        help: `设备所在城市。点击地域分布中的城市可筛选，再点一次取消。`,
-        value: (r) => r.region,
-      },
-      {
-        id: "state",
-        label: "状态",
-        help: `CPU 或内存达到 ${threshold}% 计为高负载。本次未收到数据的设备显示为离线。`,
-        value: (r) => r.state,
-        cell: (r) => <StatusText tone={tones[r.state]} label={r.state} />,
-      },
-      {
-        id: "cpu",
-        label: "CPU (%)",
-        minWidth: 130,
-        help: `本次采样的 CPU 使用率。0% 表示已上报且使用率为零，“—”表示未上报。`,
-        value: (r) => r.cpu ?? undefined,
-        cell: (r) => (
-          <UsageMeter label="CPU" value={r.cpu} warningAt={threshold} />
-        ),
-      },
-      {
-        id: "memory",
-        label: "内存 (%)",
-        minWidth: 130,
-        help: `本次采样中已用内存占总内存的比例。达到 ${threshold}% 时标为高负载。`,
-        value: (r) => r.memory ?? undefined,
-        cell: (r) => (
-          <UsageMeter label="内存" value={r.memory} warningAt={threshold} />
-        ),
-      },
-      ...assetFields.map(([id, label]) => ({
-        id,
-        label,
-        minWidth: 112,
-        value: (r: (typeof devices)[number]) => r[id],
-      })),
-    ],
+    columns,
   });
   const current = index === null ? null : model.results[index];
   return (
@@ -267,12 +298,72 @@ export function Equipment() {
             viewKey="equipment"
             query={query}
             onChange={change}
+            onCreate={() => create(true)}
             fields={[
-              { id: "state", label: "设备状态", options: Object.keys(tones) },
-              { id: "region", label: "设备地域", options: regions },
+              ...filters.fields,
               { id: "resource", label: "高负载指标", options: ["CPU", "内存"] },
             ]}
           />
+          {creating && (
+            <CreateDialog
+              title="新增设备"
+              onCancel={() => create(false)}
+              onSave={(data) => {
+                setDevices([
+                  {
+                    id: "EQ-" + (1078 + devices.length),
+                    name: String(data.get("name")).trim(),
+                    region: regions[Number(data.get("region"))],
+                    owner: String(data.get("owner")).trim(),
+                    model: String(data.get("model")).trim(),
+                    state: "离线",
+                    cpu: null,
+                    memory: null,
+                    site: "",
+                    serial: "",
+                    network: "",
+                    installed: "",
+                    service: "",
+                    firmware: "",
+                  },
+                  ...devices,
+                ]);
+                change({});
+                model.table.setSorting([]);
+                model.first();
+                create(false);
+              }}
+            >
+              <label>
+                设备名称
+                <input required name="name" pattern=".*\S.*" maxLength={64} />
+              </label>
+              <label>
+                地域
+                <select
+                  name="region"
+                  defaultValue={Math.max(
+                    0,
+                    regions.findIndex((v) => v === region),
+                  )}
+                >
+                  {regions.map((r, i) => (
+                    <option key={r} value={i}>
+                      {r}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                负责人
+                <input required name="owner" pattern=".*\S.*" maxLength={32} />
+              </label>
+              <label>
+                设备型号
+                <input required name="model" pattern=".*\S.*" maxLength={48} />
+              </label>
+            </CreateDialog>
+          )}
           <DataTable
             label="设备台账"
             model={model}
@@ -341,7 +432,11 @@ export function Equipment() {
           ]}
         >
           <h3 className="eq-log">当班记录</h3>
-          <ActivityTimeline items={history(current)} />
+          {initialDevices.includes(current) ? (
+            <ActivityTimeline items={history(current)} />
+          ) : (
+            <p>暂无采样记录</p>
+          )}
         </DetailDrawer>
       )}
     </article>
