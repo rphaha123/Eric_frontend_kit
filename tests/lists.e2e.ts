@@ -190,6 +190,17 @@ test("设备全列筛选和新增未采样设备", async ({ page }) => {
   for (const group of await form.locator(".create-grid").all()) {
     const labels = group.locator("label");
     await expect(labels).toHaveCount(3);
+    const cell = labels.first();
+    expect(await cell.evaluate((el) => el.clientHeight)).toBeLessThanOrEqual(
+      40,
+    );
+    expect(
+      await cell.evaluate(
+        (el) =>
+          el.children[0].getBoundingClientRect().right <=
+          el.children[1].getBoundingClientRect().left,
+      ),
+    ).toBe(true);
     expect(
       await labels.evaluateAll(
         (nodes) =>
