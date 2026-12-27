@@ -26,14 +26,18 @@ test("视图恢复筛选、排序、分页和列，不保存自由搜索词", as
   await t.getByLabel("每页条数").selectOption("5");
   await t.getByText("只看待审核").click();
   await t.getByRole("button", { name: "金额（元）" }).click();
-  await t.getByLabel("显示列").click();
+  await t.getByLabel("更多操作").click();
+  await t.getByRole("button", { name: "显示列" }).click();
   await expect(t.getByRole("checkbox", { name: "订单编号" })).toBeDisabled();
   await t.getByRole("checkbox", { name: "采购员" }).uncheck();
+  await page.keyboard.press("Escape");
   await t.getByLabel("搜索订单").fill("江南");
-  await t.getByLabel("常用视图").click();
+  await t.getByLabel("更多操作").click();
+  await t.getByRole("button", { name: "常用视图" }).click();
   await t.getByText("保存当前视图").click();
   await page.reload();
-  await t.getByLabel("常用视图").click();
+  await t.getByLabel("更多操作").click();
+  await t.getByRole("button", { name: "常用视图" }).click();
   await t.getByText("应用视图").click();
   await expect(t.locator("tbody tr")).toHaveCount(3);
   await expect(t.locator("tbody tr").first()).toContainText("3,600.00");
@@ -44,10 +48,13 @@ test("视图恢复筛选、排序、分页和列，不保存自由搜索词", as
 test("导出仅包含可见列，按当前排序区分本页与全部匹配", async ({ page }) => {
   await page.goto("/");
   const t = page.locator(".orders");
-  await t.getByLabel("显示列").click();
+  await t.getByLabel("更多操作").click();
+  await t.getByRole("button", { name: "显示列" }).click();
   await t.getByRole("checkbox", { name: "采购员" }).uncheck();
+  await page.keyboard.press("Escape");
   await t.getByRole("button", { name: "金额（元）" }).click();
-  await t.getByLabel("导出 CSV").click();
+  await t.getByLabel("更多操作").click();
+  await t.getByRole("button", { name: "导出 CSV" }).click();
   for (const [name, n] of [
     ["导出本页", 6],
     ["全部匹配", 12],

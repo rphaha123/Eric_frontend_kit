@@ -280,10 +280,7 @@
   }
 }
 @container (max-width:470px) {
-  .qb-search {
-    flex-basis: 100%;
-  }
-  .qb-tools {
+  .qb-tools:has([data-slot]) {
     width: 100%;
     gap: 3px;
   }
@@ -291,9 +288,7 @@
     padding-inline: 9px;
     margin-right: auto;
   }
-  .qb-tool span {
-    display: none;
-  }
+
   .qb-panel label:has(select) {
     width: 100%;
     justify-content: space-between;
@@ -352,21 +347,44 @@
     min-height: 34px;
     min-width: 34px;
   }
-  .qb-tools:not(:has([data-slot])) .qb-tool span {
-    display: inline;
-  }
 }
 @container (max-width: 290px) {
-  .qb-tools {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 5px;
-  }
-  .qb-tools [data-slot] {
-    grid-column: 1 / -1;
-    width: 100%;
-  }
-  .qb-tools:not(:has([data-slot])) .qb-tool span {
+  .qb-tool span {
     display: none;
   }
+  .qb-search {
+    min-width: 100px;
+  }
+}
+.qb-more {
+  position: relative;
+}
+.qb-options {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 10;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 10%);
+  padding: 4px;
+  min-width: 9em;
+}
+.qb-options button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 0 10px;
+  min-height: max(34px, var(--afk-control));
+  border-radius: calc(var(--radius) * 0.7);
+}
+.qb-options button:hover,
+.qb-options button:focus-visible {
+  background: var(--muted);
+}
+.qb-panel:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
 }

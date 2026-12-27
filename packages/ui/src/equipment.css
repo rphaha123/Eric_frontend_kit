@@ -1,4 +1,5 @@
 .equipment {
+  container-name: equipment;
   container-type: inline-size;
   color-scheme: var(--afk-mode);
   font:
@@ -7,7 +8,7 @@
   font-variant-numeric: tabular-nums;
   background: var(--background);
   color: var(--foreground);
-  padding: calc(var(--afk-gap) + 8px);
+  padding: 0 calc(var(--afk-gap) + 8px) var(--afk-gap);
   border-radius: var(--radius);
 }
 .equipment button {
@@ -41,15 +42,44 @@
 .eq-layout {
   display: grid;
   grid-template-columns: 19% minmax(0, 1fr);
-  padding-top: calc(var(--afk-gap) + 8px);
+  padding-top: var(--afk-gap);
   gap: calc(var(--afk-gap) + 6px);
 }
 .eq-distribution {
   border-right: 1px solid var(--border);
   padding-right: var(--afk-gap);
 }
-.eq-distribution p {
-  margin: 4px 0 var(--afk-gap);
+.eq-region-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-height: var(--afk-control);
+  margin-bottom: 6px;
+}
+.equipment > header {
+  border-bottom: 1px solid var(--border);
+  column-gap: 3cqw;
+  row-gap: 0;
+}
+.equipment > header .kit-metrics {
+  margin-right: auto;
+  border: 0;
+  gap: 2cqw;
+}
+@container (max-width:850px) {
+  .equipment > header {
+    padding-top: var(--afk-gap);
+  }
+  .equipment > header .kit-metrics {
+    order: 1;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .equipment .kit-metrics button {
+    padding-block: 6px;
+  }
 }
 .eq-name {
   padding-block: max(4px, calc(var(--afk-gap) / 3));
@@ -103,16 +133,12 @@
     padding: 0;
     margin-bottom: var(--afk-gap);
   }
-  .eq-distribution h3,
-  .eq-distribution p {
-    display: inline-block;
-    margin: 0 8px 6px 0;
-  }
+
   .eq-distribution .kit-facets {
     grid-template-columns: repeat(3, 1fr);
   }
 }
-@container (max-width:660px) {
+@container equipment (max-width:660px) {
   .eq-head {
     display: none;
   }
@@ -174,5 +200,14 @@
   }
   .eq-row meter {
     display: none;
+  }
+}
+@container equipment (max-width: 520px) {
+  .eq-distribution .kit-facets button {
+    grid-template-columns: 1fr auto;
+    gap: 0 6px;
+  }
+  .eq-distribution .kit-facets .kit-rail {
+    grid-area: auto;
   }
 }

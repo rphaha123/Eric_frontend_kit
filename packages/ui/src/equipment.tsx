@@ -136,32 +136,34 @@ export function Equipment() {
     <article className="equipment">
       <header>
         <h2>设备台账</h2>
+        <MetricFilter
+          label="设备状态"
+          value={state}
+          onChange={(key) => {
+            change({ ...query, state: key === "全部" ? "" : key });
+            model.first();
+          }}
+          items={[
+            { key: "全部", label: "全部", count: scope.length },
+            ...Object.keys(tones).map((s) => {
+              const key = s as State;
+              return {
+                key,
+                label: key,
+                tone: tones[key],
+                count: scope.filter((r) => r.state === key).length,
+              };
+            }),
+          ]}
+        />
         <span>示例快照 · 2026.12.24 14:30</span>
       </header>
-      <MetricFilter
-        label="设备状态"
-        value={state}
-        onChange={(key) => {
-          change({ ...query, state: key === "全部" ? "" : key });
-          model.first();
-        }}
-        items={[
-          { key: "全部", label: "全部", count: scope.length },
-          ...Object.keys(tones).map((s) => {
-            const key = s as State;
-            return {
-              key,
-              label: key,
-              tone: tones[key],
-              count: scope.filter((r) => r.state === key).length,
-            };
-          }),
-        ]}
-      />
       <div className="eq-layout">
         <section className="eq-distribution">
-          <h3>地域分布</h3>
-          <p>当前状态 · 共 {states.length} 台</p>
+          <div className="eq-region-heading">
+            <h3>地域分布</h3>
+            <small>共 {states.length} 台</small>
+          </div>
           <FacetFilter
             label="按地域筛选"
             value={region}

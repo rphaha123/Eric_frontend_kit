@@ -1,5 +1,6 @@
-import { useId, useState, type ReactNode } from "react";
+import { useId, useState, useRef, useEffect, type ReactNode } from "react";
 import {
+  Ellipsis,
   Search,
   SlidersHorizontal,
   Columns3,
@@ -47,11 +48,26 @@ export function QueryBar<T>({
   const { table } = model;
   const active = fields.filter((f) => query[f.id]);
   const tools = [
-    ["filters", "筛选", SlidersHorizontal],
     ["columns", "显示列", Columns3],
     ["export", "导出 CSV", Download],
     ["view", "常用视图", Bookmark],
   ] as const;
+  const more = useRef<HTMLDivElement>(null);
+  const details = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (panel === "more") {
+      function dismiss(event: Event) {
+        if (!more.current?.contains(event.target as Node)) setPanel("");
+      }
+      document.addEventListener("pointerdown", dismiss);
+      document.addEventListener("focusin", dismiss);
+      return () => {
+        document.removeEventListener("pointerdown", dismiss);
+        document.removeEventListener("focusin", dismiss);
+      };
+    }
+    if (panel && panel !== "filters") details.current?.focus();
+  }, [panel]);
   const key = "afk:view:v1:" + viewKey;
   function change(q: Query) {
     report("");
@@ -153,30 +169,68 @@ export function QueryBar<T>({
         </label>
         <div className="qb-tools">
           {actions}
-          {tools.map(([name, label, Icon]) =>
-            (name === "view" && !viewKey) ||
-            (name === "filters" && !fields.length) ? null : (
-              <button
-                type="button"
-                className="qb-tool"
-                key={name}
-                title={label}
-                aria-label={label}
-                aria-expanded={panel === name}
-                aria-controls={id}
-                onClick={() => {
-                  notify("");
-                  setPanel(panel === name ? "" : name);
-                }}
-              >
-                <Icon size={16} />
-                {name === "filters" && <span>筛选</span>}
-              </button>
-            ),
+          {fields.length > 0 && (
+            <button
+              type="button"
+              className="qb-tool"
+              aria-label="筛选"
+              title="筛选"
+              aria-expanded={panel === "filters"}
+              aria-controls={id}
+              onClick={() => setPanel(panel === "filters" ? "" : "filters")}
+            >
+              <SlidersHorizontal size={16} />
+              <span>筛选</span>
+            </button>
           )}
+          <div className="qb-more" ref={more}>
+            <button
+              type="button"
+              className="qb-tool"
+              title="更多操作"
+              aria-label="更多操作"
+              aria-expanded={!!panel && panel !== "filters"}
+              aria-controls={panel === "more" ? id + "-tools" : id}
+              onClick={() =>
+                setPanel(panel && panel !== "filters" ? "" : "more")
+              }
+            >
+              <Ellipsis size={18} />
+            </button>
+            {panel === "more" && (
+              <div
+                id={id + "-tools"}
+                className="qb-options"
+                role="group"
+                aria-label="表格操作"
+              >
+                {tools.map(([name, label, Icon]) =>
+                  name === "view" && !viewKey ? null : (
+                    <button
+                      type="button"
+                      key={name}
+                      onClick={() => {
+                        notify("");
+                        setPanel(name);
+                      }}
+                    >
+                      <Icon size={16} />
+                      {label}
+                    </button>
+                  ),
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </div>
-      <div id={id} hidden={!panel} className="qb-panel">
+      <div
+        id={id}
+        ref={details}
+        tabIndex={-1}
+        hidden={!panel || panel === "more"}
+        className="qb-panel"
+      >
         {panel === "filters" &&
           fields.map((f) => (
             <label key={f.id}>

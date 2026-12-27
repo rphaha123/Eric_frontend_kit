@@ -137,14 +137,20 @@
 }
 .kit-facets {
   display: grid;
-  gap: 4px;
+  container-type: inline-size;
+  gap: 2px;
 }
 .kit-facets button {
   display: grid;
   align-items: center;
-  grid-template-columns: 1fr auto;
-  gap: 5px 12px;
-  padding: 9px 10px;
+  grid-template-columns: minmax(2em, auto) minmax(12px, 1fr) minmax(
+      2ch,
+      auto
+    ) 5ch;
+  gap: 6px;
+  padding: 4px 8px;
+  min-height: max(32px, var(--afk-control));
+  overflow-wrap: anywhere;
   text-align: left;
   border-radius: var(--radius);
 }
@@ -170,4 +176,21 @@
   background: color-mix(in srgb, var(--primary) 75%, var(--foreground));
   height: 100%;
   border-radius: inherit;
+}
+
+.kit-facets b {
+  text-align: right;
+}
+.kit-facets .kit-rail {
+  grid-column: 2;
+  grid-row: 1;
+}
+@container (max-width: 165px) {
+  .kit-facets button {
+    grid-template-columns: 1fr auto;
+    gap: 0 6px;
+  }
+  .kit-facets .kit-rail {
+    grid-area: auto;
+  }
 }

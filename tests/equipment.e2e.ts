@@ -58,3 +58,40 @@ test("键盘打开深色设备详情，时间线区分离线与未上报", async
   await page.keyboard.press("Escape");
   await expect(row).toBeFocused();
 });
+test("桌面标题与状态同行，地域单行且保留点击高度", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const t = page.locator(".equipment");
+  const [title, metrics, snapshot] = await Promise.all(
+    ["h2", ".kit-metrics", "header > span"].map((s) =>
+      t.locator(s).evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        return box.y + box.height / 2;
+      }),
+    ),
+  );
+  expect(
+    Math.max(title, metrics, snapshot) - Math.min(title, metrics, snapshot),
+  ).toBeLessThan(2);
+  const height = await t
+    .locator(".kit-facets button")
+    .first()
+    .evaluate((el) => el.clientHeight);
+  expect(height).toBeGreaterThanOrEqual(32);
+  expect(height).toBeLessThanOrEqual(36);
+});
+test("工具栏保留筛选与更多，键盘可进入和退出二级操作", async ({ page }) => {
+  const t = page.locator(".equipment");
+  const more = t.getByLabel("更多操作");
+  await expect(t.locator(".qb-tools button")).toHaveCount(2);
+  await more.focus();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Tab");
+  await expect(t.getByRole("button", { name: "显示列" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(t.getByText("恢复默认列")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(more).toBeFocused();
+  await more.click();
+  await t.getByLabel("搜索设备").click();
+  await expect(t.getByRole("group", { name: "表格操作" })).toBeHidden();
+});
