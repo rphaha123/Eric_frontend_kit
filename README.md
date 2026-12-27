@@ -4,7 +4,7 @@
 
 [产品需求与验收标准](docs/PRD.md) · [初步架构与目录职责](docs/architecture.md) · [ERP 配置示例](examples/erp.json)
 
-## 运行原型
+## 运行 Studio
 
 使用 Node.js 22.12 以上和 pnpm 10.32.1。在仓库根目录执行以下命令。
 
@@ -13,9 +13,23 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-打开终端打印的本地地址。选择 ERP、MES 或 SaaS，调整品牌色、最小字号、标题和密度。点击“只看待审核”验证列表筛选。点击“导出配置”保存 frontend-kit.json。切换预设会重置自定义参数。
+打开终端打印的本地地址。选择 ERP、MES 或 SaaS，调整品牌色、中性色、明暗模式、最小字号、正文字号、两级标题、圆角和密度。点击“只看待审核”验证列表筛选。点击“导出配置”保存 frontend-kit.json。可重新导入配置。无效输入会显示错误并保留最后有效的预览。切换预设或重置时，有自定义参数会弹出确认框。
 
-## 生成项目资产
+## 生成独立 React 项目
+
+在仓库根目录执行以下命令。目标目录必须尚不存在，建议放在工作区外。
+
+```sh
+pnpm afk init examples/erp.json ../procurement-demo
+cd ../procurement-demo
+pnpm install
+pnpm build
+pnpm dev
+```
+
+生成的应用自带采购订单示例、Button、设计变量和项目约定，可独立开发。首次安装会解析依赖版本，请提交生成的 pnpm-lock.yaml。主题使用 CSS light-dark()，请使用 Chrome 123 以上或支持该特性的现代浏览器。
+
+## 仅生成项目资产
 
 以下命令使用示例配置。也可以将 examples/erp.json 替换为刚下载的 JSON 路径。
 
@@ -31,12 +45,13 @@ pnpm afk generate examples/erp.json out
 | out/design-contract.json | 读取完整预设结果和派生变量 |
 | out/AGENTS.md | 将规则合并到目标项目，保留已有说明，并将契约和样式文件路径调整到实际位置 |
 
-M0 仅输出上述三份文件。使用方需要将变量接入现有组件。当前预览只有一张示例订单表和一个改编的 shadcn Button。完整脚手架、组件分发、深色模式、项目 Skill、静态规则、浏览器验收和安全升级均在后续计划中。
+当前处于 M1a。两个命令都只写新目录。已有项目的增量更新、差异预览、完整组件库、项目 Skill 和视觉回归仍在规划中。
 
 ## 验证改动
 
 ```sh
 pnpm check
+pnpm test:e2e
 ```
 
-该命令依次执行 TypeScript 检查、Vitest 测试和 Studio 生产构建。当前没有浏览器端到端测试。
+第一条命令执行 TypeScript 检查、Vitest 测试和 Studio 生产构建。第二条使用本机 Google Chrome 执行 Playwright 测试，需确保端口 4217 空闲。

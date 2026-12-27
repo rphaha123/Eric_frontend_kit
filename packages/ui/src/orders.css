@@ -1,0 +1,69 @@
+@theme inline {
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+}
+.orders {
+  color-scheme: var(--afk-mode);
+  font:
+    var(--afk-body)/1.55 system-ui,
+    sans-serif;
+  background: var(--background);
+  color: var(--foreground);
+  border-radius: var(--radius);
+  padding: var(--afk-gap);
+  border: 1px solid var(--border);
+}
+.orders header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--afk-gap);
+  flex-wrap: wrap;
+}
+.orders h2 {
+  font-size: var(--afk-title);
+  font-weight: 600;
+}
+.orders h3 {
+  font-size: var(--afk-section);
+  font-weight: 600;
+  margin: var(--afk-gap) 0;
+}
+.orders table {
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+.orders :is(th, td) {
+  text-align: left;
+  padding: 0 var(--afk-gap);
+  height: var(--afk-row);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.orders :is(th, td):last-child {
+  text-align: right;
+}
+.orders th,
+.orders footer {
+  color: var(--muted-foreground);
+  font-size: var(--afk-small);
+}
+.orders th,
+.orders tbody tr:hover {
+  background: var(--muted);
+}
+.orders td span::before {
+  display: inline-block;
+  content: "";
+  margin-right: 6px;
+  border-radius: 50%;
+  width: 7px;
+  height: 7px;
+  background: light-dark(#047857, #34d399);
+}
+.orders td span[data-pending="true"]::before {
+  background: light-dark(#b45309, #fbbf24);
+}
+.orders footer {
+  margin-top: var(--afk-gap);
+}

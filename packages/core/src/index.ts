@@ -9,6 +9,28 @@ const sizes = {
   standard: { control: 36, row: 44, gap: 16 },
   comfortable: { control: 40, row: 52, gap: 24 },
 };
+export const options = {
+  minSize: [12, 13, 14],
+  bodySize: [13, 14, 15, 16],
+  sectionTitle: [14, 16, 18, 20],
+  pageTitle: [18, 20, 22, 24, 28],
+  radius: [0, 4, 6, 8],
+} as const;
+const neutrals = {
+  slate: ["#f1f5f9", "#0f172a", "#475569", "#cbd5e1", "#334155", "#1e293b"],
+  zinc: ["#f4f4f5", "#18181b", "#52525b", "#d4d4d8", "#3f3f46", "#27272a"],
+  neutral: ["#f5f5f5", "#171717", "#525252", "#d4d4d4", "#404040", "#262626"],
+} as const;
+function surfaces(neutral: keyof typeof neutrals) {
+  const [soft, ink, muted, line, edge, panel] = neutrals[neutral];
+  return {
+    "--background": "light-dark(#ffffff, " + ink + ")",
+    "--foreground": "light-dark(" + ink + ", " + soft + ")",
+    "--muted": "light-dark(" + soft + ", " + panel + ")",
+    "--muted-foreground": "light-dark(" + muted + ", " + line + ")",
+    "--border": "light-dark(" + line + ", " + edge + ")",
+  };
+}
 export const config = z
   .strictObject({
     version: z.literal(1),
@@ -17,15 +39,25 @@ export const config = z
       .string()
       .regex(/^#[0-9a-f]{6}$/i)
       .optional(),
-    minSize: z.literal([12, 13, 14]).default(12),
-    bodySize: z.literal([13, 14, 15, 16]).default(14),
-    pageTitle: z.literal([18, 20, 22, 24, 28]).optional(),
+    minSize: z.literal(options.minSize).default(12),
+    bodySize: z.literal(options.bodySize).default(14),
+    pageTitle: z.literal(options.pageTitle).optional(),
+    sectionTitle: z.literal(options.sectionTitle).default(16),
+    radius: z.literal(options.radius).default(6),
+    mode: z.enum(["light", "dark", "system"]).default("light"),
+    neutral: z.enum(["slate", "zinc", "neutral"]).default("slate"),
     density: z.enum(["compact", "standard", "comfortable"]).optional(),
   })
   .refine((v) => v.bodySize >= v.minSize, {
     path: ["bodySize"],
     message: "正文不能低于最小字号",
-  });
+  })
+  .refine(
+    (v) =>
+      v.sectionTitle >= v.bodySize &&
+      v.sectionTitle <= (v.pageTitle ?? presets[v.preset].pageTitle),
+    { path: ["sectionTitle"], message: "区块标题应介于正文和页面标题之间" },
+  );
 export type Config = z.input<typeof config>;
 function foreground(hex: string) {
   const linear = [1, 3, 5]
@@ -43,6 +75,10 @@ export function resolve(input: unknown) {
     pageTitle = v.pageTitle ?? base.pageTitle;
   const layout = sizes[density];
   const tokens = {
+    ...surfaces(v.neutral),
+    "--afk-mode": v.mode === "system" ? "light dark" : v.mode,
+    "--radius": v.radius + "px",
+    "--afk-section": v.sectionTitle + "px",
     "--primary": primary,
     "--primary-foreground": foreground(primary),
     "--afk-small": v.minSize + "px",
@@ -56,7 +92,7 @@ export function resolve(input: unknown) {
 }
 export function css(tokens: ReturnType<typeof resolve>["tokens"]) {
   return (
-    ":root {\n" +
+    ":root {\n  color-scheme: var(--afk-mode);\n" +
     Object.entries(tokens)
       .map(([k, v]) => "  " + k + ": " + v + ";")
       .join("\n") +

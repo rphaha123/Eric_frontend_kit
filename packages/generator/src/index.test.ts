@@ -32,3 +32,22 @@ test("overrides propagate to every asset", () => {
   expect(files["tokens.css"]).toContain("--primary-foreground: #000000");
   expect(files["AGENTS.md"]).toContain("至少 14px");
 });
+test.each([
+  { bodySize: 16, sectionTitle: 14 },
+  { sectionTitle: 20, pageTitle: 18 },
+  { mode: "auto" },
+  { radius: 7 },
+])("reject inconsistent theme %j", (options) => {
+  expect(() => generate({ ...base, ...options })).toThrow();
+});
+test("system theme is exported to the project and agent rules", () => {
+  const assets = generate({
+    ...base,
+    mode: "system",
+    radius: 8,
+    sectionTitle: 18,
+  });
+  expect(assets["tokens.css"]).toContain("--afk-mode: light dark");
+  expect(assets["tokens.css"]).toContain("--radius: 8px");
+  expect(assets["AGENTS.md"]).toContain("system");
+});

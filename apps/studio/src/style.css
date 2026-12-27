@@ -1,9 +1,6 @@
 @import "tailwindcss";
+@import "../../../packages/ui/src/orders.css";
 @source "../../../packages/ui/src";
-@theme inline {
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-}
 body {
   background: #f4f6fa;
   color: #192743;
@@ -17,7 +14,7 @@ label {
   color: #42516a;
 }
 select,
-input {
+input[type="color"] {
   border: 1px solid #d5dce7;
   border-radius: 6px;
   padding: 6px;
@@ -28,20 +25,6 @@ input {
 }
 button,
 select,
-input {
+input[type="color"] {
   cursor: pointer;
-}
-th,
-td {
-  text-align: left;
-  padding: 0 12px;
-  height: var(--afk-row);
-  border-bottom: 1px solid #e8edf4;
-  white-space: nowrap;
-}
-th {
-  background: #f5f7fb;
-  color: #526078;
-  font-weight: 500;
-  font-size: var(--afk-small);
 }

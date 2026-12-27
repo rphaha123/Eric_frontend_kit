@@ -9,5 +9,5 @@
     "noEmit": true,
     "types": ["node", "react", "react-dom"]
   },
-  "include": ["apps", "packages"]
+  "include": ["apps", "packages", "tests", "playwright.config.ts"]
 }
