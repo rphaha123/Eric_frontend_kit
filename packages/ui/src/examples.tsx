@@ -1,3 +1,4 @@
+import { PolicyTemplates } from "./policy-templates";
 import { useState } from "react";
 import { BusinessList, field, type Entry } from "./business-list";
 import { ActivityTimeline, UsageMeter, StatusText } from "./records";
@@ -745,6 +746,7 @@ export function Operations({ active }: { active: Example | null }) {
     tenants: (
       <Tenants rows={customers} set={setCustomers} {...track("租户管理")} />
     ),
+    templates: <PolicyTemplates log={track("策略模板").log} />,
     policies: <Policies customers={customers} {...track("策略下发")} />,
     assets: <Assets {...track("资产管理")} />,
     alerts: <Alerts {...track("告警处置")} />,

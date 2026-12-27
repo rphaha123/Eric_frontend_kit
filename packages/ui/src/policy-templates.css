@@ -1,0 +1,527 @@
+.pt {
+  container: policy / inline-size;
+  color-scheme: var(--afk-mode);
+  font: var(--afk-weight) var(--afk-body)/1.5 var(--afk-font);
+  font-variant-numeric: tabular-nums;
+  color: var(--foreground);
+  background: var(--background);
+  border-radius: var(--radius);
+  --ink: color-mix(in srgb, var(--foreground) 78%, var(--background));
+  --accent: light-dark(
+    color-mix(in srgb, var(--primary) 75%, var(--foreground)),
+    color-mix(in srgb, var(--primary) 40%, var(--foreground))
+  );
+  --wash: color-mix(in srgb, var(--primary) 9%, var(--background));
+  --pad: calc(var(--afk-gap) + 6px);
+  --stop: light-dark(#ae3437, #ff969d);
+  --go: light-dark(#057358, #51dab2);
+}
+.pt :is(button, select):not(:disabled) {
+  cursor: pointer;
+}
+.pt :is(h2, h3, b, strong) {
+  font-weight: var(--afk-heading);
+}
+.pt h2 {
+  font-size: var(--afk-section);
+  overflow-wrap: anywhere;
+}
+.pt :is(button, input, select):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.pt-work {
+  display: grid;
+  grid-template-columns: max(186px, 13.3em) minmax(0, 1fr);
+}
+.pt-work[data-fold="true"] {
+  display: block;
+}
+.pt article {
+  padding: 0 var(--pad) var(--pad);
+}
+.pt aside {
+  padding: 0 var(--afk-gap) var(--pad);
+  background: color-mix(in srgb, var(--muted) 55%, var(--background));
+  border-right: 1px solid var(--border);
+  border-radius: var(--radius) 0 0 var(--radius);
+}
+.pt-bar,
+.pt-search,
+.pt aside section button,
+.pt-rule span,
+.pt-action,
+.pt-remove,
+.pt-controls {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.pt aside > .pt-bar,
+.pt article > header {
+  min-height: calc(var(--afk-row) + 20px);
+  padding-block: 8px;
+  flex-wrap: wrap;
+}
+.pt aside > .pt-bar {
+  justify-content: space-between;
+}
+.pt button[data-slot] {
+  padding-inline: 12px;
+  gap: 5px;
+}
+.pt-search,
+.pt-drawer :is(input:not([type="radio"]), select) {
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  min-height: var(--afk-control);
+  padding: 3px 9px;
+}
+.pt-search input {
+  min-width: 0;
+  width: 100%;
+}
+.pt-search:focus-within {
+  border-color: var(--accent);
+}
+.pt .pt-search input:focus {
+  outline: none;
+}
+.pt aside section h3 {
+  margin: var(--pad) 8px 4px;
+  color: var(--ink);
+  font-weight: var(--afk-medium);
+}
+.pt aside section button {
+  min-height: var(--afk-row);
+  width: 100%;
+  text-align: left;
+  padding: 5px 9px;
+  gap: 9px;
+  border-radius: var(--radius);
+}
+.pt aside section button span {
+  overflow-wrap: anywhere;
+}
+.pt svg {
+  flex-shrink: 0;
+}
+.pt aside section button:hover,
+.pt-fold:hover,
+.pt li:hover,
+.pt-controls button:not(:disabled):hover {
+  background: var(--muted);
+}
+.pt aside section button[aria-pressed="true"],
+.pt li[data-hit="true"] {
+  background: var(--wash);
+  color: var(--accent);
+}
+.pt aside section i {
+  margin-left: auto;
+  background: var(--accent);
+  width: 6px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.pt article > header select,
+.pt .pt-new {
+  display: none;
+}
+.pt-fold {
+  padding: 6px;
+  border-radius: var(--radius);
+}
+.pt-version,
+.pt-count {
+  color: var(--ink);
+}
+.pt-tools,
+.pt-count {
+  margin-left: auto;
+}
+.pt-flow {
+  position: relative;
+  background:
+    radial-gradient(
+        circle,
+        color-mix(in srgb, var(--accent) 9%, transparent) 0.8px,
+        transparent 1px
+      )
+      0 0 / 14px 14px,
+    color-mix(in srgb, var(--muted) 58%, var(--background));
+  border-block: 1px solid var(--border);
+  padding: 9px 14px 16px;
+}
+.pt-test {
+  margin-left: auto;
+  max-width: 9em;
+  color: var(--accent);
+  padding: 3px;
+  background: transparent;
+}
+.pt select option {
+  background: var(--background);
+  color: var(--foreground);
+}
+.pt-route {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 1fr 1.4fr 1fr;
+  align-items: center;
+  margin: auto;
+  max-width: 880px;
+}
+.pt-route > div {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--accent);
+}
+.pt-route > div:not(.pt-wire) {
+  grid-template-rows: 34px var(--afk-control);
+  align-items: center;
+}
+.pt-route select {
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 2px 6px;
+  height: var(--afk-control);
+  color: var(--foreground);
+  max-width: 100%;
+}
+.pt-route select:hover {
+  border-color: var(--accent);
+}
+.pt [data-pass="true"] {
+  --verdict: var(--go);
+}
+.pt [data-pass="false"] {
+  --verdict: var(--stop);
+}
+.pt-route .pt-gate,
+.pt-action,
+.pt-route .pt-gate + .pt-wire {
+  color: var(--verdict);
+}
+.pt-route .pt-wire {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 2px;
+  background: currentColor;
+  margin-inline: -16%;
+  margin-top: calc(-6px - var(--afk-control));
+}
+.pt-wire svg {
+  position: absolute;
+  right: -2px;
+  width: 18px;
+  height: 18px;
+}
+.pt-wire :is(select, strong) {
+  position: absolute;
+  top: 21px;
+  font-weight: var(--afk-medium);
+  white-space: nowrap;
+}
+.pt-wire strong {
+  line-height: var(--afk-control);
+}
+.pt-caption {
+  padding-block: var(--afk-gap);
+}
+.pt-caption [data-slot] {
+  margin-right: 5px;
+}
+.pt ol {
+  border-top: 1px solid var(--border);
+}
+.pt li {
+  display: grid;
+  grid-template-columns: 2.45em minmax(0, 1fr) 4.7em auto;
+  align-items: center;
+  min-height: calc(var(--afk-row) + 6px);
+  border-bottom: 1px solid var(--border);
+}
+.pt-num {
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  min-width: 1.55em;
+  height: 1.55em;
+  border-radius: 50%;
+}
+.pt li[data-hit="true"] .pt-num {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.pt-rule {
+  display: grid;
+  grid-template-columns: 1fr 1.32fr 0.8fr;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 5px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.pt-rule:not(:disabled) b {
+  color: var(--accent);
+  font-weight: var(--afk-medium);
+}
+.pt-rule:hover:not(:disabled) b {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.pt-controls {
+  gap: 0;
+}
+.pt-controls button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 32px;
+  border-radius: var(--radius);
+}
+.pt-controls button:disabled {
+  opacity: 0.25;
+}
+.pt-controls svg {
+  width: 15px;
+}
+.pt-controls [role="switch"] {
+  width: 44px;
+}
+.pt-controls i {
+  display: flex;
+  align-items: center;
+  width: 29px;
+  height: 16px;
+  border-radius: 12px;
+  background: var(--ink);
+  padding: 2px;
+}
+.pt-controls i:after {
+  content: "";
+  width: 12px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--background);
+}
+.pt-controls [aria-checked="true"] i {
+  background: var(--primary);
+  justify-content: flex-end;
+}
+.pt-controls [aria-checked="true"] i:after {
+  background: var(--primary-foreground);
+}
+.pt li[data-off="true"] :is(.pt-rule, .pt-action) {
+  color: var(--ink);
+  text-decoration: line-through;
+}
+.pt-warn {
+  grid-column: 2/-1;
+  color: var(--stop);
+  padding: 0 5px 6px;
+}
+.pt article footer {
+  min-height: var(--afk-row);
+  padding-inline: 10px;
+  gap: 12px;
+  background: var(--muted);
+}
+.pt-drawer {
+  width: min(100%, 440px);
+}
+.pt-drawer form > label {
+  display: grid;
+  grid-template-columns: 5em 1fr;
+  align-items: center;
+  min-height: calc(var(--afk-row) + 5px);
+}
+.pt-drawer :is(input, select) {
+  min-width: 0;
+  accent-color: var(--primary);
+}
+.pt-drawer fieldset {
+  display: flex;
+  gap: 18px;
+  margin-block: 12px;
+}
+.pt-drawer legend {
+  float: left;
+  width: 5em;
+}
+.pt-drawer fieldset label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.pt-drawer form > .pt-bar,
+.pt-drawer form > [data-slot] {
+  margin-top: var(--pad);
+}
+.pt-remove,
+.pt-drawer [role="alert"] {
+  color: var(--stop);
+  margin-right: auto;
+}
+@container policy (max-width:950px) {
+  .pt-work {
+    display: block;
+  }
+  .pt aside,
+  .pt-fold,
+  .pt article > header h2 {
+    display: none;
+  }
+  .pt article > header select,
+  .pt .pt-new {
+    display: inline-flex;
+  }
+  .pt article > header select {
+    font-size: var(--afk-section);
+    max-width: 75%;
+    background: var(--background);
+  }
+}
+@container policy (max-width:740px) {
+  .pt-rule {
+    grid-template-columns: auto 1fr;
+    gap: 2px 12px;
+  }
+  .pt-rule b {
+    grid-column: 1/-1;
+  }
+  .pt-rule span {
+    gap: 3px;
+  }
+  .pt-route {
+    grid-template-columns: 1fr 1.2fr 1fr 1.2fr 1fr;
+  }
+  .pt-flow {
+    padding-inline: 4px;
+  }
+  .pt-route select {
+    padding-inline: 1px;
+  }
+}
+@container policy (max-width:540px) {
+  .pt article {
+    padding-inline: 9px;
+  }
+  .pt-tools {
+    margin-left: 0;
+    flex-wrap: wrap;
+  }
+  .pt button[data-slot] {
+    padding-inline: 8px;
+  }
+  .pt-route {
+    grid-template-columns: 1fr 1.2fr 1fr;
+  }
+  .pt-route .pt-wire {
+    grid-row: 2;
+    height: auto;
+    background: none;
+    margin: 0;
+  }
+  .pt-route .pt-wire svg {
+    display: none;
+  }
+  .pt-wire :is(select, strong) {
+    position: static;
+  }
+
+  .pt-route .pt-gate + .pt-wire {
+    grid-column: 3;
+  }
+  .pt-route > div:not(.pt-wire) {
+    position: relative;
+    margin: 8px 0;
+  }
+  .pt-route > div:not(.pt-wire):not(:last-child):after {
+    content: "→";
+    position: absolute;
+    left: 100%;
+    top: 0;
+    transform: translateX(-50%);
+    font-size: var(--afk-section);
+  }
+  .pt-route .pt-gate:after {
+    color: var(--verdict);
+  }
+  .pt-route .pt-wire:nth-child(2) {
+    grid-column: 1/3;
+    justify-content: start;
+    padding-left: 4px;
+  }
+  .pt li {
+    grid-template-columns: 2em 1fr auto;
+    padding-block: 6px;
+  }
+  .pt-rule {
+    display: flex;
+    flex-wrap: wrap;
+    padding: 2px 0;
+  }
+  .pt-rule b {
+    width: 100%;
+  }
+  .pt-controls {
+    grid-column: 3;
+    grid-row: 1;
+    align-self: start;
+  }
+  .pt-action {
+    grid-column: 3;
+    grid-row: 2;
+    justify-self: end;
+  }
+  .pt li .pt-rule,
+  .pt-num {
+    grid-row: 1/3;
+  }
+  .pt-num {
+    align-self: start;
+  }
+  .pt-caption {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .pt-count {
+    margin-left: auto;
+  }
+}
+.pt-impact {
+  border-block: 1px solid var(--border);
+  padding-block: var(--afk-gap);
+  margin-top: var(--pad);
+}
+.pt-impact .pt-bar + .pt-bar {
+  margin-top: 6px;
+  gap: 18px;
+}
+.pt-impact summary {
+  cursor: pointer;
+  color: var(--accent);
+  margin-top: 8px;
+}
+.pt-impact details {
+  max-height: 30dvh;
+  overflow: auto;
+}
+.pt-impact details .pt-bar {
+  border-bottom: 1px solid var(--border);
+  min-height: var(--afk-row);
+  flex-wrap: wrap;
+}
+.pt-impact details span {
+  margin-left: auto;
+}
+.pt-drawer form > label {
+  grid-template-columns: 5em minmax(0, 1fr);
+}

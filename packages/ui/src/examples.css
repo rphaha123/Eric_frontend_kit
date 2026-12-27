@@ -1,3 +1,4 @@
+@import "./policy-templates.css";
 .biz {
   container-type: inline-size;
   color-scheme: var(--afk-mode);

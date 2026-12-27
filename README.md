@@ -76,6 +76,14 @@ pnpm test:e2e
 
 [DataTable 与 QueryBar 使用指南](docs/data-table.md) 包含供应商列表的最小接入示例。采购订单与设备台账都支持新增和按列组合查询，每行最多四项。打开“筛选”，将订单状态设为“待审核”即可核单。示例新增记录刷新后清除。两页均提供列设置、本地常用视图和 CSV 导出。
 
-[四个界面的功能拆解、组件边界与验收路径](docs/component-design.md)。在页面预览工具栏的「业务示例」中切换七个页面。独立应用默认打开采购订单，通过 `?example=equipment` 打开设备台账。
+[四个界面的功能拆解、组件边界与验收路径](docs/component-design.md)。在页面预览工具栏的「业务示例」中切换八个页面。独立应用默认打开采购订单，通过 `?example=equipment` 打开设备台账。
 
 [五个管理示例与操作截图](docs/business-examples.md) 涵盖租户管理、策略下发、资产管理、告警处置和审计日志。将 `example` 参数分别设为 `tenants`、`policies`、`assets`、`alerts` 或 `audit` 即可直接打开。
+
+### 策略模板
+
+在 Studio 的「业务示例」选择「策略模板」，或在独立应用打开 `?example=templates`。通过「按规则试算」选择「应用读写数据」，再把「禁止直连数据库」上移一位，观察命中结果从允许变为拒绝。点击规则名称，可在抽屉里调整插入位置，并对比修改前后的访问变化。
+
+匹配顺序和遮挡提示参考 [Palo Alto Networks 安全规则](https://docs.paloaltonetworks.com/network-security/security-policy/administration/security-rules)。示例按源区域、目的区域和服务进行首次匹配，未匹配时一律拒绝。变化统计仅覆盖示例的 294 种组合。保存只更新本次会话的模板和审计记录，刷新会重置，不会触发策略下发。
+
+![办公网访问控制模板与流量模拟](docs/templates.png)

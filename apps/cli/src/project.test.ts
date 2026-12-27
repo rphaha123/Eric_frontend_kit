@@ -11,6 +11,8 @@ test("standalone project ships source and license without workspace dependencies
     "business-list.tsx",
     "daily-trend.tsx",
     "example-data.ts",
+    "policy-templates.tsx",
+    "policy-templates.css",
     "examples.tsx",
     "examples.css",
   ])

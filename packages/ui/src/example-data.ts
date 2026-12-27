@@ -1,6 +1,7 @@
 import type { Entry } from "./business-list";
 export const examples = {
   tenants: "租户管理",
+  templates: "策略模板",
   policies: "策略下发",
   assets: "资产管理",
   alerts: "告警处置",
