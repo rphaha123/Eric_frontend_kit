@@ -165,6 +165,7 @@ test("新增订单校验、取消、保存与汇总联动", async ({ page }) => 
   await form.getByLabel("金额").fill("-1");
   await t.getByRole("dialog").getByText("保存").click();
   await expect(form).toBeVisible();
+  await expect(form.getByRole("alert")).toContainText("最小值为 0.01");
   await form.getByLabel("金额").fill("10.50");
   await t.getByRole("dialog").getByText("保存").click();
   await expect(t.locator("tbody tr").first()).toContainText("测试供应商");
@@ -206,6 +207,8 @@ test("设备全列筛选和新增未采样设备", async ({ page }) => {
   );
   await expect(form.getByLabel("设备名称")).toHaveCSS("outline-style", "none");
   await expect(form.getByLabel("地域")).toHaveCSS("border-radius", "0px");
+  await drawer.getByRole("button", { name: "新增设备说明" }).hover();
+  await expect(drawer.getByRole("tooltip")).toContainText("自动分配");
   await drawer.getByText("下一步").click();
   await expect(form.getByLabel("设备名称")).toBeFocused();
   await form.getByLabel("设备名称").fill("新设备");
@@ -217,6 +220,9 @@ test("设备全列筛选和新增未采样设备", async ({ page }) => {
   await form.getByLabel("下次巡检").fill("2026-01-02");
   await t.getByRole("dialog").getByText("保存").click();
   await expect(form.getByLabel("下次巡检")).toBeFocused();
+  await expect(form.getByRole("alert")).toContainText(
+    "日期不能早于 2026-01-03",
+  );
   await form.getByLabel("下次巡检").fill("2026-02-01");
   await drawer.getByText("上一步").click();
   await expect(form.getByLabel("设备名称")).toHaveValue("新设备");

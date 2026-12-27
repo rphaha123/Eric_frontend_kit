@@ -208,14 +208,18 @@ export function Orders({ limit = 6 }: { limit?: number }) {
     },
     {
       id: "name",
-      create: { required: true, maxLength: 64 },
+      create: { required: true, placeholder: "供应商全称", maxLength: 64 },
       label: "供应商",
       help: "该笔订单的供货企业，可在搜索框输入部分名称查找。",
       value: (r) => r.name,
     },
     {
       id: "owner",
-      create: { required: true, type: "text", maxLength: 32 },
+      create: {
+        required: true,
+        type: "text",
+        maxLength: 32,
+      },
       filter: "select",
       label: "采购员",
       help: "负责该笔订单的人员。可在筛选中按采购员查询。",
@@ -250,7 +254,13 @@ export function Orders({ limit = 6 }: { limit?: number }) {
     },
     {
       id: "amount",
-      create: { required: true, step: 0.01, min: 0.01, max: 999999999.99 },
+      create: {
+        required: true,
+        placeholder: "0.00",
+        step: 0.01,
+        min: 0.01,
+        max: 999999999.99,
+      },
       label: "金额（元）",
       help: "单笔订单的人民币金额。点击列名可按金额排序。",
       value: (r) => r.amount,
@@ -288,6 +298,7 @@ export function Orders({ limit = 6 }: { limit?: number }) {
       {creating && (
         <CreatePage
           title="新增采购订单"
+          help="保存后自动生成订单编号，初始状态为待审核。金额以人民币元为单位，最多保留两位小数。"
           columns={columns}
           source={orders}
           onCancel={closeCreate}

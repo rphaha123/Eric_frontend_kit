@@ -319,7 +319,7 @@ body {
   border-radius: 50%;
   margin-right: 7px;
 }
-.workspace [role="alert"] {
+.workspace > [role="alert"] {
   padding: 10px 20px;
   color: #932d22;
   background: #fff2ef;

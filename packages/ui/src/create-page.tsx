@@ -1,4 +1,6 @@
 import { useMemo, useId, useLayoutEffect, useRef, useState } from "react";
+import { ArrowRight, ChevronDown } from "lucide-react";
+import { HelpTip } from "./help-tip";
 import { SideDrawer } from "./detail-drawer";
 import { Button } from "./button";
 import type { DataColumn } from "./data-table";
@@ -6,6 +8,7 @@ import { columnInput } from "./column-filters";
 
 export type CreateField = {
   label?: string;
+  placeholder?: string;
   section?: string;
   stage?: string;
   required?: boolean;
@@ -50,14 +53,36 @@ export function createStages<T>(
   }));
 }
 
+function fieldError(control: HTMLInputElement | HTMLSelectElement) {
+  const v = control.validity;
+  if (v.badInput) return "请检查输入格式";
+  if (control instanceof HTMLSelectElement) return "请选择一项";
+  if (v.valueMissing || v.patternMismatch) return "请填写此项";
+  if (v.rangeUnderflow)
+    return (
+      (control.type === "date" ? "日期不能早于 " : "最小值为 ") + control.min
+    );
+  if (v.rangeOverflow)
+    return (
+      (control.type === "date" ? "日期不能晚于 " : "最大值为 ") + control.max
+    );
+  if (v.stepMismatch)
+    return control.step === "0.01"
+      ? "最多保留两位小数"
+      : "请按 " + control.step + " 的间隔填写";
+  return "请检查输入格式";
+}
+
 export function CreatePage<T>({
   title,
+  help,
   columns,
   source,
   onCancel,
   onSave,
 }: {
   title: string;
+  help?: string;
   columns: DataColumn<T>[];
   source: readonly T[];
   onCancel: () => void;
@@ -66,6 +91,9 @@ export function CreatePage<T>({
   const id = useId();
   const [step, go] = useState(0);
   const [values, set] = useState<Record<string, string>>({});
+  const [error, report] = useState<{ field: string; message: string } | null>(
+    null,
+  );
   const body = useRef<HTMLFormElement>(null);
   const stages = useMemo(
     () => createStages(columns, source),
@@ -85,14 +113,10 @@ export function CreatePage<T>({
     <SideDrawer
       className="create-drawer"
       title={
-        <>
+        <span className="kit-with-help">
           {title}
-          {stages.length > 1 && (
-            <span className="create-stage" aria-live="polite">
-              {stages[step].title}
-            </span>
-          )}
-        </>
+          {help && <HelpTip label={title} text={help} />}
+        </span>
       }
       closeLabel="关闭新增"
       onDismiss={onCancel}
@@ -102,8 +126,18 @@ export function CreatePage<T>({
         className="kit-create detail-body create-body"
         aria-label={title}
         ref={body}
+        noValidate
         onSubmit={(e) => {
           e.preventDefault();
+          const invalid = e.currentTarget.querySelector<
+            HTMLInputElement | HTMLSelectElement
+          >(":invalid");
+          if (invalid) {
+            report({ field: invalid.name, message: fieldError(invalid) });
+            invalid.focus();
+            return;
+          }
+          report(null);
           const next = { ...values };
           new FormData(e.currentTarget).forEach((value, key) => {
             next[key] = String(value).trim();
@@ -123,6 +157,7 @@ export function CreatePage<T>({
                 ({
                   id: key,
                   label,
+                  placeholder,
                   required,
                   options,
                   type = "text",
@@ -133,7 +168,10 @@ export function CreatePage<T>({
                   step: increment,
                   maxLength,
                 }) => {
+                  const issue = error?.field === key ? error.message : null;
                   const props = {
+                    "aria-invalid": issue ? true : undefined,
+                    "aria-describedby": issue ? id + "-error" : undefined,
                     name: key,
                     required,
                     value: values[key] ?? defaultValue ?? "",
@@ -141,26 +179,33 @@ export function CreatePage<T>({
                       e: React.ChangeEvent<
                         HTMLInputElement | HTMLSelectElement
                       >,
-                    ) => set({ ...values, [key]: e.target.value }),
+                    ) => {
+                      set({ ...values, [key]: e.target.value });
+                      if (issue) report(null);
+                    },
                   };
                   return (
                     <label key={key}>
                       <span>
-                        {required && <b aria-hidden="true">*</b>}
                         {label}
+                        {required && <b aria-hidden="true">*</b>}
                       </span>
                       <span className="create-value">
                         {options ? (
-                          <select {...props}>
-                            <option value="">请选择</option>
-                            {options.map((o) => (
-                              <option key={o}>{o}</option>
-                            ))}
-                          </select>
+                          <>
+                            <select {...props}>
+                              <option value="">请选择</option>
+                              {options.map((o) => (
+                                <option key={o}>{o}</option>
+                              ))}
+                            </select>
+                            <ChevronDown size={16} aria-hidden="true" />
+                          </>
                         ) : (
                           <input
                             {...props}
                             type={type}
+                            placeholder={placeholder}
                             pattern={
                               type === "text" && required
                                 ? ".*\\S.*"
@@ -176,6 +221,11 @@ export function CreatePage<T>({
                           />
                         )}
                       </span>
+                      {issue && (
+                        <span role="alert" id={id + "-error"}>
+                          {issue}
+                        </span>
+                      )}
                     </label>
                   );
                 },
@@ -186,20 +236,37 @@ export function CreatePage<T>({
       </form>
       <footer className="create-actions">
         {stages.length > 1 && (
-          <span aria-label="填写进度">
-            第 {step + 1} / {stages.length} 步
+          <span className="create-progress" aria-live="polite">
+            <span>
+              {step + 1} / {stages.length}
+            </span>
+            {stages[step].title}
           </span>
         )}
         <Button type="button" variant="outline" onClick={onCancel}>
           取消
         </Button>
         {step > 0 && (
-          <Button type="button" variant="outline" onClick={() => go(step - 1)}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => {
+              report(null);
+              go(step - 1);
+            }}
+          >
             上一步
           </Button>
         )}
         <Button form={id} type="submit">
-          {last ? "保存" : "下一步"}
+          {last ? (
+            "保存"
+          ) : (
+            <>
+              下一步
+              <ArrowRight aria-hidden="true" />
+            </>
+          )}
         </Button>
       </footer>
     </SideDrawer>

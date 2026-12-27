@@ -67,10 +67,26 @@ const assetCreate: Record<
     section: "安装位置与标识",
     required: true,
     maxLength: 48,
+    placeholder: "如 PLC-400",
   },
-  site: { stage: "设备档案", section: "安装位置与标识", maxLength: 64 },
-  serial: { stage: "设备档案", section: "安装位置与标识", maxLength: 64 },
-  firmware: { stage: "接入与维护", section: "网络接入", maxLength: 32 },
+  site: {
+    placeholder: "如包装一线",
+    stage: "设备档案",
+    section: "安装位置与标识",
+    maxLength: 64,
+  },
+  serial: {
+    placeholder: "见机身铭牌",
+    stage: "设备档案",
+    section: "安装位置与标识",
+    maxLength: 64,
+  },
+  firmware: {
+    placeholder: "如 3.2.1",
+    stage: "接入与维护",
+    section: "网络接入",
+    maxLength: 32,
+  },
   network: { stage: "接入与维护", section: "网络接入" },
   installed: { stage: "接入与维护", section: "维护计划" },
   service: { stage: "接入与维护", section: "维护计划", minField: "installed" },
@@ -165,6 +181,7 @@ export function Equipment() {
         stage: "设备档案",
         section: "基本信息",
         label: "设备名称",
+        placeholder: "如包装线控制器",
         required: true,
         maxLength: 64,
       },
@@ -277,6 +294,7 @@ export function Equipment() {
       {creating && (
         <CreatePage
           title="新增设备"
+          help="设备编号由系统自动分配。填写档案后可补充网络接入和维护计划。首次收到采样前，设备显示为离线。"
           columns={columns}
           source={devices}
           onCancel={closeCreate}
