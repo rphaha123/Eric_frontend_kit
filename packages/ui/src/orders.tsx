@@ -4,6 +4,7 @@ import { DataTable, RecordActions, useDataTable } from "./data-table";
 import { QueryBar, type Query } from "./query-bar";
 import { DetailDrawer } from "./detail-drawer";
 import { StatusText } from "./records";
+import { TooltipButton } from "./help-tip";
 import { Button } from "./button";
 
 const rows = [
@@ -30,42 +31,72 @@ const orders = rows.map(([name, state, amount, owner], i) => ({
 }));
 const money = (n: number) =>
   n.toLocaleString("en-US", { minimumFractionDigits: 2 });
-const peak = Math.max(...orders.map((r) => r.amount));
+// Keep the time axis stable as filters change. Each sample day has one order.
+const dates = [...new Set(orders.map((order) => order.date))].sort();
+const periods = dates
+  .filter((_, index) => index % 2 === 0)
+  .map((start, index) => ({
+    start,
+    end: dates[index * 2 + 1] ?? start,
+  }));
 function Summary({ matches }: { matches: typeof orders }) {
   const pending = matches.filter((r) => r.state === "待审核").length;
   const total = matches.reduce((sum, r) => sum + r.amount, 0);
-  const daily = orders
-    .slice()
-    .reverse()
-    .map((r) => ({ date: r.date, amount: matches.includes(r) ? r.amount : 0 }));
+  const bars = periods.map(({ start, end }) => {
+    let done = 0,
+      waiting = 0;
+    for (const order of matches) {
+      if (order.date < start || order.date > end) continue;
+      if (order.state === "已完成") done += order.amount;
+      else waiting += order.amount;
+    }
+    const label = start.slice(5).replace("-", "/") + "–" + end.slice(8);
+    return { label, done, waiting, amount: done + waiting };
+  });
+  const peak = Math.max(1, ...bars.map((bar) => bar.amount));
   return (
     <div className="metrics">
-      <div>
+      <div className="order-total">
+        <h2>采购订单</h2>
         采购金额（元）<strong>{money(total)}</strong>
       </div>
-      <figure aria-label="每日采购金额" className="trend">
-        {daily.map(({ date, amount }) => (
-          <div key={date} title={date + " · " + money(amount) + " 元"}>
-            <span style={{ height: (amount / peak) * 100 + "%" }} />
-            <span className="sr-only">
-              {date} {money(amount)} 元
+      <figure aria-label="每两日采购金额（元）" className="trend">
+        {bars.map(({ label, done, waiting, amount }) => (
+          <TooltipButton
+            key={label}
+            className="trend-period"
+            label={label + " 合计 " + money(amount) + " 元"}
+            text={`已完成 ${money(done)} 元，待审核 ${money(waiting)} 元`}
+          >
+            <span className="trend-plot">
+              <span className="trend-sum">
+                {amount.toLocaleString("en-US")}
+              </span>
+              <span
+                className="trend-stack"
+                style={{ height: (amount / peak) * 100 + "%" }}
+              >
+                {waiting > 0 && (
+                  <span className="trend-wait" style={{ flex: waiting }} />
+                )}
+                {done > 0 && (
+                  <span className="trend-done" style={{ flex: done }} />
+                )}
+              </span>
             </span>
-          </div>
+            <span className="trend-date">{label}</span>
+          </TooltipButton>
         ))}
       </figure>
-      <div>
-        已完成
-        <strong>
-          {matches.length - pending}
-          <small> 笔</small>
-        </strong>
-      </div>
-      <div>
-        待审核
-        <strong>
-          {pending}
-          <small> 笔</small>
-        </strong>
+      <div className="order-counts">
+        <div>
+          <i className="trend-done" />
+          已完成<strong>{matches.length - pending}</strong>笔
+        </div>
+        <div>
+          <i className="trend-wait" />
+          待审核<strong>{pending}</strong>笔
+        </div>
       </div>
     </div>
   );
@@ -158,9 +189,6 @@ export function Orders({ limit = 6 }: { limit?: number }) {
   const current = selected === null ? null : model.results[selected];
   return (
     <article className="orders">
-      <header>
-        <h2>采购订单</h2>
-      </header>
       <Summary matches={matches} />
       <QueryBar
         title="订单明细"

@@ -45,95 +45,143 @@
 
 .metrics {
   display: grid;
-  grid-template-columns: max-content minmax(100px, 1fr) repeat(
-      2,
-      minmax(100px, 0.42fr)
-    );
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
   align-items: center;
-  gap: 3cqw;
-  margin: var(--afk-gap) 0 calc(var(--afk-gap) + 6px);
+  gap: clamp(16px, 3cqw, 40px);
   border-bottom: var(--line);
-  padding: 4px 0 calc(var(--afk-gap) + 4px);
+  padding-bottom: var(--afk-gap);
+  margin-bottom: var(--afk-gap);
 }
-.metrics strong {
+.order-total h2 {
+  margin-bottom: var(--afk-gap);
+}
+.order-total strong {
   display: block;
   color: var(--foreground);
-  font-size: max(var(--afk-title), 1.6em);
-  letter-spacing: -0.02em;
+  font-size: max(var(--afk-title), 2.1em);
   font-weight: var(--afk-heading);
   line-height: 1.35;
-  margin-top: 3px;
 }
-.metrics > div:first-child strong {
-  font-size: max(var(--afk-title), 2.1em);
+.order-counts {
+  display: grid;
+  gap: 12px;
 }
-.metrics > div:not(:first-child) {
-  border-left: var(--line);
-  padding-left: 3cqw;
+.order-counts div {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
 }
-.metrics small {
-  font-size: var(--afk-small);
-  font-weight: var(--afk-weight);
-  color: var(--muted-foreground);
+.order-counts strong {
+  margin-left: auto;
+  padding-left: 8px;
+  font-size: var(--afk-section);
+  color: var(--foreground);
+}
+.order-counts i {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  margin-right: 2px;
+}
+.trend-done {
+  background: light-dark(#497fc6, #79a9ec);
+}
+.trend-wait {
+  background: light-dark(#d9872f, #ffba60);
 }
 .trend {
-  display: flex;
-  align-items: end;
-  gap: clamp(3px, 0.6cqw, 10px);
-  height: 45px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(4.4em, 1fr);
+  overflow-x: auto;
+  overscroll-behavior-x: none;
+  font-variant-numeric: tabular-nums;
 }
-.trend > div {
-  flex: 1;
-  height: 100%;
-  display: flex;
-  align-items: end;
+.trend-period {
+  display: grid;
+  cursor: help;
+  min-width: 0;
+  white-space: nowrap;
+  outline-offset: -2px;
+  border-radius: var(--radius);
 }
-.trend span:first-child {
-  width: 100%;
-
-  background: color-mix(in srgb, var(--primary) 53%, var(--muted));
+.trend-period:is(:hover, :focus-visible) {
+  background: var(--muted);
+}
+.trend-period:focus-visible {
+  outline: 2px solid var(--foreground);
+}
+.trend-plot {
+  box-sizing: content-box;
+  padding-top: 1.9em;
+  height: clamp(64px, 7.5cqw, 92px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  border-bottom: var(--line);
+}
+.trend-sum {
+  flex: none;
+  color: var(--foreground);
+  font-weight: var(--afk-medium);
+  margin-bottom: 3px;
+}
+.trend-stack {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: min(62%, 64px);
+  overflow: hidden;
   border-radius: min(3px, var(--radius)) min(3px, var(--radius)) 0 0;
 }
-.trend > div:hover span {
-  background: var(--foreground);
+.trend-date {
+  padding-top: 4px;
+}
+@container (max-width: 640px) {
+  .metrics {
+    grid-template-columns: 1fr max-content;
+    gap: 10px;
+  }
+  .trend {
+    grid-row: 2;
+    grid-column: 1/-1;
+  }
+  .order-total h2 {
+    margin-bottom: 4px;
+  }
+}
+@container (max-width: 420px) {
+  .metrics {
+    column-gap: 5px;
+  }
+  .order-counts {
+    gap: 6px;
+  }
+  .order-counts strong {
+    font-size: var(--afk-body);
+    padding-left: 0;
+  }
+}
+@container (max-width: 295px) {
+  .metrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .order-counts {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 12px;
+  }
+  .trend {
+    grid-row: 3;
+  }
 }
 .orders .amount {
   font-weight: var(--afk-medium);
 }
 .orders .order-list details {
   cursor: pointer;
-}
-@container (max-width:620px) {
-  .metrics {
-    grid-template-columns: 1.6fr 1fr 1fr;
-  }
-  .trend {
-    display: none;
-  }
-}
-@container (max-width:460px) {
-  .metrics {
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-  }
-  .metrics > div:first-child {
-    grid-column: 1/-1;
-  }
-  .metrics > div:nth-child(3) {
-    padding: 0;
-    border: 0;
-  }
-  .metrics > div:not(:first-child) {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-  }
-  .metrics strong {
-    margin: 0;
-  }
-  .metrics > div:not(:first-child) strong {
-    font-size: var(--afk-body);
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .orders button {

@@ -179,11 +179,13 @@ test("字体和字重同步到表格与详情，可撤销、导出和恢复", as
   const t = page.locator(".equipment");
   await expect(t).toHaveCSS("font-weight", "360");
   await expect(t.locator("h2")).toHaveCSS("font-weight", "500");
-  await font.selectOption("serif");
+  await expect(font).toHaveValue("serif");
+  await expect(weight).toHaveValue("light");
+  await font.selectOption("sans");
   await weight.selectOption("regular");
   await expect(t.locator("tbody td").first()).toHaveCSS(
     "font-family",
-    /Noto Serif SC/,
+    /Noto Sans SC/,
   );
   await expect(t).toHaveCSS("font-weight", "400");
   await page.getByLabel("撤销").click();
@@ -193,16 +195,59 @@ test("字体和字重同步到表格与详情，可撤销、导出和恢复", as
   await page.getByText("导出配置").click();
   const path = await (await download).path();
   expect(JSON.parse(await readFile(path, "utf8"))).toMatchObject({
-    fontFamily: "serif",
+    fontFamily: "sans",
     fontWeight: "regular",
   });
   await font.selectOption("system");
   await page.getByLabel("导入配置").setInputFiles(path);
-  await expect(font).toHaveValue("serif");
+  await expect(font).toHaveValue("sans");
   await t.locator(".eq-name").first().click();
   await expect(page.getByRole("dialog")).toHaveCSS(
     "font-family",
-    /Noto Serif SC/,
+    /Noto Sans SC/,
   );
   await expect(page.getByRole("dialog")).toHaveCSS("font-weight", "400");
+});
+test("采购堆积图按金额分层，柱顶合计随筛选更新，零结果无残留", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const chart = page.getByRole("figure", { name: "每两日采购金额（元）" });
+  const totals = chart.locator(".trend-sum");
+  await expect(totals).toHaveText([
+    "31,780",
+    "16,380",
+    "40,620",
+    "26,040",
+    "31,700",
+    "18,800",
+  ]);
+  const last = chart.getByRole("button").last();
+  const done = await last.locator(".trend-done").boundingBox();
+  const waiting = await last.locator(".trend-wait").boundingBox();
+  expect(done!.height / waiting!.height).toBeCloseTo(6320 / 12480, 2);
+  await last.hover();
+  await expect(page.getByRole("tooltip")).toContainText(
+    "已完成 6,320.00 元，待审核 12,480.00 元",
+  );
+  await page.keyboard.press("Escape");
+  await page.getByText("只看待审核").click();
+  await expect(totals).toHaveText(["0", "0", "0", "8,240", "3,600", "12,480"]);
+  await expect(chart.locator(".trend-done")).toHaveCount(0);
+  await page.getByLabel("搜索订单").fill("不存在");
+  await expect(totals).toHaveText(Array(6).fill("0"));
+  await expect(chart.locator(".trend-stack > span")).toHaveCount(0);
+});
+test.describe("手机采购趋势", () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+  test("默认字号展示完整六组金额，点按可核对分项", async ({ page }) => {
+    await page.goto("/");
+    const chart = page.locator(".trend");
+    await page.evaluate(() => document.fonts.ready);
+    expect(
+      await chart.evaluate((el) => el.scrollWidth - el.clientWidth),
+    ).toBeLessThanOrEqual(1);
+    await chart.locator("button").last().tap();
+    await expect(page.getByRole("tooltip")).toContainText("12,480.00");
+  });
 });

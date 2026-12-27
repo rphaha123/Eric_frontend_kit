@@ -14,17 +14,17 @@ test("invalid primary cannot reach the contrast calculation", () => {
     resolve({ version: 1, preset: "erp", primary: "#abcd" }),
   ).toThrow();
 });
-test("旧配置默认使用轻盈无衬线，字重和字体独立解析", () => {
+test("旧配置默认使用轻盈宋体，字重和字体独立解析", () => {
   const base = { version: 1, preset: "erp" };
   const defaults = resolve(base).tokens;
-  expect(defaults["--afk-font"]).toContain("Noto Sans SC");
+  expect(defaults["--afk-font"]).toContain("Noto Serif SC");
   expect(defaults["--afk-weight"]).toBe("360");
   const custom = resolve({
     ...base,
-    fontFamily: "serif",
+    fontFamily: "sans",
     fontWeight: "strong",
   }).tokens;
-  expect(custom["--afk-font"]).toContain("Noto Serif SC");
+  expect(custom["--afk-font"]).toContain("Noto Sans SC");
   expect(custom["--afk-heading"]).toBe("630");
   expect(
     resolve({ ...base, fontFamily: "system" }).tokens["--afk-font"],

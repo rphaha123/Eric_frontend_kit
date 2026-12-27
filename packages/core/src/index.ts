@@ -49,7 +49,7 @@ export const config = z
       .string()
       .regex(/^#[0-9a-f]{6}$/i)
       .optional(),
-    fontFamily: z.enum(["sans", "serif", "system"]).default("sans"),
+    fontFamily: z.enum(["sans", "serif", "system"]).default("serif"),
     fontWeight: z.enum(["light", "regular", "strong"]).default("light"),
     minSize: z.literal(options.minSize).default(12),
     bodySize: z.literal(options.bodySize).default(14),

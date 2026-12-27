@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { CircleHelp } from "lucide-react";
 import {
   autoUpdate,
@@ -16,6 +16,23 @@ import {
 } from "@floating-ui/react";
 
 export function HelpTip({ label, text }: { label: string; text: string }) {
+  return (
+    <TooltipButton className="kit-help" label={label + "说明"} text={text}>
+      <CircleHelp size={14} strokeWidth={1.7} aria-hidden="true" />
+    </TooltipButton>
+  );
+}
+export function TooltipButton({
+  label,
+  text,
+  className,
+  children,
+}: {
+  label: string;
+  text: string;
+  className: string;
+  children: ReactNode;
+}) {
   const [open, setOpen] = useState(false);
   const { refs, floatingStyles, context } = useFloating({
     open,
@@ -45,11 +62,11 @@ export function HelpTip({ label, text }: { label: string; text: string }) {
       <button
         ref={refs.setReference}
         type="button"
-        className="kit-help"
-        aria-label={label + "说明"}
+        className={className}
+        aria-label={label}
         {...getReferenceProps()}
       >
-        <CircleHelp size={14} strokeWidth={1.7} aria-hidden="true" />
+        {children}
       </button>
       {open && (
         <span
