@@ -114,3 +114,47 @@ test("地域选中与悬停可区分，键盘焦点独立显示", async ({ page 
   await expect(shanghai).toHaveAttribute("aria-pressed", "false");
   await expect(suzhou).toHaveAttribute("aria-pressed", "true");
 });
+test("详情首屏展示六个字段，宽屏三行、窄屏单列，切换后回到顶部", async ({
+  page,
+}) => {
+  await page.locator(".equipment tbody .eq-name").first().click();
+  const drawer = page.getByRole("dialog");
+  const facts = drawer.locator(".detail-body > .kit-facts:first-child");
+  await expect(facts.locator("dt")).toHaveText([
+    "设备名称",
+    "设备编号",
+    "地域",
+    "状态",
+    "CPU",
+    "内存",
+  ]);
+  await expect(facts.locator("dd")).toHaveText([
+    "包装线控制器",
+    "EQ-1086",
+    "上海",
+    "在线",
+    "42%",
+    "61%",
+  ]);
+  await expect(drawer.getByText("当班记录")).toBeVisible();
+  expect((await drawer.boundingBox())!.width).toBeGreaterThanOrEqual(680);
+  for (const width of [1440, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 600 });
+    const rows = await facts
+      .locator("dt")
+      .evaluateAll(
+        (nodes) =>
+          new Set(nodes.map((el) => el.getBoundingClientRect().top)).size,
+      );
+    expect(rows).toBe(width >= 768 ? 3 : 6);
+    expect(await facts.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(
+      0,
+    );
+  }
+  const body = drawer.locator(".detail-body");
+  await body.evaluate((el) => (el.scrollTop = el.scrollHeight));
+  expect(await body.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+  await drawer.getByText("下一台").click();
+  await expect(facts).toContainText("冷链监测终端");
+  await expect(body).toHaveJSProperty("scrollTop", 0);
+});

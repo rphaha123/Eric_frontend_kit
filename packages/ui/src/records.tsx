@@ -8,11 +8,8 @@ export function StatusText({ tone, label }: { tone: Tone; label: string }) {
     </span>
   );
 }
-export function RecordFacts({
-  items,
-}: {
-  items: readonly { label: string; value: ReactNode }[];
-}) {
+export type RecordFact = { label: string; value: ReactNode };
+export function RecordFacts({ items }: { items: readonly RecordFact[] }) {
   return (
     <dl className="kit-facts">
       {items.map(({ label, value }) => (

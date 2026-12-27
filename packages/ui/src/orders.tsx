@@ -3,7 +3,7 @@ import { Filter } from "lucide-react";
 import { DataTable, useDataTable } from "./data-table";
 import { QueryBar, type Query } from "./query-bar";
 import { DetailDrawer } from "./detail-drawer";
-import { RecordFacts, StatusText } from "./records";
+import { StatusText } from "./records";
 import { Button } from "./button";
 
 const rows = [
@@ -250,28 +250,26 @@ export function Orders({ limit = 6 }: { limit?: number }) {
           count={matches.length}
           onMove={select}
           onDismiss={() => select(null)}
-        >
-          <div className="order-value">
-            订单金额（元）<strong>{money(current.amount)}</strong>
-          </div>
-          <RecordFacts
-            items={[
-              { label: "订单编号", value: current.id },
-              { label: "供应商", value: current.name },
-              {
-                label: "订单状态",
-                value: (
-                  <StatusText
-                    tone={current.state === "待审核" ? "warning" : "ok"}
-                    label={current.state}
-                  />
-                ),
-              },
-              { label: "采购员", value: current.owner },
-              { label: "下单日期", value: current.date },
-            ]}
-          />
-        </DetailDrawer>
+          facts={[
+            { label: "订单编号", value: current.id },
+            { label: "供应商", value: current.name },
+            {
+              label: "订单状态",
+              value: (
+                <StatusText
+                  tone={current.state === "待审核" ? "warning" : "ok"}
+                  label={current.state}
+                />
+              ),
+            },
+            { label: "采购员", value: current.owner },
+            { label: "下单日期", value: current.date },
+            {
+              label: "订单金额（元）",
+              value: <strong>{money(current.amount)}</strong>,
+            },
+          ]}
+        />
       )}
     </article>
   );

@@ -214,13 +214,3 @@
 .orders .order-link:hover {
   text-decoration: underline;
 }
-.orders .order-value {
-  color: var(--muted-foreground);
-  font-size: var(--afk-small);
-}
-.orders .order-value strong {
-  display: block;
-  color: var(--foreground);
-  font-size: max(var(--afk-title), 2em);
-  margin: 5px 0 24px;
-}

@@ -24,22 +24,44 @@
   background: light-dark(#c63445, #ff8895);
 }
 .kit-facts {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, max(18em, 45%)), 1fr)
+  );
   margin: 0;
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--border);
+  font-variant-numeric: tabular-nums;
 }
 .kit-facts > div {
   display: grid;
-  grid-template-columns: minmax(5em, auto) 1fr;
-  gap: var(--afk-gap);
-  padding: var(--afk-gap) 0;
-  border-bottom: 1px solid var(--border);
+  grid-template-columns: min(8.5em, 42%) minmax(0, 1fr);
+  gap: 1px;
+}
+.kit-facts > div:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.kit-facts :is(dt, dd) {
+  display: flex;
+  align-items: center;
+  min-height: var(--afk-row);
+  padding: 5px var(--afk-gap);
+  margin: 0;
+  overflow-wrap: anywhere;
 }
 .kit-facts dt,
 .kit-timeline :is(time, p) {
   color: var(--muted-foreground);
 }
+.kit-facts dt {
+  background: var(--muted);
+}
 .kit-facts dd {
-  text-align: right;
-  overflow-wrap: anywhere;
+  background: var(--background);
 }
 .kit-timeline {
   margin-top: var(--afk-gap);
@@ -143,10 +165,9 @@
 .kit-facets button {
   display: grid;
   align-items: center;
-  grid-template-columns: minmax(2em, auto) minmax(12px, 1fr) minmax(
-      2ch,
-      auto
-    ) 5ch;
+  grid-template-columns:
+    minmax(2em, auto) minmax(12px, 1fr) minmax(2ch, auto)
+    5ch;
   gap: 6px;
   padding: 4px 8px;
   min-height: max(32px, var(--afk-control));

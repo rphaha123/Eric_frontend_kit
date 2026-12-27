@@ -8,7 +8,6 @@ import {
   FacetFilter,
   UsageMeter,
   StatusText,
-  RecordFacts,
   ActivityTimeline,
 } from "./records";
 const regions = ["上海", "苏州", "宁波"] as const;
@@ -252,31 +251,26 @@ export function Equipment() {
           index={index}
           onMove={inspect}
           onDismiss={() => inspect(null)}
+          facts={[
+            { label: "设备名称", value: current.name },
+            { label: "设备编号", value: current.id },
+            { label: "地域", value: current.region },
+            {
+              label: "状态",
+              value: (
+                <StatusText tone={tones[current.state]} label={current.state} />
+              ),
+            },
+            {
+              label: "CPU",
+              value: current.cpu === null ? null : current.cpu + "%",
+            },
+            {
+              label: "内存",
+              value: current.memory === null ? null : current.memory + "%",
+            },
+          ]}
         >
-          <h3>{current.name}</h3>
-          <RecordFacts
-            items={[
-              { label: "设备编号", value: current.id },
-              { label: "地域", value: current.region },
-              {
-                label: "状态",
-                value: (
-                  <StatusText
-                    tone={tones[current.state]}
-                    label={current.state}
-                  />
-                ),
-              },
-              {
-                label: "CPU",
-                value: current.cpu === null ? null : current.cpu + "%",
-              },
-              {
-                label: "内存",
-                value: current.memory === null ? null : current.memory + "%",
-              },
-            ]}
-          />
           <h3 className="eq-log">当班记录</h3>
           <ActivityTimeline items={history(current)} />
         </DetailDrawer>

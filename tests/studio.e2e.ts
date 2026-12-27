@@ -145,7 +145,8 @@ test("抽屉按筛选与排序连续核对，关闭恢复焦点", async ({ page 
   const trigger = page.getByRole("button", { name: "PO-24018" });
   await trigger.click();
   const drawer = page.getByRole("dialog", { name: "订单详情" });
-  await expect(drawer).toContainText("12,480.00");
+  await expect(drawer.locator(".kit-facts dt")).toHaveCount(6);
+  await expect(drawer.locator(".kit-facts")).toContainText("12,480.00");
   const bounds = await drawer.boundingBox();
   expect(bounds!.x + bounds!.width).toBe(page.viewportSize()!.width);
   expect(bounds!.height).toBe(page.viewportSize()!.height);

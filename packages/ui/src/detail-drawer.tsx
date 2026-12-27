@@ -1,11 +1,13 @@
 import { useLayoutEffect, useId, useRef, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { RecordFacts, type RecordFact } from "./records";
 import { Button } from "./button";
 
 type Props = {
   title: string;
   unit?: string;
-  children: ReactNode;
+  facts?: readonly RecordFact[];
+  children?: ReactNode;
   index: number;
   count: number;
   onMove: (index: number) => void;
@@ -14,6 +16,7 @@ type Props = {
 export function DetailDrawer({
   title,
   unit = "笔",
+  facts,
   children,
   index,
   count,
@@ -21,6 +24,10 @@ export function DetailDrawer({
   onDismiss,
 }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
+  const body = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    body.current?.scrollTo(0, 0);
+  }, [index]);
   const heading = useId();
   useLayoutEffect(() => {
     const dialog = ref.current!;
@@ -48,7 +55,13 @@ export function DetailDrawer({
             <X size={18} />
           </button>
         </header>
-        <section aria-live="polite" aria-atomic="true">
+        <section
+          ref={body}
+          className="detail-body"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          {facts && facts.length > 0 && <RecordFacts items={facts} />}
           {children}
         </section>
         <footer>

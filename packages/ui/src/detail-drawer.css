@@ -2,7 +2,7 @@
   position: fixed;
   inset: 0 0 0 auto;
   margin: 0;
-  width: min(420px, 100%);
+  width: min(100%, clamp(680px, 52vw, 900px));
   height: 100dvh;
   max-height: none;
   max-width: none;
@@ -17,45 +17,46 @@
 }
 .detail-drawer > div {
   height: 100%;
+  --detail-pad: clamp(12px, 2vw, 24px);
   display: flex;
   flex-direction: column;
 }
-.detail-drawer > div :is(header, footer) {
+.detail-drawer > div > :is(header, footer) {
   display: flex;
   align-items: center;
   gap: 8px;
   justify-content: space-between;
   margin: 0;
-  padding: var(--afk-gap) 20px;
+  padding: var(--afk-gap) var(--detail-pad);
 }
-.detail-drawer header {
+.detail-drawer > div > header {
   border-bottom: 1px solid var(--border);
 }
-.detail-drawer header button {
+.detail-drawer > div > header button {
   display: grid;
   place-items: center;
   min-height: 36px;
   width: 36px;
   border-radius: var(--radius);
 }
-.detail-drawer header button:hover {
+.detail-drawer > div > header button:hover {
   background: var(--muted);
 }
-.detail-drawer section {
+.detail-body {
   flex: 1;
   overflow: auto;
   overscroll-behavior: contain;
-  padding: 22px;
+  padding: calc(var(--afk-gap) + 6px) var(--detail-pad);
 }
-.detail-drawer footer {
+.detail-drawer > div > footer {
   border-top: 1px solid var(--border);
   flex-wrap: wrap;
 }
-.detail-drawer footer span {
+.detail-drawer > div > footer span {
   margin-right: auto;
   white-space: nowrap;
 }
-.detail-drawer footer button {
+.detail-drawer > div > footer button {
   width: auto;
   min-width: 0;
   height: auto;
