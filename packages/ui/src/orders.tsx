@@ -1,4 +1,4 @@
-import { useState, useId } from "react";
+import { useState } from "react";
 import {
   ArrowDown,
   ArrowUp,
@@ -35,63 +35,52 @@ const orders = rows.map(([name, state, amount, owner], i) => ({
 }));
 const money = (n: number) =>
   n.toLocaleString("en-US", { minimumFractionDigits: 2 });
-const history = orders.slice().reverse();
-function Metric({
-  label,
-  value,
-  series,
-  color,
-}: {
-  label: string;
-  value: string;
-  series: number[];
-  color: string;
-}) {
-  const id = useId();
-  const points = series
-    .map((n, i) =>
-      [i * 9 + 1, 34 - (30 * n) / Math.max(1, ...series)].join(","),
-    )
-    .join(" ");
+const peak = Math.max(...orders.map((r) => r.amount));
+function Summary({ matches }: { matches: typeof orders }) {
+  const pending = matches.filter((r) => r.state === "待审核").length;
+  const total = matches.reduce((sum, r) => sum + r.amount, 0);
+  const daily = orders
+    .slice()
+    .reverse()
+    .map((r) => ({ date: r.date, amount: matches.includes(r) ? r.amount : 0 }));
   return (
-    <div className="metric">
+    <div className="metrics">
       <div>
-        {label}
-        <strong>{value}</strong>
+        采购金额（元）<strong>{money(total)}</strong>
       </div>
-      <svg
-        role="img"
-        aria-label={label + "，按日从早到晚 " + series.join("、")}
-        viewBox="0 0 101 38"
-        style={{ color }}
-      >
-        <defs>
-          <linearGradient id={id} x1="0" x2="0" y1="0" y2="1">
-            <stop stopColor="currentColor" stopOpacity=".22" />
-            <stop offset="1" stopColor="currentColor" stopOpacity=".01" />
-          </linearGradient>
-        </defs>
-        <polygon
-          points={"1,38 " + points + " 100,38"}
-          fill={"url(#" + id + ")"}
-        />
-        <polyline
-          points={points}
-          fill="none"
-          stroke="currentColor"
-          strokeLinejoin="round"
-          strokeWidth="1.8"
-        />
-      </svg>
+      <figure aria-label="每日采购金额" className="trend">
+        {daily.map(({ date, amount }) => (
+          <div key={date} title={date + " · " + money(amount) + " 元"}>
+            <span style={{ height: (amount / peak) * 100 + "%" }} />
+            <span className="sr-only">
+              {date} {money(amount)} 元
+            </span>
+          </div>
+        ))}
+      </figure>
+      <div>
+        已完成
+        <strong>
+          {matches.length - pending}
+          <small> 笔</small>
+        </strong>
+      </div>
+      <div>
+        待审核
+        <strong>
+          {pending}
+          <small> 笔</small>
+        </strong>
+      </div>
     </div>
   );
 }
-const pendingCount = orders.filter((r) => r.state === "待审核").length;
-const limit = 6;
-export function Orders() {
+export function Orders({ limit = 6 }: { limit?: number }) {
   const [pending, filter] = useState(false);
   const [query, search] = useState("");
-  const [page, go] = useState(0);
+  const [offset, setOffset] = useState(0);
+  const page = Math.floor(offset / limit);
+  const go = (n: number) => setOffset(n * limit);
   const [sort, order] = useState(0);
   const matches = orders.filter(
     (r) =>
@@ -103,40 +92,29 @@ export function Orders() {
   if (sort) matches.sort((a, b) => sort * (a.amount - b.amount));
   const visible = matches.slice(page * limit, (page + 1) * limit);
   const SortIcon = sort === 1 ? ArrowUp : sort === -1 ? ArrowDown : ArrowUpDown;
+  const sortButton = (
+    <button
+      onClick={() => {
+        order(sort === 1 ? -1 : sort === -1 ? 0 : 1);
+        go(0);
+      }}
+    >
+      金额（元）
+      <SortIcon size={14} />
+      <span className="sr-only">
+        {sort === 1 ? "升序" : sort === -1 ? "降序" : ""}
+      </span>
+    </button>
+  );
   return (
     <article className="orders">
       <header>
         <h2>采购订单</h2>
-        <span>2026.12.13 – 12.24</span>
+        <span>
+          {pending || query.trim() ? "筛选结果 · " : ""}2026.12.13 – 12.24
+        </span>
       </header>
-      <div className="metrics">
-        <Metric
-          label="采购金额（元）"
-          value={money(orders.reduce((sum, r) => sum + r.amount, 0))}
-          color="var(--primary)"
-          series={history.map((r) => r.amount)}
-        />
-        <Metric
-          label="已完成订单"
-          value={String(orders.length - pendingCount)}
-          color="var(--ok)"
-          series={history.map(
-            (_, i) =>
-              history.slice(0, i + 1).filter((r) => r.state === "已完成")
-                .length,
-          )}
-        />
-        <Metric
-          label="待审核订单"
-          value={String(pendingCount)}
-          color="var(--wait)"
-          series={history.map(
-            (_, i) =>
-              history.slice(0, i + 1).filter((r) => r.state === "待审核")
-                .length,
-          )}
-        />
-      </div>
+      <Summary matches={matches} />
       <div className="order-tools">
         <h3>订单明细</h3>
         <label>
@@ -144,7 +122,7 @@ export function Orders() {
           <input
             aria-label="搜索订单"
             type="search"
-            placeholder="订单号、供应商或采购员"
+            placeholder="搜索订单" title="按订单号、供应商或采购员搜索"
             value={query}
             onChange={(e) => {
               search(e.target.value);
@@ -163,6 +141,22 @@ export function Orders() {
           {pending ? "显示全部" : "只看待审核"}
         </Button>
       </div>
+      <div className="order-list">
+        <div>供应商与订单号{sortButton}</div>
+        {visible.map(({ id, name, owner, date, state, amount }) => (
+          <details key={id}>
+            <summary>
+              <b>{name}</b>
+              <b>{money(amount)}</b>
+              <span>{id}</span>
+              <span data-pending={state === "待审核"}>{state}</span>
+            </summary>
+            <p>
+              采购员 {owner} · 下单日期 {date}
+            </p>
+          </details>
+        ))}
+      </div>
       <div className="order-scroll">
         <table aria-label="订单明细">
           <thead>
@@ -177,15 +171,7 @@ export function Orders() {
                   sort === 1 ? "ascending" : sort === -1 ? "descending" : "none"
                 }
               >
-                <button
-                  onClick={() => {
-                    order(sort === 1 ? -1 : sort === -1 ? 0 : 1);
-                    go(0);
-                  }}
-                >
-                  金额（元）
-                  <SortIcon size={14} />
-                </button>
+                {sortButton}
               </th>
             </tr>
           </thead>
@@ -221,7 +207,13 @@ export function Orders() {
         </div>
       )}
       <footer>
-        <span aria-live="polite">示例数据 · 共 {matches.length} 条</span>
+        <span aria-live="polite">
+          示例数据 ·{" "}
+          {matches.length
+            ? page * limit + 1 + "–" + (page * limit + visible.length) + " / "
+            : ""}
+          {matches.length} 条
+        </span>
         <button
           aria-label="上一页"
           disabled={!page}

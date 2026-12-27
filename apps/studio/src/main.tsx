@@ -3,8 +3,12 @@ import {
   Upload,
   Download,
   SlidersHorizontal,
-  Palette,
-  Type,
+  Sun,
+  Moon,
+  SunMoon,
+  Undo2,
+  Redo2,
+  X,
   PanelLeft,
   RotateCcw,
   Monitor,
@@ -18,10 +22,9 @@ import {
   Maximize2,
   Minimize2,
   ChevronDown,
-  LayoutGrid,
 } from "lucide-react";
 import { css } from "@afk/core";
-import { useState, type CSSProperties } from "react";
+import { useRef, useEffect, useState, type CSSProperties } from "react";
 import { createRoot } from "react-dom/client";
 import { resolve, config, options, type Config } from "@afk/core";
 import { Orders } from "@afk/ui";
@@ -35,12 +38,34 @@ const labels = {
   radius: "圆角",
 };
 const choices = {
-  mode: { light: "浅色", dark: "深色", system: "跟随系统" },
-  density: { compact: "紧凑", standard: "标准", comfortable: "宽松" },
   neutral: { slate: "蓝灰", zinc: "锌灰", neutral: "中性灰" },
 };
 function Studio() {
-  const [draft, set] = useState<Config>({ version: 1, preset: "erp" });
+  const [versions, save] = useState<Config[]>([{ version: 1, preset: "erp" }]);
+  const [position, jump] = useState(0);
+  const draft = versions[position];
+  const [mobile, changeLayout] = useState(
+    () => matchMedia("(max-width: 790px)").matches,
+  );
+  const [height, setHeight] = useState(window.innerHeight);
+  useEffect(() => {
+    const update = () => setHeight(window.innerHeight);
+    window.addEventListener("resize", update);
+    update();
+    return () => window.removeEventListener("resize", update);
+  }, []);
+  const panel = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const query = matchMedia("(max-width: 790px)");
+    const update = () => changeLayout(query.matches);
+    query.addEventListener("change", update);
+    update();
+    return () => query.removeEventListener("change", update);
+  }, []);
+  function restore(index: number) {
+    jump(index);
+    warn("");
+  }
   const [error, warn] = useState("");
   const c = resolve(draft);
   const json =
@@ -56,7 +81,14 @@ function Studio() {
       );
       return;
     }
-    set(next as Config);
+    if (JSON.stringify(next) !== JSON.stringify(draft)) {
+      const history = [
+        ...versions.slice(0, position + 1),
+        next as Config,
+      ].slice(-50);
+      save(history);
+      jump(history.length - 1);
+    }
     warn("");
     return true;
   }
@@ -85,9 +117,8 @@ function Studio() {
     keys.map((key) => {
       const title = {
         ...labels,
-        mode: "主题",
+
         neutral: "中性色",
-        density: "信息密度",
       }[key];
       return (
         <label key={key}>
@@ -122,6 +153,144 @@ function Studio() {
         </label>
       );
     });
+  const settings = (
+    <div className="settings">
+      <div className="settings-title">
+        <h2>项目配置</h2>
+        <button
+          title="撤销"
+          aria-label="撤销"
+          disabled={!position}
+          onClick={() => restore(position - 1)}
+        >
+          <Undo2 />
+        </button>
+        <button
+          title="重做"
+          aria-label="重做"
+          disabled={position === versions.length - 1}
+          onClick={() => restore(position + 1)}
+        >
+          <Redo2 />
+        </button>
+        <button onClick={() => reset(c.preset)}>
+          <RotateCcw />
+          重置
+        </button>
+        {mobile && (
+          <button aria-label="关闭配置" onClick={() => panel.current?.close()}>
+            <X />
+          </button>
+        )}
+      </div>
+      <fieldset>
+        <legend>产品预设</legend>
+        <label className="full">
+          <span className="select-box">
+            <select
+              aria-label="产品预设"
+              value={c.preset}
+              onChange={(e) => reset(e.target.value as Config["preset"])}
+            >
+              <option value="erp">ERP · 企业管理</option>
+              <option value="mes">MES · 制造执行</option>
+              <option value="saas">SaaS · 在线服务</option>
+            </select>
+            <ChevronDown />
+          </span>
+        </label>
+      </fieldset>
+      <fieldset>
+        <legend>色彩与主题</legend>
+        <div className="full">
+          <div className="brand">
+            品牌色 <span>{c.primary.toUpperCase()}</span>
+          </div>
+          <div className="colors">
+            {[
+              "#185ABD",
+              "#5542BF",
+              "#9333EA",
+              "#C02666",
+              "#D65A12",
+              "#12635B",
+              "#07889B",
+            ].map((color) => (
+              <button
+                key={color}
+                style={{ background: color }}
+                aria-label={"品牌色 " + color}
+                aria-pressed={color === c.primary.toUpperCase()}
+                onClick={() => apply({ ...draft, primary: color })}
+              >
+                {color === c.primary.toUpperCase() && <Check />}
+              </button>
+            ))}
+            <input
+              type="color"
+              aria-label="自定义品牌色"
+              title="自定义品牌色"
+              value={c.primary}
+              onChange={(e) => apply({ ...draft, primary: e.target.value })}
+            />
+          </div>
+        </div>
+        {fields(["neutral"])}
+        <div className="modes">
+          主题
+          <div className="theme-options" role="group" aria-label="外观模式">
+            {(
+              [
+                ["light", "浅色", Sun],
+                ["dark", "深色", Moon],
+                ["system", "跟随系统", SunMoon],
+              ] as const
+            ).map(([v, name, Icon]) => (
+              <button
+                key={v}
+                title={name}
+                aria-label={name}
+                aria-pressed={c.mode === v}
+                onClick={() => apply({ ...draft, mode: v })}
+              >
+                <Icon />
+              </button>
+            ))}
+          </div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>字体层级</legend>
+        {fields(["minSize", "bodySize", "sectionTitle", "pageTitle"])}
+      </fieldset>
+      <fieldset>
+        <legend>信息密度与圆角</legend>
+        <div className="full density" role="group" aria-label="信息密度">
+          {(
+            [
+              ["compact", "紧凑", 2],
+              ["standard", "标准", 4],
+              ["comfortable", "宽松", 6],
+            ] as const
+          ).map(([v, name, gap]) => (
+            <button
+              key={v}
+              aria-pressed={c.density === v}
+              onClick={() => apply({ ...draft, density: v })}
+            >
+              <span style={{ gap }} aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </span>
+              {name}
+            </button>
+          ))}
+        </div>
+        {fields(["radius"])}
+      </fieldset>
+    </div>
+  );
   return (
     <main
       className={
@@ -133,7 +302,7 @@ function Studio() {
     >
       <header className="mast">
         <h1>
-          <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
             <rect width="32" height="32" rx="8" fill="#265bea" />
             <path
               d="M8 8H26L22 12H8ZM8 14H22L18 18H8ZM8 20H24L20 24H8Z"
@@ -181,101 +350,38 @@ function Studio() {
           </a>
         </div>
       </header>
-      <aside className="settings">
-        <div className="settings-title">
-          <h2>
-            <SlidersHorizontal />
-            项目配置
-          </h2>
-          <button onClick={() => reset(c.preset)}>
-            <RotateCcw />
-            重置
-          </button>
-        </div>
-        <fieldset>
-          <legend>
-            <LayoutGrid />
-            产品预设
-          </legend>
-          <label className="full">
-            <span className="select-box">
-              <select
-                aria-label="产品预设"
-                value={c.preset}
-                onChange={(e) => reset(e.target.value as Config["preset"])}
-              >
-                <option value="erp">ERP · 企业管理</option>
-                <option value="mes">MES · 制造执行</option>
-                <option value="saas">SaaS · 在线服务</option>
-              </select>
-              <ChevronDown />
-            </span>
-          </label>
-        </fieldset>
-        <fieldset>
-          <legend>
-            <Palette />
-            色彩与主题
-          </legend>
-          <div className="full">
-            <label className="brand">
-              品牌色 <span>{c.primary.toUpperCase()}</span>
-            </label>
-            <div className="colors">
-              {[
-                "#185ABD",
-                "#5542BF",
-                "#9333EA",
-                "#C02666",
-                "#D65A12",
-                "#12635B",
-                "#07889B",
-              ].map((color) => (
-                <button
-                  key={color}
-                  style={{ background: color }}
-                  aria-label={"品牌色 " + color}
-                  aria-pressed={color === c.primary.toUpperCase()}
-                  onClick={() => apply({ ...draft, primary: color })}
-                >
-                  {color === c.primary.toUpperCase() && <Check />}
-                </button>
-              ))}
-              <input
-                type="color"
-                aria-label="自定义品牌色"
-                title="自定义品牌色"
-                value={c.primary}
-                onChange={(e) => apply({ ...draft, primary: e.target.value })}
-              />
-            </div>
-          </div>
-          {fields(["neutral", "mode"])}
-        </fieldset>
-        <fieldset>
-          <legend>
-            <Type />
-            字体层级
-          </legend>
-          {fields(["minSize", "bodySize", "sectionTitle", "pageTitle"])}
-        </fieldset>
-        <fieldset>
-          <legend>
-            <PanelsTopLeft />
-            布局与外观
-          </legend>
-          {fields(["density", "radius"])}
-        </fieldset>
-      </aside>
+      {mobile ? (
+        <dialog ref={panel} aria-label="项目配置">
+          {error && (
+            <p role="alert" className="p-3 text-red-800">
+              {error}
+            </p>
+          )}
+          {settings}
+        </dialog>
+      ) : (
+        <aside>{settings}</aside>
+      )}
       <section className="workspace">
         <div className="tools">
           {!focus && (
             <button
-              title={collapsed ? "展开配置" : "收起配置"}
-              aria-label={collapsed ? "展开配置" : "收起配置"}
-              onClick={() => toggle(!collapsed)}
+              title={mobile ? "项目配置" : collapsed ? "展开配置" : "收起配置"}
+              aria-label={
+                mobile ? "项目配置" : collapsed ? "展开配置" : "收起配置"
+              }
+              onClick={() =>
+                mobile ? panel.current?.showModal() : toggle(!collapsed)
+              }
             >
-              <PanelLeft />
+              {mobile ? (
+                <>
+                  <SlidersHorizontal />
+                  配置
+                </>
+              ) : (
+                <PanelLeft />
+              )}
             </button>
           )}
           <strong>
@@ -336,12 +442,21 @@ function Studio() {
             hidden={tab !== "页面预览"}
             style={{ ...c.tokens, width: width || "100%" } as CSSProperties}
           >
-            <Orders />
+            <Orders
+              limit={
+                mobile || width === 390
+                  ? 6
+                  : Math.min(
+                      12,
+                      Math.max(6, Math.floor((height - 500) / c.layout.row)),
+                    )
+              }
+            />
           </div>
           {tab !== "页面预览" && <pre>{code}</pre>}
         </div>
         <footer className="status">
-          <span>实时同步</span>
+          <span>实时预览</span>
           <span>{c.preset.toUpperCase()}</span>
           <span>控件 {c.layout.control}px</span>
           <span>表格行 {c.layout.row}px</span>

@@ -5,20 +5,20 @@ test("切换主题、字号和密度时保留筛选", async ({ page }) => {
   const orders = page.locator(".orders");
   const btn = orders.locator("[data-slot=button]");
   await btn.click();
-  await page.getByLabel("主题").selectOption("dark");
+  await page.getByRole("button", { name: "深色" }).click();
   await expect(orders).toHaveCSS("background-color", "rgb(15, 23, 42)");
   await page.getByLabel("最小字号").selectOption("14");
   await page.getByLabel("正文字号").selectOption("16");
   await page.getByLabel("页面标题").selectOption("24");
   await page.getByLabel("圆角").selectOption("8");
-  await page.getByLabel("信息密度").selectOption("comfortable");
+  await page.getByRole("button", { name: "宽松" }).click();
   await expect(orders.locator("footer")).toHaveCSS("font-size", "14px");
   await expect(orders.locator("h2")).toHaveCSS("font-size", "24px");
   await expect(btn).toHaveCSS("font-size", "16px");
   await expect(btn).toHaveCSS("border-radius", "8px");
   await expect(btn).toHaveCSS("min-height", "40px");
   await expect(orders.locator("tbody tr")).toHaveCount(3);
-  await page.getByLabel("主题").selectOption("system");
+  await page.getByRole("button", { name: "跟随系统" }).click();
   await page.emulateMedia({ colorScheme: "light" });
   await expect(orders).toHaveCSS("background-color", "rgb(255, 255, 255)");
   await page.emulateMedia({ colorScheme: "dark" });
@@ -62,7 +62,7 @@ test("从明细切换到生成内容再返回，查询和排序仍生效", async
   await page.getByRole("button", { name: "清空筛选" }).click();
   await expect(rows).toHaveCount(6);
 });
-test("工作台导航与工具栏不重叠，窄屏表格可局部滚动", async ({ page }) => {
+test("工作台导航与工具栏不重叠，窄屏可逐笔核对订单", async ({ page }) => {
   await page.goto("/");
   for (const width of [1366, 1440, 1920, 390]) {
     await page.setViewportSize({ width, height: 768 });
@@ -75,11 +75,49 @@ test("工作台导航与工具栏不重叠，窄屏表格可局部滚动", async
   }
   await page.getByLabel("专注模式", { exact: true }).click();
   await expect(page.locator(".mast")).toBeHidden();
-  expect(
-    await page
-      .locator(".order-scroll")
-      .evaluate((el) => el.scrollWidth > el.clientWidth),
-  ).toBeTruthy();
+  const first = page.locator(".order-list details").first();
+  await expect(first).toBeVisible();
+  await expect(first).toContainText("12,480.00");
+  await first.locator("summary").click();
+  await expect(first.locator("p")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.locator(".mast")).toBeVisible();
+});
+test("按筛选结果汇总，撤销重做不改变查询", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("搜索订单").fill("江南");
+  const metrics = page.locator(".metrics");
+  await expect(metrics).toContainText("25,360.00");
+  await page.getByRole("button", { name: "只看待审核" }).click();
+  await expect(metrics).toContainText("12,480.00");
+  await page.getByRole("button", { name: "宽松" }).click();
+  await page.getByRole("button", { name: "撤销" }).click();
+  await expect(page.getByRole("button", { name: "紧凑" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await page.getByRole("button", { name: "重做" }).click();
+  await expect(page.locator("tbody tr")).toHaveCount(1);
+  await page.getByLabel("搜索订单").fill("无结果");
+  await expect(metrics.locator("strong").first()).toHaveText("0.00");
+});
+test("手机配置面板关闭后焦点回到触发按钮", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const open = page.getByRole("button", { name: "项目配置" });
+  await open.click();
+  await page.getByRole("button", { name: "深色" }).click();
+  await page.keyboard.press("Escape");
+  await expect(open).toBeFocused();
+  await expect(page.locator(".orders")).toHaveCSS(
+    "background-color",
+    "rgb(15, 23, 42)",
+  );
+});
+test("桌面按高度调整每页笔数", async ({ page }) => {
+  await page.goto("/");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(page.locator("tbody tr")).toHaveCount(10);
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await expect(page.locator("tbody tr")).toHaveCount(6);
 });
