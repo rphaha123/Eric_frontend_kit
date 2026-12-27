@@ -7,13 +7,15 @@
     "build": "vite build"
   },
   "dependencies": {
-    "react": "^19",
-    "react-dom": "^19",
     "@afk/core": "workspace:*",
     "@afk/ui": "workspace:*",
-    "vite": "^7",
-    "@vitejs/plugin-react": "^5",
     "@tailwindcss/vite": "^4",
-    "tailwindcss": "^4"
+    "@vitejs/plugin-react": "^5",
+    "lucide-react": "^1.96.0",
+    "react": "^19",
+    "react-dom": "^19",
+    "sonner": "^2.0.8",
+    "tailwindcss": "^4",
+    "vite": "^7"
   }
 }

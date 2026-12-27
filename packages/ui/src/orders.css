@@ -4,66 +4,223 @@
 }
 .orders {
   color-scheme: var(--afk-mode);
+  container-type: inline-size;
+  --ok: light-dark(#08795e, #52e3b1);
+  --wait: light-dark(#ae5700, #ffba60);
+  --line: 1px solid color-mix(in srgb, var(--border) 68%, transparent);
   font:
-    var(--afk-body)/1.55 system-ui,
+    var(--afk-body)/1.5 system-ui,
     sans-serif;
-  background: var(--background);
+  font-variant-numeric: tabular-nums;
   color: var(--foreground);
+  background: var(--background);
   border-radius: var(--radius);
-  padding: var(--afk-gap);
-  border: 1px solid var(--border);
+  padding: calc(var(--afk-gap) + 10px);
+}
+.orders
+  :is(
+    header,
+    footer,
+    .metric,
+    .order-tools,
+    .order-tools label,
+    th button,
+    footer button,
+    .empty
+  ) {
+  display: flex;
+  align-items: center;
+}
+.orders :is(header, footer, .metrics, th) {
+  color: var(--muted-foreground);
+  font-size: var(--afk-small);
 }
 .orders header {
-  display: flex;
   justify-content: space-between;
-  align-items: center;
-  gap: var(--afk-gap);
+  gap: 8px;
   flex-wrap: wrap;
+}
+.orders :is(h2, h3) {
+  font-weight: 600;
+  color: var(--foreground);
 }
 .orders h2 {
   font-size: var(--afk-title);
-  font-weight: 600;
 }
 .orders h3 {
   font-size: var(--afk-section);
+  margin-right: auto;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  border: var(--line);
+  border-radius: var(--radius);
+  padding: calc(var(--afk-gap) + 4px) 0;
+  margin: var(--afk-gap) 0 calc(var(--afk-gap) + 12px);
+}
+.metric {
+  justify-content: space-between;
+  padding-inline: min(2cqw, 26px);
+  gap: 10px;
+}
+.metric + .metric {
+  border-left: var(--line);
+}
+.metric strong {
+  display: block;
+  color: var(--foreground);
+  font-size: max(var(--afk-title), 1.55em);
+  letter-spacing: -0.025em;
   font-weight: 600;
-  margin: var(--afk-gap) 0;
+  margin-top: 3px;
+}
+.metric svg {
+  width: clamp(60px, 8cqw, 110px);
+  min-width: 0;
+}
+.order-tools {
+  gap: 10px;
+  margin-bottom: var(--afk-gap);
+  flex-wrap: wrap;
+}
+.order-tools label {
+  min-height: var(--afk-control);
+  gap: 8px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--muted-foreground);
+}
+.order-tools input {
+  width: 13em;
+  max-width: 48cqw;
+  color: var(--foreground);
+  outline: none;
+}
+.order-tools input::placeholder {
+  color: var(--muted-foreground);
+}
+.orders :is(button:focus-visible, label:focus-within) {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+}
+.order-scroll {
+  overflow: auto;
 }
 .orders table {
   width: 100%;
-  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .orders :is(th, td) {
   text-align: left;
   padding: 0 var(--afk-gap);
   height: var(--afk-row);
-  border-bottom: 1px solid var(--border);
-  white-space: nowrap;
+  border-bottom: var(--line);
 }
 .orders :is(th, td):last-child {
   text-align: right;
 }
-.orders th,
-.orders footer {
-  color: var(--muted-foreground);
-  font-size: var(--afk-small);
-}
-.orders th,
-.orders tbody tr:hover {
+.orders th {
   background: var(--muted);
+  font-weight: 500;
+}
+.orders th button {
+  margin-left: auto;
+  gap: 4px;
+  min-height: 28px;
+}
+.orders td:last-child {
+  font-weight: 550;
+}
+.orders tbody tr:hover {
+  background: color-mix(in srgb, var(--primary) 5%, var(--background));
+}
+.orders td span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ok);
+  font-size: var(--afk-small);
+  padding: 2px 8px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, currentColor 8%, transparent);
 }
 .orders td span::before {
-  display: inline-block;
   content: "";
-  margin-right: 6px;
   border-radius: 50%;
-  width: 7px;
-  height: 7px;
-  background: light-dark(#047857, #34d399);
+  width: 6px;
+  height: 6px;
+  background: currentColor;
 }
-.orders td span[data-pending="true"]::before {
-  background: light-dark(#b45309, #fbbf24);
+.orders td span[data-pending="true"] {
+  color: var(--wait);
 }
 .orders footer {
   margin-top: var(--afk-gap);
+  gap: 5px;
+}
+.orders footer span {
+  margin-right: auto;
+}
+.orders button {
+  cursor: pointer;
+}
+.orders button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+.orders footer button {
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  border-radius: var(--radius);
+  border: var(--line);
+}
+.orders footer button[aria-current] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.orders .empty {
+  justify-content: center;
+  gap: 12px;
+  padding: 32px 0;
+  flex-wrap: wrap;
+}
+.orders .empty button {
+  text-decoration: underline;
+}
+@container (max-width:680px) {
+  .metric svg {
+    display: none;
+  }
+  .orders h3 {
+    width: 100%;
+  }
+}
+@container (max-width:460px) {
+  .metrics {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .metric + .metric {
+    border: 0;
+  }
+  .metric svg {
+    display: block;
+    width: 75px;
+  }
+  .orders .order-tools label {
+    width: 100%;
+  }
+  .order-tools input {
+    max-width: none;
+    flex: 1;
+    min-width: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orders button {
+    transition: none;
+  }
 }

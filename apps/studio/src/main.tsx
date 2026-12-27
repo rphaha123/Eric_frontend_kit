@@ -1,3 +1,26 @@
+import { Toaster, toast } from "sonner";
+import {
+  Upload,
+  Download,
+  SlidersHorizontal,
+  Palette,
+  Type,
+  PanelLeft,
+  RotateCcw,
+  Monitor,
+  Tablet,
+  Smartphone,
+  Check,
+  Braces,
+  PanelsTopLeft,
+  Layers3,
+  Copy,
+  Maximize2,
+  Minimize2,
+  ChevronDown,
+  LayoutGrid,
+} from "lucide-react";
+import { css } from "@afk/core";
 import { useState, type CSSProperties } from "react";
 import { createRoot } from "react-dom/client";
 import { resolve, config, options, type Config } from "@afk/core";
@@ -35,10 +58,11 @@ function Studio() {
     }
     set(next as Config);
     warn("");
+    return true;
   }
   async function load(file: File) {
     try {
-      apply(JSON.parse(await file.text()));
+      if (apply(JSON.parse(await file.text()))) toast.success("已导入项目配置");
     } catch {
       warn("无法读取 JSON，请检查文件内容。");
     }
@@ -51,15 +75,94 @@ function Studio() {
       return;
     apply({ version: 1, preset });
   }
+  const [tab, view] = useState("页面预览");
+  const [width, resize] = useState(0);
+  const [collapsed, toggle] = useState(false);
+  const [focus, expand] = useState(false);
+  const code =
+    tab === "设计变量" ? css(c.tokens) : JSON.stringify(draft, null, 2);
+  const fields = (keys: (keyof typeof labels | keyof typeof choices)[]) =>
+    keys.map((key) => {
+      const title = {
+        ...labels,
+        mode: "主题",
+        neutral: "中性色",
+        density: "信息密度",
+      }[key];
+      return (
+        <label key={key}>
+          {title}
+          <span className="select-box">
+            <select
+              value={c[key]}
+              onChange={(e) =>
+                apply({
+                  ...draft,
+                  [key]:
+                    key in options ? Number(e.target.value) : e.target.value,
+                })
+              }
+            >
+              {key in options
+                ? options[key as keyof typeof options].map((n) => (
+                    <option key={n} value={n}>
+                      {n} px
+                    </option>
+                  ))
+                : Object.entries(choices[key as keyof typeof choices]).map(
+                    ([v, name]) => (
+                      <option key={v} value={v}>
+                        {name}
+                      </option>
+                    ),
+                  )}
+            </select>
+            <ChevronDown />
+          </span>
+        </label>
+      );
+    });
   return (
-    <main className="max-w-7xl mx-auto p-5 md:p-9">
-      <header className="mb-6 flex justify-between items-center flex-wrap gap-3">
-        <h1 className="font-semibold text-xl">
-          Eric{" "}
-          <span className="font-normal text-slate-500">/ Frontend Kit</span>
+    <main
+      className={
+        "studio" + (collapsed ? " collapsed" : "") + (focus ? " focus" : "")
+      }
+      onKeyDown={(e) => {
+        if (e.key === "Escape") expand(false);
+      }}
+    >
+      <header className="mast">
+        <h1>
+          <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" rx="8" fill="#265bea" />
+            <path
+              d="M8 8H26L22 12H8ZM8 14H22L18 18H8ZM8 20H24L20 24H8Z"
+              fill="white"
+            />
+          </svg>
+          Eric Frontend Kit
         </h1>
-        <div className="flex items-center gap-4">
-          <label className="cursor-pointer rounded-md focus-within:ring-2">
+        <nav aria-label="工作区">
+          {(
+            [
+              ["页面预览", PanelsTopLeft],
+              ["设计变量", Layers3],
+              ["配置源码", Braces],
+            ] as const
+          ).map(([name, Icon]) => (
+            <button
+              key={name}
+              aria-pressed={tab === name}
+              onClick={() => view(name)}
+            >
+              <Icon />
+              {name}
+            </button>
+          ))}
+        </nav>
+        <div className="actions">
+          <label>
+            <Upload />
             导入配置
             <input
               className="sr-only"
@@ -72,91 +175,185 @@ function Studio() {
               }}
             />
           </label>
-          <a
-            download="frontend-kit.json"
-            href={json}
-            className="bg-slate-900 rounded-lg text-white py-2 px-4"
-          >
-            导出配置 ↓
+          <a href={json} download="frontend-kit.json">
+            <Download />
+            导出配置
           </a>
         </div>
       </header>
-      <div className="grid gap-6 md:grid-cols-[286px_minmax(0,1fr)] items-start">
-        <aside className="grid grid-cols-2 gap-4 rounded-xl border border-slate-200 bg-white p-5">
-          <div className="col-span-2 flex justify-between">
-            <h2 className="font-semibold text-base">项目风格</h2>
-            <button className="text-blue-700" onClick={() => reset(c.preset)}>
-              重置
-            </button>
-          </div>
-          <label className="col-span-2">
+      <aside className="settings">
+        <div className="settings-title">
+          <h2>
+            <SlidersHorizontal />
+            项目配置
+          </h2>
+          <button onClick={() => reset(c.preset)}>
+            <RotateCcw />
+            重置
+          </button>
+        </div>
+        <fieldset>
+          <legend>
+            <LayoutGrid />
             产品预设
-            <select
-              value={c.preset}
-              onChange={(e) => reset(e.target.value as Config["preset"])}
-            >
-              <option value="erp">ERP · 企业管理</option>
-              <option value="mes">MES · 制造执行</option>
-              <option value="saas">SaaS · 在线服务</option>
-            </select>
-          </label>
-          <label className="col-span-2">
-            品牌色 · {c.primary}
-            <input
-              type="color"
-              value={c.primary}
-              onChange={(e) => apply({ ...draft, primary: e.target.value })}
-            />
-          </label>
-          {(Object.keys(choices) as (keyof typeof choices)[]).map((key) => (
-            <label key={key}>
-              {{ mode: "主题", neutral: "中性色", density: "信息密度" }[key]}
+          </legend>
+          <label className="full">
+            <span className="select-box">
               <select
-                value={c[key]}
-                onChange={(e) => apply({ ...draft, [key]: e.target.value })}
+                aria-label="产品预设"
+                value={c.preset}
+                onChange={(e) => reset(e.target.value as Config["preset"])}
               >
-                {Object.entries(choices[key]).map(([v, label]) => (
-                  <option key={v} value={v}>
-                    {label}
-                  </option>
-                ))}
+                <option value="erp">ERP · 企业管理</option>
+                <option value="mes">MES · 制造执行</option>
+                <option value="saas">SaaS · 在线服务</option>
               </select>
+              <ChevronDown />
+            </span>
+          </label>
+        </fieldset>
+        <fieldset>
+          <legend>
+            <Palette />
+            色彩与主题
+          </legend>
+          <div className="full">
+            <label className="brand">
+              品牌色 <span>{c.primary.toUpperCase()}</span>
             </label>
-          ))}
-          {(Object.keys(labels) as (keyof typeof labels)[]).map((key) => (
-            <label key={key}>
-              {labels[key]}
-              <select
-                value={c[key]}
-                onChange={(e) =>
-                  apply({ ...draft, [key]: Number(e.target.value) })
-                }
-              >
-                {options[key].map((n) => (
-                  <option key={n} value={n}>
-                    {n} px
-                  </option>
-                ))}
-              </select>
-            </label>
-          ))}
-        </aside>
-        <section className="min-w-0">
-          {error && (
-            <p role="alert" className="mb-4 text-red-800 break-words">
-              未应用更改 · {error}
-            </p>
-          )}
-          <div className="text-slate-600 mb-3">
-            实时预览 · 控件 {c.layout.control}px · 表格行 {c.layout.row}px ·
-            间距 {c.layout.gap}px
+            <div className="colors">
+              {[
+                "#185ABD",
+                "#5542BF",
+                "#9333EA",
+                "#C02666",
+                "#D65A12",
+                "#12635B",
+                "#07889B",
+              ].map((color) => (
+                <button
+                  key={color}
+                  style={{ background: color }}
+                  aria-label={"品牌色 " + color}
+                  aria-pressed={color === c.primary.toUpperCase()}
+                  onClick={() => apply({ ...draft, primary: color })}
+                >
+                  {color === c.primary.toUpperCase() && <Check />}
+                </button>
+              ))}
+              <input
+                type="color"
+                aria-label="自定义品牌色"
+                title="自定义品牌色"
+                value={c.primary}
+                onChange={(e) => apply({ ...draft, primary: e.target.value })}
+              />
+            </div>
           </div>
-          <div style={c.tokens as CSSProperties}>
+          {fields(["neutral", "mode"])}
+        </fieldset>
+        <fieldset>
+          <legend>
+            <Type />
+            字体层级
+          </legend>
+          {fields(["minSize", "bodySize", "sectionTitle", "pageTitle"])}
+        </fieldset>
+        <fieldset>
+          <legend>
+            <PanelsTopLeft />
+            布局与外观
+          </legend>
+          {fields(["density", "radius"])}
+        </fieldset>
+      </aside>
+      <section className="workspace">
+        <div className="tools">
+          {!focus && (
+            <button
+              title={collapsed ? "展开配置" : "收起配置"}
+              aria-label={collapsed ? "展开配置" : "收起配置"}
+              onClick={() => toggle(!collapsed)}
+            >
+              <PanelLeft />
+            </button>
+          )}
+          <strong>
+            {tab === "页面预览"
+              ? "采购管理系统"
+              : tab === "设计变量"
+                ? "tokens.css"
+                : "frontend-kit.json"}
+          </strong>
+          {tab === "页面预览" ? (
+            <div className="devices">
+              {(
+                [
+                  [0, Monitor, "自适应"],
+                  [768, Tablet, "平板"],
+                  [390, Smartphone, "手机"],
+                ] as const
+              ).map(([n, Icon, label]) => (
+                <button
+                  key={n}
+                  aria-label={label}
+                  title={label}
+                  aria-pressed={width === n}
+                  onClick={() => resize(n)}
+                >
+                  <Icon />
+                </button>
+              ))}
+            </div>
+          ) : (
+            <button
+              className="copy"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(code);
+                  toast.success("已复制");
+                } catch {
+                  toast.error("请选中文本手动复制");
+                }
+              }}
+            >
+              <Copy />
+              复制
+            </button>
+          )}
+          <button
+            title={focus ? "退出专注模式" : "专注模式"}
+            aria-label={focus ? "退出专注模式" : "专注模式"}
+            onClick={() => expand(!focus)}
+          >
+            {focus ? <Minimize2 /> : <Maximize2 />}
+          </button>
+        </div>
+        {error && <p role="alert">未应用更改 · {error}</p>}
+        <div className="stage">
+          <div
+            className="canvas"
+            hidden={tab !== "页面预览"}
+            style={{ ...c.tokens, width: width || "100%" } as CSSProperties}
+          >
             <Orders />
           </div>
-        </section>
-      </div>
+          {tab !== "页面预览" && <pre>{code}</pre>}
+        </div>
+        <footer className="status">
+          <span>实时同步</span>
+          <span>{c.preset.toUpperCase()}</span>
+          <span>控件 {c.layout.control}px</span>
+          <span>表格行 {c.layout.row}px</span>
+          <span>间距 {c.layout.gap}px</span>
+        </footer>
+      </section>
     </main>
   );
 }
-createRoot(document.getElementById("root")!).render(<Studio />);
+createRoot(document.getElementById("root")!).render(
+  <>
+    <Studio />
+    <Toaster position="bottom-right" />
+  </>,
+);

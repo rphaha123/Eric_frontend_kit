@@ -2,6 +2,8 @@
 
 当前使用 pnpm workspace。所有包均为私有源码包，由 Vite 和 tsx 直接加载 TypeScript。暂不发布 npm 包。产品路线见 [PRD](PRD.md)。
 
+Studio 的顶部导航和配置面板独立于业务页面。预览容器由工作台控制宽度，Orders 根据容器尺寸响应。切换到代码视图时保留挂载的预览组件。CSS 视图调用 core 的 css 函数，配置视图序列化导出草稿。Lucide 用于两端的图标，Sonner 只在 Studio 主布局之外挂载。详见[设计与选型](design-references.md)。
+
 ## 目录与依赖方向
 
 | 路径 | 当前职责 | 依赖边界 |

@@ -1,0 +1,39 @@
+# Studio 界面设计与开源项目选型
+
+M1a 以中文采购员核单和项目负责人调整风格为例。工作台负责调参和检查输出，业务页面负责阅读数据。切换业务主题时工作台保持原有配色，让用户看清参数影响的范围。
+
+![1366 × 768 工作台](studio.png)
+
+## 交互和视觉约定
+
+- 顶部导航切换页面预览、生成的 CSS 和输入 JSON。两个代码视图分别回答“项目实际用了什么值”和“哪些值由我覆盖”。切换时保留搜索、排序和页码。
+- 左侧按预设、色彩、字体和布局分组。常用参数直接可见。工具栏支持收起配置和专注模式。自适应、768px、390px 调整内容容器宽度，不模拟完整设备或触控行为。
+- 工作台用细分隔线区分层次。订单页只保留一处汇总区。图形由 12 天的示例数据计算，金额按日显示，完成和待审数量按日累计。筛选仅改变明细。图表附带可访问的数值序列。
+- 金额右对齐、两位小数、等宽数字。状态同时使用文字和颜色。窄屏让表格局部滚动，保留列含义。预览中的短暂操作反馈不能替代可定位的校验错误。
+- 后续页面评审先用键盘查找订单，再把最小字号调至 14px，检查弹层和表格。最后切换深色和宽松密度。截图只记录视觉效果，功能以交互测试为准。
+
+## 15 个项目的采用范围
+
+依据以下上游项目的公开 README 评估。这里只记录设计决策，没有安装第三方 Agent Skill。未来复制源码、规则或图形前需单独核对其许可。
+
+| 项目 | 本轮决策 | 在 Kit 中的用途或引入条件 |
+|---|---|---|
+| [Playwright](https://github.com/microsoft/playwright) | 扩展已有测试 | 实测导航不重叠、表格局部滚动、切换视图不丢状态。后续固定字体和浏览器版本再建立截图基线 |
+| [Taste Skill](https://github.com/Leonxlnx/taste-skill) | 借鉴 | 从核单任务和真实长度的中文供应商名称开始排版，检查紧凑密度能否容纳金额和状态 |
+| [shadcn/ui](https://github.com/shadcn-ui/ui) | 保留已有源码 | Button 复用项目变量。下一个适合接入的是表单控件，先检查浮层和辅助文本的最小字号 |
+| [Motion](https://github.com/motiondivision/motion) | 暂缓 | 抽屉存在可中断的进退场或拖动需求时再评估。表格翻页和输入筛选直接更新 |
+| [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | 借鉴 | 把行业和使用频率作为预设选择依据，候选方案经人工确认后写入 core，避免不同页面单独生成风格 |
+| [Sonner](https://github.com/emilkowalski/sonner) | 新增，仅 Studio | 导入和复制反馈。导入校验错误留在工作区，独立项目无需安装此依赖 |
+| [Penpot](https://github.com/penpot/penpot) | 暂缓 | 设计师开始维护共享变量后，再定义令牌映射与单向导出，避免两份配置相互覆盖 |
+| [Impeccable](https://github.com/pbakaus/impeccable) | 借鉴 | 评审先检查能否完成任务、对比度和溢出，再检查字重、对齐与间距 |
+| [Lucide](https://github.com/lucide-icons/lucide) | 新增，Studio 和独立项目 | 按名称导入图标。纯图标按钮提供名称和选中状态，危险操作保留文字 |
+| [Storybook](https://github.com/storybookjs/storybook) | M1b 优先评估 | 将表单、状态标签、弹层拆成可隔离组件后建立故事，复用同一组主题和密度输入 |
+| [Emil Kowalski Skills](https://github.com/emilkowalski/skills) | 借鉴 | 按操作频率评审动效。检查连续点击和系统减少动态效果偏好，避免反复播放入场动画 |
+| [Tailwind CSS](https://github.com/tailwindlabs/tailwindcss) | 保留已有 v4 | 业务组件用 CSS 变量接入主题。容器查询根据预览内部宽度调整汇总区 |
+| [Magic UI](https://github.com/magicuidesign/magicui) | 暂缓 | 可在未来产品介绍页单独评估。高频业务表格不引入循环装饰和数字滚动 |
+| [Radix Primitives](https://github.com/radix-ui/primitives) | 保留已有 Slot | 在做抽屉和确认框时优先评估 Dialog 和 AlertDialog，测试焦点恢复、Escape 和键盘顺序 |
+| [Floating UI](https://github.com/floating-ui/floating-ui) | 暂缓 | 只有已有弹层无法处理固定列、滚动容器和碰撞时才直接接入，避免重复定位 |
+
+## 下一次验收
+
+为查询表单和抽屉准备长中文标签、失败提示、加载和空结果样例。抽屉打开后切换模式，检查挂载到 body 的菜单是否仍能继承项目主题。用同一组用例分别验证 Studio 和独立项目。
