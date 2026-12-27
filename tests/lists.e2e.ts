@@ -29,6 +29,7 @@ test("视图恢复筛选、排序、分页和列，不保存自由搜索词", as
   await t.getByLabel("更多操作").click();
   await t.getByRole("button", { name: "显示列" }).click();
   await expect(t.getByRole("checkbox", { name: "订单编号" })).toBeDisabled();
+  await t.getByRole("checkbox", { name: "操作列" }).uncheck();
   await t.getByRole("checkbox", { name: "采购员" }).uncheck();
   await page.keyboard.press("Escape");
   await t.getByLabel("搜索订单").fill("江南");
@@ -42,6 +43,10 @@ test("视图恢复筛选、排序、分页和列，不保存自由搜索词", as
   await expect(t.locator("tbody tr")).toHaveCount(3);
   await expect(t.locator("tbody tr").first()).toContainText("3,600.00");
   await expect(t.getByRole("columnheader", { name: "采购员" })).toHaveCount(0);
+  await expect(t.locator("tbody .dt-actions").first()).toHaveCSS(
+    "position",
+    "static",
+  );
   await expect(t.getByLabel("每页条数")).toHaveValue("5");
   await expect(t.getByLabel("搜索订单")).toHaveValue("");
 });
@@ -63,6 +68,7 @@ test("导出仅包含可见列，按当前排序区分本页与全部匹配", as
     await t.getByText(name).click();
     const content = await readFile(await (await result).path(), "utf8");
     expect(content).not.toContain("采购员");
+    expect(content).not.toContain("操作");
     expect(content.split("\r\n")).toHaveLength(n + 1);
     expect(content.split("\r\n")[1]).toContain("PO-24015");
   }

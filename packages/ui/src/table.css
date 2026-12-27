@@ -91,7 +91,7 @@
 }
 .qb-tool:hover,
 .dt-footer button:hover,
-.dt tbody tr:hover {
+.dt tbody tr:hover td {
   background-color: color-mix(in srgb, var(--primary) 6%, var(--background));
 }
 .qb-tool[aria-expanded="true"] {
@@ -146,7 +146,9 @@
 }
 .dt-scroll {
   overflow: auto;
+  isolation: isolate;
   max-height: 70dvh;
+  scroll-padding: var(--afk-row) 10rem 0 11rem;
 }
 .dt table {
   width: 100%;
@@ -161,30 +163,74 @@
   padding: 0 var(--afk-gap);
 }
 .dt th {
-  position: sticky;
-  top: 0;
-  z-index: 1;
   background: var(--muted);
   font-size: var(--afk-small);
   font-weight: 550;
   color: var(--muted-foreground);
 }
-.dt th:first-child,
-.dt td:first-child {
+.dt[data-freeze-header="true"] th {
   position: sticky;
-  left: 0;
-  background: var(--background);
+  top: 0;
+  z-index: 2;
+}
+.dt[data-freeze-left="true"] tr > :first-child,
+.dt[data-freeze-right="true"] tr > :last-child:where(:not(:first-child)) {
+  position: sticky;
   z-index: 1;
 }
-.dt th:first-child {
-  background: var(--muted);
-  z-index: 2;
+.dt[data-freeze-left="true"] tr > :first-child {
+  left: 0;
+  box-shadow:
+    1px 0 var(--border),
+    6px 0 9px -7px rgb(0 0 0 / 24%);
+}
+.dt[data-freeze-right="true"] tr > :last-child:where(:not(:first-child)) {
+  right: 0;
+  box-shadow:
+    -1px 0 var(--border),
+    -6px 0 9px -7px rgb(0 0 0 / 24%);
+}
+.dt[data-freeze-header="true"] thead tr > th:is(:first-child, :last-child) {
+  z-index: 3;
+}
+.dt td {
+  background: var(--background);
 }
 .dt tr[data-open="true"] {
   cursor: pointer;
 }
-.dt tbody tr:hover td:first-child {
-  background: color-mix(in srgb, var(--primary) 6%, var(--background));
+.dt th.dt-actions,
+.dt td.dt-actions {
+  width: 1%;
+  min-width: calc(7rem + 2 * var(--afk-gap));
+  text-align: center;
+}
+.dt td.dt-actions {
+  cursor: default;
+}
+.dt-actions > div,
+.qb-freeze {
+  display: flex;
+  align-items: center;
+  gap: var(--afk-gap);
+}
+.dt-actions > div {
+  justify-content: center;
+}
+.dt-actions button {
+  min-height: var(--afk-control);
+  color: color-mix(in srgb, var(--primary) 62%, var(--foreground));
+  font-weight: 500;
+}
+.dt-actions button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.qb-freeze {
+  flex-wrap: wrap;
+  flex: 1 0 100%;
+  border-top: 1px solid var(--border);
+  padding-top: 6px;
 }
 .dt-sort {
   min-height: 30px;

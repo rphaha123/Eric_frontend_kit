@@ -1,5 +1,5 @@
 import { HelpTip } from "./help-tip";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   getCoreRowModel,
   getSortedRowModel,
@@ -29,23 +29,36 @@ export type DataColumn<T> = {
   id: string;
   label: string;
   help?: string;
+  minWidth?: number;
   value: (item: T) => string | number | undefined;
   cell?: (item: T) => ReactNode;
   align?: "right" | "left";
   locked?: boolean;
   sortable?: boolean;
 };
+export type TableFreeze = { header: boolean; left: boolean; right: boolean };
 export function useDataTable<T>({
   rows,
   columns,
   keyOf,
   pageSize = 10,
+  rowActions,
+  initialFreeze,
 }: {
   rows: T[];
   columns: DataColumn<T>[];
   keyOf: (item: T) => string;
   pageSize?: number;
+  rowActions?: (item: T) => ReactNode;
+  initialFreeze?: Partial<TableFreeze>;
 }) {
+  const defaults: TableFreeze = {
+    header: true,
+    left: true,
+    right: !!rowActions,
+    ...initialFreeze,
+  };
+  const [freeze, setFreeze] = useState(defaults);
   const [sorting, setSorting] = useState<SortingState>([]);
   const [visibility, setVisibility] = useState<VisibilityState>({});
   const [size, resize] = useState(0);
@@ -93,6 +106,10 @@ export function useDataTable<T>({
   return {
     table,
     columns,
+    rowActions,
+    freeze,
+    setFreeze,
+    defaults,
     first,
     size,
     setSize: (n: number) => {
@@ -139,7 +156,8 @@ export function DataTable<T>({
   error?: ReactNode;
   onOpen?: (item: T) => void;
 }) {
-  const { table, columns, go, size, setSize, results } = model;
+  const { table, columns, rowActions, freeze, go, size, setSize, results } =
+    model;
   const { pageIndex, pageSize } = table.getState().pagination;
   const pages = table.getPageCount();
   const rows = table.getRowModel().rows;
@@ -148,7 +166,14 @@ export function DataTable<T>({
   const sort = table.getState().sorting[0];
   const startPage = Math.max(0, Math.min(pages - 3, pageIndex - 1));
   return (
-    <div className="dt" data-compact={!!compact} aria-busy={loading}>
+    <div
+      className="dt"
+      data-freeze-header={freeze.header}
+      data-freeze-left={freeze.left}
+      data-freeze-right={freeze.right}
+      data-compact={!!compact}
+      aria-busy={loading}
+    >
       {loading ? (
         <div className="dt-notice" role="status">
           数据加载中…
@@ -176,6 +201,7 @@ export function DataTable<T>({
                   <th
                     scope="col"
                     key={c.id}
+                    style={{ minWidth: c.minWidth }}
                     data-align={c.align}
                     aria-sort={
                       dir === "asc"
@@ -192,6 +218,11 @@ export function DataTable<T>({
                   </th>
                 );
               })}
+              {rowActions && (
+                <th className="dt-actions" scope="col">
+                  操作
+                </th>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -204,7 +235,7 @@ export function DataTable<T>({
                     ? (e) => {
                         if (
                           (e.target as HTMLElement).closest(
-                            "button,input,select,a,textarea,label",
+                            "button,input,select,a,textarea,label,.dt-actions",
                           ) ||
                           window.getSelection()?.toString()
                         )
@@ -224,6 +255,11 @@ export function DataTable<T>({
                       : (c.value(row.original) ?? "—")}
                   </td>
                 ))}
+                {rowActions && (
+                  <td className="dt-actions">
+                    <div>{rowActions(row.original)}</div>
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>
@@ -349,4 +385,37 @@ export function exportCsv<T>(
   a.download = label + "-" + (scope === "page" ? "本页" : "全部匹配") + ".csv";
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+export function RecordActions({
+  id,
+  onOpen,
+}: {
+  id: string;
+  onOpen: () => void;
+}) {
+  const [message, setMessage] = useState("");
+  useEffect(() => {
+    if (!message) return;
+    const timer = setTimeout(() => setMessage(""), 1800);
+    return () => clearTimeout(timer);
+  }, [message]);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(id);
+      setMessage("已复制");
+    } catch {
+      setMessage("复制失败");
+    }
+  }
+  return (
+    <>
+      <button type="button" aria-haspopup="dialog" onClick={onOpen}>
+        详情
+      </button>
+      <button type="button" aria-live="polite" onClick={copy}>
+        {message || "复制编号"}
+      </button>
+    </>
+  );
 }

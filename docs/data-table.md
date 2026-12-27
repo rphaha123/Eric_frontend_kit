@@ -46,9 +46,9 @@ export function Suppliers({ records }: { records: Supplier[] }) {
 | 入口 | 约定 |
 |---|---|
 | useDataTable | keyOf 必须为每行提供稳定唯一的键。pageSize 是自动模式的每页笔数，默认 10。表格外部改变查询时调用 model.first() |
-| DataColumn | id 唯一。value 提供原始排序和导出值，cell 仅负责显示。数值直接比较，文字按中文和自然数字排序，未上报传 undefined。首列固定且不能隐藏，其他必需列设置 locked |
+| DataColumn | id 唯一。value 提供原始排序和导出值，cell 仅负责显示。数值直接比较，文字按中文和自然数字排序，未上报传 undefined。首列默认冻结且不能隐藏，其他必需列设置 locked |
 | QueryBar | search 是保留的关键词字段。选项值为字符串，空值表示不限。日期使用 YYYY-MM-DD，可用 minField 和 maxField 关联上下界。自定义快捷操作由 actions 提供 |
-| DataTable | 点击表头循环升序、降序、原始顺序。滚动区域内固定表头和首列。loading、error、empty 分别接收加载标志、错误内容和空结果内容。重试操作由调用方提供 |
+| DataTable | 点击表头循环升序、降序、原始顺序。滚动区域内可分别冻结表头、首列和末列。loading、error、empty 分别接收加载标志、错误内容和空结果内容。重试操作由调用方提供 |
 | 移动端 | 内容宽度不超过 620px 时使用 compact 渲染器与排序选择器。没有提供 compact 时保留横向滚动。列设置控制桌面列和 CSV，手机摘要由页面独立定义 |
 | 详情 | 使用 model.results 中的排序索引切换详情，不能用当前页的局部序号。使用 onOpen 时在首列提供键盘可操作的详情按钮 |
 | 常用视图 | 每个 viewKey 在当前浏览器保存一个视图，再次保存将覆盖原视图。应用时清空自由搜索词并回到第一页。未传 viewKey 时隐藏保存入口 |
@@ -82,3 +82,17 @@ export function Suppliers({ records }: { records: Supplier[] }) {
 ```
 
 说明优先写清统计范围、判断阈值、缺失值含义或下一步操作。使用一到两句话，避免重复标题。必要的错误和风险提示保留在页面上。鼠标悬停、键盘聚焦或触屏点按均可查看，按 Esc 或点按外部收起。排序按钮与问号有独立的焦点和点击区域。
+
+## 宽表与操作列
+
+在 `useDataTable` 中传入 `rowActions` 渲染业务按钮。操作列默认冻结在右侧，预留两个短按钮的宽度，独立于数据列，不参与排序、隐藏和 CSV 导出。示例用 `RecordActions` 提供详情与复制编号。实际项目可按权限替换为其他按钮。手机摘要使用 `compact` 独立编排。
+
+```tsx
+const model = useDataTable({
+  rows, columns, keyOf: row => row.id,
+  initialFreeze: { header: true, left: true, right: true },
+  rowActions: row => <RecordActions id={row.id} onOpen={() => open(row)} />,
+})
+```
+
+列定义可通过 `minWidth` 设置最小像素宽度。宽度不足时在表格内横向滚动。默认冻结表头和第一列，未提供操作时末列默认随内容滚动。通过“更多操作 → 显示列”切换各冻结项，常用视图会保存选择。“恢复默认列”同时重置冻结设置。

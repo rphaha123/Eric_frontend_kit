@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Filter } from "lucide-react";
-import { DataTable, useDataTable } from "./data-table";
+import { DataTable, RecordActions, useDataTable } from "./data-table";
 import { QueryBar, type Query } from "./query-bar";
 import { DetailDrawer } from "./detail-drawer";
 import { StatusText } from "./records";
@@ -94,6 +94,7 @@ export function Orders({ limit = 6 }: { limit?: number }) {
   const model = useDataTable({
     rows: matches,
     keyOf: (r) => r.id,
+    rowActions: (r) => <RecordActions id={r.id} onOpen={() => open(r.id)} />,
     pageSize: limit,
     columns: [
       {

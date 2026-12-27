@@ -1,6 +1,6 @@
 import { HelpTip } from "./help-tip";
 import { useState } from "react";
-import { DataTable, useDataTable } from "./data-table";
+import { DataTable, RecordActions, useDataTable } from "./data-table";
 import { QueryBar, type Query } from "./query-bar";
 import { DetailDrawer } from "./detail-drawer";
 import {
@@ -25,6 +25,16 @@ const inventory = [
 const tones = { 在线: "ok", 高负载: "warning", 离线: "critical" } as const;
 type State = keyof typeof tones;
 const threshold = 85;
+const assetFields = [
+  ["site", "所在区域"],
+  ["owner", "负责人"],
+  ["model", "设备型号"],
+  ["serial", "序列号"],
+  ["firmware", "固件版本"],
+  ["network", "接入方式"],
+  ["installed", "投用日期"],
+  ["service", "下次巡检"],
+] as const;
 const devices = inventory.map(([name, region, cpu, memory], i) => {
   const state: State =
     cpu === null
@@ -34,6 +44,34 @@ const devices = inventory.map(([name, region, cpu, memory], i) => {
         : "在线";
   return {
     name,
+    site: [
+      "包装一线",
+      "冷链仓",
+      "入库区",
+      "生产二线",
+      "质检室",
+      "分拣区",
+      "环境站",
+      "装配线",
+      "出库区",
+    ][i],
+    owner: ["陈明远", "林悦", "赵松"][i % 3],
+    model: [
+      "PLC-400",
+      "T-210",
+      "RF-300",
+      "DAQ-16",
+      "QC-10",
+      "ST-20",
+      "ENV-8",
+      "PLC-320",
+      "RF-310",
+    ][i],
+    serial: "SN-2025-" + (32018 + i),
+    firmware: ["3.2.1", "2.8.0", "1.9.4"][i % 3],
+    network: i % 3 === 1 ? "无线网络" : "以太网",
+    installed: "2025-03-" + (12 + i),
+    service: "2027-01-" + (10 + i),
     id: "EQ-" + (1086 - i),
     region: regions[region],
     cpu,
@@ -89,10 +127,12 @@ export function Equipment() {
   const model = useDataTable({
     rows: results,
     keyOf: (r) => r.id,
+    rowActions: (r) => <RecordActions id={r.id} onOpen={() => open(r)} />,
     columns: [
       {
         id: "name",
         label: "设备 / 编号",
+        minWidth: 156,
         help: `点击设备名称查看采样记录。可按设备名称或编号搜索。`,
         locked: true,
         value: (r) => r.name + " / " + r.id,
@@ -123,6 +163,7 @@ export function Equipment() {
       {
         id: "cpu",
         label: "CPU (%)",
+        minWidth: 130,
         help: `本次采样的 CPU 使用率。0% 表示已上报且使用率为零，“—”表示未上报。`,
         value: (r) => r.cpu ?? undefined,
         cell: (r) => (
@@ -132,12 +173,19 @@ export function Equipment() {
       {
         id: "memory",
         label: "内存 (%)",
+        minWidth: 130,
         help: `本次采样中已用内存占总内存的比例。达到 ${threshold}% 时标为高负载。`,
         value: (r) => r.memory ?? undefined,
         cell: (r) => (
           <UsageMeter label="内存" value={r.memory} warningAt={threshold} />
         ),
       },
+      ...assetFields.map(([id, label]) => ({
+        id,
+        label,
+        minWidth: 112,
+        value: (r: (typeof devices)[number]) => r[id],
+      })),
     ],
   });
   const current = index === null ? null : model.results[index];
@@ -269,6 +317,10 @@ export function Equipment() {
               label: "内存",
               value: current.memory === null ? null : current.memory + "%",
             },
+            ...assetFields.map(([id, label]) => ({
+              label,
+              value: current[id],
+            })),
           ]}
         >
           <h3 className="eq-log">当班记录</h3>

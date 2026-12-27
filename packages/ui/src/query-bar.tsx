@@ -90,6 +90,7 @@ export function QueryBar<T>({
           sorting,
           columnVisibility,
           size: model.size,
+          freeze: model.freeze,
         }),
       );
       notify("已保存为此浏览器的常用视图");
@@ -104,7 +105,8 @@ export function QueryBar<T>({
         notify("尚未保存视图");
         return;
       }
-      const { filters, columnVisibility, sorting, size } = JSON.parse(raw);
+      const { filters, columnVisibility, sorting, size, freeze } =
+        JSON.parse(raw);
       const next: Query = {};
       for (const f of fields) {
         const v = filters[f.id];
@@ -138,6 +140,11 @@ export function QueryBar<T>({
           ? [{ id: sort.id, desc: sort.desc === true }]
           : [],
       );
+      const restored = { ...model.defaults };
+      for (const edge of ["header", "left", "right"] as const) {
+        if (typeof freeze?.[edge] === "boolean") restored[edge] = freeze[edge];
+      }
+      model.setFreeze(restored);
       model.setSize([5, 10, 20, 50].includes(size) ? size : 0);
       change(next);
       notify("已应用常用视图");
@@ -284,7 +291,37 @@ export function QueryBar<T>({
                 {String(c.columnDef.header)}
               </label>
             ))}
-            <button type="button" onClick={() => table.resetColumnVisibility()}>
+            <div className="qb-freeze" role="group" aria-label="冻结设置">
+              <span>冻结</span>
+              {(
+                [
+                  ["header", "表头"],
+                  ["left", "首列"],
+                  ["right", model.rowActions ? "操作列" : "末列"],
+                ] as const
+              ).map(([edge, label]) => (
+                <label key={edge}>
+                  <input
+                    type="checkbox"
+                    checked={model.freeze[edge]}
+                    onChange={() =>
+                      model.setFreeze((prev) => ({
+                        ...prev,
+                        [edge]: !prev[edge],
+                      }))
+                    }
+                  />
+                  {label}
+                </label>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                table.resetColumnVisibility();
+                model.setFreeze(model.defaults);
+              }}
+            >
               恢复默认列
             </button>
           </>

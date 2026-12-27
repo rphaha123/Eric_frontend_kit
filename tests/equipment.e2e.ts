@@ -17,7 +17,7 @@ test("交叉筛选保留同维度的选项，详情按结果集切换", async ({
   await drawer.getByText("下一台").click();
   await expect(drawer).toContainText("质检工作站");
   await page.keyboard.press("Escape");
-  await expect(rows.first().locator("button")).toBeFocused();
+  await expect(rows.first().locator(".eq-name")).toBeFocused();
   await page.getByLabel("业务示例").selectOption("orders");
   await page.getByLabel("业务示例").selectOption("equipment");
   await expect(rows).toHaveCount(2);
@@ -114,7 +114,7 @@ test("地域选中与悬停可区分，键盘焦点独立显示", async ({ page 
   await expect(shanghai).toHaveAttribute("aria-pressed", "false");
   await expect(suzhou).toHaveAttribute("aria-pressed", "true");
 });
-test("详情首屏展示六个字段，宽屏三行、窄屏单列，切换后回到顶部", async ({
+test("详情展示全部字段，宽屏两组同行、窄屏单列，切换后回到顶部", async ({
   page,
 }) => {
   await page.locator(".equipment tbody .eq-name").first().click();
@@ -127,6 +127,14 @@ test("详情首屏展示六个字段，宽屏三行、窄屏单列，切换后�
     "状态",
     "CPU",
     "内存",
+    "所在区域",
+    "负责人",
+    "设备型号",
+    "序列号",
+    "固件版本",
+    "接入方式",
+    "投用日期",
+    "下次巡检",
   ]);
   await expect(facts.locator("dd")).toHaveText([
     "包装线控制器",
@@ -135,6 +143,14 @@ test("详情首屏展示六个字段，宽屏三行、窄屏单列，切换后�
     "在线",
     "42%",
     "61%",
+    "包装一线",
+    "陈明远",
+    "PLC-400",
+    "SN-2025-32018",
+    "3.2.1",
+    "以太网",
+    "2025-03-12",
+    "2027-01-10",
   ]);
   await expect(drawer.getByText("当班记录")).toBeVisible();
   expect((await drawer.boundingBox())!.width).toBeGreaterThanOrEqual(680);
@@ -146,7 +162,7 @@ test("详情首屏展示六个字段，宽屏三行、窄屏单列，切换后�
         (nodes) =>
           new Set(nodes.map((el) => el.getBoundingClientRect().top)).size,
       );
-    expect(rows).toBe(width >= 768 ? 3 : 6);
+    expect(rows).toBe(width >= 768 ? 7 : 14);
     expect(await facts.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(
       0,
     );
@@ -157,4 +173,55 @@ test("详情首屏展示六个字段，宽屏三行、窄屏单列，切换后�
   await drawer.getByText("下一台").click();
   await expect(facts).toContainText("冷链监测终端");
   await expect(body).toHaveJSProperty("scrollTop", 0);
+});
+test("宽表横纵滚动时保留首列、操作和表头，冻结可独立关闭", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 540 });
+  const grid = page.locator(".equipment .dt-scroll");
+  const head = grid.locator("thead th");
+  await expect(head).toHaveCount(14);
+  const cell = grid.locator("tbody tr").first().locator("td");
+  const before = await Promise.all(
+    [head.first(), head.nth(4), head.last(), cell.first(), cell.last()].map(
+      (c) => c.boundingBox(),
+    ),
+  );
+  await grid.evaluate((el) => el.scrollTo(400, 60));
+  await expect(grid).toHaveJSProperty("scrollLeft", 400);
+  await expect(grid).toHaveJSProperty("scrollTop", 60);
+  const after = await Promise.all(
+    [head.first(), head.nth(4), head.last(), cell.first(), cell.last()].map(
+      (c) => c.boundingBox(),
+    ),
+  );
+  for (const i of [0, 2, 3, 4]) expect(after[i]!.x).toBe(before[i]!.x);
+  for (const i of [0, 1, 2]) expect(after[i]!.y).toBe(before[i]!.y);
+  expect(after[1]!.x).toBe(before[1]!.x - 400);
+  expect(after[3]!.y).toBe(before[3]!.y - 60);
+  await expect(head.last()).toHaveCSS("z-index", "3");
+  const t = page.locator(".equipment");
+  await t.getByLabel("更多操作").click();
+  await t.getByRole("button", { name: "显示列" }).click();
+  await t.getByLabel("首列", { exact: true }).uncheck();
+  await expect(cell.first()).toHaveCSS("position", "static");
+  await expect(cell.last()).toHaveCSS("position", "sticky");
+  await t.getByLabel("表头", { exact: true }).uncheck();
+  await expect(head.nth(1)).toHaveCSS("position", "static");
+  await t.getByLabel("操作列", { exact: true }).uncheck();
+  await expect(cell.last()).toHaveCSS("position", "static");
+  await t.getByText("恢复默认列").click();
+  await expect(cell.last()).toHaveCSS("position", "sticky");
+});
+test("横滚到底后仍可复制编号和查看对应记录", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const grid = page.locator(".equipment .dt-scroll");
+  await grid.evaluate((el) => (el.scrollLeft = el.scrollWidth));
+  const row = grid.locator("tbody tr").first();
+  await row.getByText("复制编号").click();
+  await expect(row.getByText("已复制")).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    "EQ-1086",
+  );
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await row.getByText("详情").click();
+  await expect(page.getByRole("dialog")).toContainText("EQ-1086");
 });
