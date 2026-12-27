@@ -95,3 +95,22 @@ test("工具栏保留筛选与更多，键盘可进入和退出二级操作", as
   await t.getByLabel("搜索设备").click();
   await expect(t.getByRole("group", { name: "表格操作" })).toBeHidden();
 });
+test("地域选中与悬停可区分，键盘焦点独立显示", async ({ page }) => {
+  const regions = page.locator(".kit-facets button");
+  const shanghai = regions.first();
+  const suzhou = regions.nth(1);
+  await shanghai.click();
+  await expect(shanghai).toHaveAttribute("aria-pressed", "true");
+  await expect(shanghai).toHaveCSS("outline-style", "none");
+  await suzhou.hover();
+  const hover = await suzhou.evaluate(
+    (el) => getComputedStyle(el).backgroundColor,
+  );
+  await expect(shanghai).not.toHaveCSS("background-color", hover);
+  await page.keyboard.press("Tab");
+  await expect(suzhou).toBeFocused();
+  await expect(suzhou).toHaveCSS("outline-style", "solid");
+  await page.keyboard.press("Enter");
+  await expect(shanghai).toHaveAttribute("aria-pressed", "false");
+  await expect(suzhou).toHaveAttribute("aria-pressed", "true");
+});

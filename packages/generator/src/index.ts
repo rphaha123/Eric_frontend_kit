@@ -13,6 +13,7 @@ export function generate(input: unknown) {
 区块标题使用 --afk-section，圆角使用 --radius。主题模式为 ${contract.mode}，背景和文字使用 --background 和 --foreground。
 主按钮配对使用 --primary 与 --primary-foreground。
 控件和表格行使用 --afk-control 与 --afk-row 作为最小高度，允许换行撑高。
+列表和筛选项的选中态使用浅色底、轻阴影或高光，禁止左侧色条和单侧描边。键盘焦点独立显示。
 标题旁和表格底部不放装饰性时间戳、重复说明或操作教学。统计口径、阈值和缺失值含义放入 HelpTip。影响决策的业务数据、风险和错误直接显示。
 提交前检查键盘操作、加载、空数据、错误状态和 1366×768 下的布局。
 明确记录未能验证的项目。
