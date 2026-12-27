@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 
 import { columnFilters } from "./column-filters";
-import { CreateDialog } from "./create-dialog";
+import { CreatePage, useCreatePage } from "./create-page";
 import {
   type DataColumn,
   DataTable,
@@ -185,11 +185,12 @@ function Summary({
 export function Orders({ limit = 6 }: { limit?: number }) {
   const [query, change] = useState<Query>({});
   const [selected, select] = useState<number | null>(null);
-  const [creating, create] = useState(false);
+  const { creating, startCreate, closeCreate } = useCreatePage();
   const [orders, setOrders] = useState(initialOrders);
   const columns: DataColumn<Order>[] = [
     {
       id: "id",
+      create: false,
       label: "订单编号",
       help: "每笔订单的唯一编号。点击编号查看订单详情。",
       locked: true,
@@ -207,12 +208,14 @@ export function Orders({ limit = 6 }: { limit?: number }) {
     },
     {
       id: "name",
+      create: { required: true, maxLength: 64 },
       label: "供应商",
       help: "该笔订单的供货企业，可在搜索框输入部分名称查找。",
       value: (r) => r.name,
     },
     {
       id: "owner",
+      create: { required: true, type: "text", maxLength: 32 },
       filter: "select",
       label: "采购员",
       help: "负责该笔订单的人员。可在筛选中按采购员查询。",
@@ -220,6 +223,11 @@ export function Orders({ limit = 6 }: { limit?: number }) {
     },
     {
       id: "date",
+      create: {
+        required: true,
+        max: "9999-12-31",
+        defaultValue: new Date().toLocaleDateString("sv-SE"),
+      },
       filter: { type: "date", keys: ["start", "end"] },
       label: "下单日期",
       help: "订单创建日期。筛选日期范围时包含起始日和截止日。",
@@ -227,6 +235,7 @@ export function Orders({ limit = 6 }: { limit?: number }) {
     },
     {
       id: "state",
+      create: false,
       filter: "select",
       label: "订单状态",
       help: "待审核表示仍需核对。可在筛选中选择待审核。",
@@ -241,6 +250,7 @@ export function Orders({ limit = 6 }: { limit?: number }) {
     },
     {
       id: "amount",
+      create: { required: true, step: 0.01, min: 0.01, max: 999999999.99 },
       label: "金额（元）",
       help: "单笔订单的人民币金额。点击列名可按金额排序。",
       value: (r) => r.amount,
@@ -275,40 +285,20 @@ export function Orders({ limit = 6 }: { limit?: number }) {
   const current = selected === null ? null : model.results[selected];
   return (
     <article className="orders">
-      <Summary
-        dates={[...new Set(orders.map((r) => r.date))].sort()}
-        matches={matches}
-        series={series}
-        query={query}
-        selectDates={(start, end) => {
-          model.first();
-          change({ ...query, start, end });
-        }}
-      />
-      <QueryBar
-        title="订单明细"
-        help="点击柱形筛选当天，拖选连续日期，再点同一天可取消单日筛选。柱高保留各日金额，汇总和明细按选区更新。"
-        model={model}
-        searchLabel="搜索订单"
-        placeholder="订单号、供应商或采购员"
-        viewKey="orders"
-        query={query}
-        onChange={change}
-        fields={filters.fields}
-        onCreate={() => create(true)}
-      />
       {creating && (
-        <CreateDialog
+        <CreatePage
           title="新增采购订单"
-          onCancel={() => create(false)}
+          columns={columns}
+          source={orders}
+          onCancel={closeCreate}
           onSave={(data) => {
             setOrders([
               {
                 id: "PO-" + (24007 + orders.length),
-                name: String(data.get("name")).trim(),
-                owner: String(data.get("owner")).trim(),
-                amount: Number(data.get("amount")),
-                date: String(data.get("date")),
+                name: data.name,
+                owner: data.owner,
+                amount: Number(data.amount),
+                date: data.date,
                 state: "待审核",
               },
               ...orders,
@@ -316,103 +306,97 @@ export function Orders({ limit = 6 }: { limit?: number }) {
             change({});
             model.table.setSorting([]);
             model.first();
-            create(false);
+            closeCreate();
           }}
-        >
-          <label>
-            供应商
-            <input required pattern=".*\S.*" name="name" maxLength={64} />
-          </label>
-          <label>
-            采购员
-            <input required pattern=".*\S.*" name="owner" maxLength={32} />
-          </label>
-          <label>
-            下单日期
-            <input
-              required
-              name="date"
-              type="date"
-              max="9999-12-31"
-              defaultValue={new Date().toLocaleDateString("sv-SE")}
-            />
-          </label>
-          <label>
-            金额（元）
-            <input
-              required
-              name="amount"
-              type="number"
-              step="0.01"
-              min="0.01"
-              max="999999999.99"
-            />
-          </label>
-        </CreateDialog>
-      )}
-      <DataTable
-        label="订单明细"
-        model={model}
-        empty={
-          <>
-            没有匹配的订单
-            <button
-              onClick={() => {
-                change({});
-                model.first();
-              }}
-            >
-              清空筛选
-            </button>
-          </>
-        }
-        compact={({ id, name, amount, state, owner, date }) => (
-          <div className="order-list">
-            <details>
-              <summary>
-                <b>{name}</b>
-                <b>{money(amount)}</b>
-                <span>{id}</span>
-                <span data-pending={state === "待审核"}>{state}</span>
-              </summary>
-              <p>
-                采购员 {owner} · 下单日期 {date}{" "}
-                <button className="order-link" onClick={() => open(id)}>
-                  查看详情
-                </button>
-              </p>
-            </details>
-          </div>
-        )}
-      />
-      {current && selected !== null && (
-        <DetailDrawer
-          title="订单详情"
-          index={selected}
-          count={matches.length}
-          onMove={select}
-          onDismiss={() => select(null)}
-          facts={[
-            { label: "订单编号", value: current.id },
-            { label: "供应商", value: current.name },
-            {
-              label: "订单状态",
-              value: (
-                <StatusText
-                  tone={current.state === "待审核" ? "warning" : "ok"}
-                  label={current.state}
-                />
-              ),
-            },
-            { label: "采购员", value: current.owner },
-            { label: "下单日期", value: current.date },
-            {
-              label: "订单金额（元）",
-              value: <strong>{money(current.amount)}</strong>,
-            },
-          ]}
         />
       )}
+      <div hidden={creating} className="list-content">
+        <Summary
+          dates={[...new Set(orders.map((r) => r.date))].sort()}
+          matches={matches}
+          series={series}
+          query={query}
+          selectDates={(start, end) => {
+            model.first();
+            change({ ...query, start, end });
+          }}
+        />
+        <QueryBar
+          title="订单明细"
+          help="点击柱形筛选当天，拖选连续日期，再点同一天可取消单日筛选。柱高保留各日金额，汇总和明细按选区更新。"
+          model={model}
+          searchLabel="搜索订单"
+          placeholder="订单号、供应商或采购员"
+          viewKey="orders"
+          query={query}
+          onChange={change}
+          fields={filters.fields}
+          onCreate={startCreate}
+        />
+        <DataTable
+          label="订单明细"
+          model={model}
+          empty={
+            <>
+              没有匹配的订单
+              <button
+                onClick={() => {
+                  change({});
+                  model.first();
+                }}
+              >
+                清空筛选
+              </button>
+            </>
+          }
+          compact={({ id, name, amount, state, owner, date }) => (
+            <div className="order-list">
+              <details>
+                <summary>
+                  <b>{name}</b>
+                  <b>{money(amount)}</b>
+                  <span>{id}</span>
+                  <span data-pending={state === "待审核"}>{state}</span>
+                </summary>
+                <p>
+                  采购员 {owner} · 下单日期 {date}{" "}
+                  <button className="order-link" onClick={() => open(id)}>
+                    查看详情
+                  </button>
+                </p>
+              </details>
+            </div>
+          )}
+        />
+        {current && selected !== null && (
+          <DetailDrawer
+            title="订单详情"
+            index={selected}
+            count={matches.length}
+            onMove={select}
+            onDismiss={() => select(null)}
+            facts={[
+              { label: "订单编号", value: current.id },
+              { label: "供应商", value: current.name },
+              {
+                label: "订单状态",
+                value: (
+                  <StatusText
+                    tone={current.state === "待审核" ? "warning" : "ok"}
+                    label={current.state}
+                  />
+                ),
+              },
+              { label: "采购员", value: current.owner },
+              { label: "下单日期", value: current.date },
+              {
+                label: "订单金额（元）",
+                value: <strong>{money(current.amount)}</strong>,
+              },
+            ]}
+          />
+        )}
+      </div>
     </article>
   );
 }

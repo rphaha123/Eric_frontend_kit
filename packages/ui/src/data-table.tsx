@@ -35,6 +35,7 @@ export type DataColumn<T> = {
   align?: "right" | "left";
   locked?: boolean;
   sortable?: boolean;
+  create?: false | import("./create-page").CreateField;
   filter?: import("./column-filters").FilterSpec;
 };
 export type TableFreeze = { header: boolean; left: boolean; right: boolean };

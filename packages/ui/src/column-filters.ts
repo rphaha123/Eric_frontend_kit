@@ -38,35 +38,43 @@ export function reversed(field: QueryField, query: Query) {
 }
 
 // Infer from source records, never from a filtered page.
+export function columnInput<T>(
+  { value, filter }: DataColumn<T>,
+  source: readonly T[],
+): { options: readonly string[] } | { type: "text" | "number" | "date" } {
+  const values =
+    !filter || filter === "select"
+      ? source.map(value).filter((v) => v !== undefined && v !== "")
+      : [];
+  const spec =
+    filter ||
+    (values.length && values.every((v) => typeof v === "number")
+      ? "number"
+      : values.length &&
+          values.every((v) => typeof v === "string" && validDate(v))
+        ? "date"
+        : "text");
+
+  if (spec === "select") return { options: [...new Set(values.map(String))] };
+  if (typeof spec === "object")
+    return "options" in spec ? spec : { type: spec.type };
+  return { type: spec };
+}
+
 export function columnFilters<T>(
   columns: DataColumn<T>[],
   source: readonly T[],
 ) {
   const fields: QueryField[] = [];
   const checks: ((row: T, query: Query) => boolean)[] = [];
-  for (const { id, label, value, filter } of columns) {
+  for (const column of columns) {
+    const { id, label, value, filter } = column;
     if (filter === false) continue;
-    const values =
-      filter === undefined || filter === "select"
-        ? source.map(value).filter((v) => v !== undefined && v !== "")
-        : [];
-    const spec =
-      filter ??
-      (values.length && values.every((v) => typeof v === "number")
-        ? "number"
-        : values.length &&
-            values.every((v) => typeof v === "string" && validDate(v))
-          ? "date"
-          : "text");
-    if (spec === "select" || (typeof spec === "object" && "options" in spec)) {
-      fields.push({
-        id,
-        label,
-        options:
-          spec === "select" ? [...new Set(values.map(String))] : spec.options,
-      });
+    const input = columnInput(column, source);
+    if ("options" in input) {
+      fields.push({ id, label, options: input.options });
       checks.push((r, q) => !q[id] || String(value(r) ?? "") === q[id]);
-    } else if (spec === "text") {
+    } else if (input.type === "text") {
       fields.push({ id, label, type: "text" });
       checks.push(
         (r, q) =>
@@ -76,9 +84,11 @@ export function columnFilters<T>(
             .includes(q[id].trim().toLowerCase()),
       );
     } else {
-      const type = typeof spec === "object" ? spec.type : spec;
+      const type = input.type;
       const [min, max] =
-        typeof spec === "object" ? spec.keys : [id + ".min", id + ".max"];
+        typeof filter === "object" && "keys" in filter
+          ? filter.keys
+          : [id + ".min", id + ".max"];
       fields.push(
         {
           id: min,

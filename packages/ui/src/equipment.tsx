@@ -2,7 +2,7 @@ import { HelpTip } from "./help-tip";
 import { useId, useState } from "react";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { columnFilters } from "./column-filters";
-import { CreateDialog } from "./create-dialog";
+import { CreatePage, useCreatePage } from "./create-page";
 import {
   type DataColumn,
   DataTable,
@@ -50,6 +50,30 @@ type Device = Record<(typeof assetFields)[number][0], string> & {
   state: State;
   cpu: number | null;
   memory: number | null;
+};
+const assetCreate: Record<
+  (typeof assetFields)[number][0],
+  import("./create-page").CreateField
+> = {
+  owner: {
+    stage: "设备档案",
+    section: "基本信息",
+    type: "text",
+    required: true,
+    maxLength: 32,
+  },
+  model: {
+    stage: "设备档案",
+    section: "基本信息",
+    required: true,
+    maxLength: 48,
+  },
+  site: { stage: "设备档案", section: "安装位置与标识", maxLength: 64 },
+  serial: { stage: "设备档案", section: "安装位置与标识", maxLength: 64 },
+  firmware: { stage: "接入与维护", section: "网络接入", maxLength: 32 },
+  network: { stage: "接入与维护", section: "网络接入" },
+  installed: { stage: "接入与维护", section: "维护计划" },
+  service: { stage: "接入与维护", section: "维护计划", minField: "installed" },
 };
 const initialDevices: Device[] = inventory.map(
   ([name, region, cpu, memory], i) => {
@@ -132,11 +156,18 @@ export function Equipment() {
   const region = query.region ?? "",
     state = query.state || "全部";
   const [index, inspect] = useState<number | null>(null);
-  const [creating, create] = useState(false);
+  const { creating, startCreate, closeCreate } = useCreatePage();
   const [devices, setDevices] = useState(initialDevices);
   const columns: DataColumn<Device>[] = [
     {
       id: "name",
+      create: {
+        stage: "设备档案",
+        section: "基本信息",
+        label: "设备名称",
+        required: true,
+        maxLength: 64,
+      },
       label: "设备 / 编号",
       minWidth: 156,
       help: `点击设备名称查看采样记录。可按设备名称或编号搜索。`,
@@ -155,6 +186,12 @@ export function Equipment() {
     },
     {
       id: "region",
+      create: {
+        stage: "设备档案",
+        section: "基本信息",
+        required: true,
+        defaultValue: region || regions[0],
+      },
       filter: { options: regions },
       label: "地域",
       help: `设备所在城市。点击地域分布中的城市可筛选，再点一次取消。`,
@@ -162,6 +199,7 @@ export function Equipment() {
     },
     {
       id: "state",
+      create: false,
       filter: { options: Object.keys(tones) },
       label: "状态",
       help: `CPU 或内存达到 ${threshold}% 计为高负载。本次未收到数据的设备显示为离线。`,
@@ -170,6 +208,7 @@ export function Equipment() {
     },
     {
       id: "cpu",
+      create: false,
       label: "CPU (%)",
       minWidth: 130,
       help: `本次采样的 CPU 使用率。0% 表示已上报且使用率为零，“—”表示未上报。`,
@@ -180,6 +219,7 @@ export function Equipment() {
     },
     {
       id: "memory",
+      create: false,
       label: "内存 (%)",
       minWidth: 130,
       help: `本次采样中已用内存占总内存的比例。达到 ${threshold}% 时标为高负载。`,
@@ -192,6 +232,7 @@ export function Equipment() {
       id,
       label,
       minWidth: 112,
+      create: assetCreate[id],
       filter:
         id === "network" || id === "owner"
           ? "select"
@@ -233,215 +274,203 @@ export function Equipment() {
   const current = index === null ? null : model.results[index];
   return (
     <article className="equipment">
-      <header>
-        <div className="eq-title">
-          <button
-            type="button"
-            aria-expanded={regionsOpen}
-            aria-controls={panelId}
-            title={toggleLabel}
-            aria-label={toggleLabel}
-            onClick={() => setRegionsOpen((open) => !open)}
-          >
-            <ToggleIcon size={16} aria-hidden="true" />
-          </button>
-          <h2>设备台账</h2>
-        </div>
-        <MetricFilter
-          label="设备状态"
-          value={state}
-          onChange={(key) => {
-            change({ ...query, state: key === "全部" ? "" : key });
+      {creating && (
+        <CreatePage
+          title="新增设备"
+          columns={columns}
+          source={devices}
+          onCancel={closeCreate}
+          onSave={(data) => {
+            setDevices([
+              {
+                id: "EQ-" + (1078 + devices.length),
+                name: data.name,
+                region: regions.find((r) => r === data.region)!,
+                owner: data.owner,
+                model: data.model,
+                state: "离线",
+                cpu: null,
+                memory: null,
+                site: data.site,
+                serial: data.serial,
+                network: data.network,
+                installed: data.installed,
+                service: data.service,
+                firmware: data.firmware,
+              },
+              ...devices,
+            ]);
+            change({});
+            model.table.setSorting([]);
             model.first();
+            closeCreate();
           }}
-          items={[
-            { key: "全部", label: "全部", count: scope.length },
-            ...Object.keys(tones).map((s) => {
-              const key = s as State;
-              return {
-                key,
-                label: key,
-                tone: tones[key],
-                count: scope.filter((r) => r.state === key).length,
-              };
-            }),
-          ]}
         />
-      </header>
-      <div className="eq-layout">
-        <section id={panelId} className="eq-distribution" hidden={!regionsOpen}>
-          <div className="eq-region-heading">
-            <h3 className="kit-with-help">
-              地域分布
-              <HelpTip
-                label="地域分布"
-                text="占比按当前状态、搜索和指标条件下的全部地域计算。选择城市可筛选设备，收起面板后条件仍然生效。"
-              />
-            </h3>
-            <small>共 {states.length} 台</small>
+      )}
+      <div hidden={creating} className="list-content">
+        <header>
+          <div className="eq-title">
+            <button
+              type="button"
+              aria-expanded={regionsOpen}
+              aria-controls={panelId}
+              title={toggleLabel}
+              aria-label={toggleLabel}
+              onClick={() => setRegionsOpen((open) => !open)}
+            >
+              <ToggleIcon size={16} aria-hidden="true" />
+            </button>
+            <h2>设备台账</h2>
           </div>
-          <FacetFilter
-            label="按地域筛选"
-            value={region}
+          <MetricFilter
+            label="设备状态"
+            value={state}
             onChange={(key) => {
-              change({ ...query, region: region === key ? "" : key });
+              change({ ...query, state: key === "全部" ? "" : key });
               model.first();
             }}
-            items={regions.map((key) => ({
-              key,
-              label: key,
-              count: states.filter((r) => r.region === key).length,
-            }))}
+            items={[
+              { key: "全部", label: "全部", count: scope.length },
+              ...Object.keys(tones).map((s) => {
+                const key = s as State;
+                return {
+                  key,
+                  label: key,
+                  tone: tones[key],
+                  count: scope.filter((r) => r.state === key).length,
+                };
+              }),
+            ]}
           />
-        </section>
-        <section className="eq-results">
-          <QueryBar
-            help={`总数包含所有匹配页。CPU 或内存达到 ${threshold}% 计为高负载，“—”表示未上报。`}
-            title={`${region || "全部地域"} · ${results.length} 台`}
-            model={model}
-            searchLabel="搜索设备"
-            placeholder="设备名称或编号"
-            viewKey="equipment"
-            query={query}
-            onChange={change}
-            onCreate={() => create(true)}
-            fields={filters.fields}
-          />
-          {creating && (
-            <CreateDialog
-              title="新增设备"
-              onCancel={() => create(false)}
-              onSave={(data) => {
-                setDevices([
-                  {
-                    id: "EQ-" + (1078 + devices.length),
-                    name: String(data.get("name")).trim(),
-                    region: regions[Number(data.get("region"))],
-                    owner: String(data.get("owner")).trim(),
-                    model: String(data.get("model")).trim(),
-                    state: "离线",
-                    cpu: null,
-                    memory: null,
-                    site: "",
-                    serial: "",
-                    network: "",
-                    installed: "",
-                    service: "",
-                    firmware: "",
-                  },
-                  ...devices,
-                ]);
-                change({});
-                model.table.setSorting([]);
+        </header>
+        <div className="eq-layout">
+          <section
+            id={panelId}
+            className="eq-distribution"
+            hidden={!regionsOpen}
+          >
+            <div className="eq-region-heading">
+              <h3 className="kit-with-help">
+                地域分布
+                <HelpTip
+                  label="地域分布"
+                  text="占比按当前状态、搜索和指标条件下的全部地域计算。选择城市可筛选设备，收起面板后条件仍然生效。"
+                />
+              </h3>
+              <small>共 {states.length} 台</small>
+            </div>
+            <FacetFilter
+              label="按地域筛选"
+              value={region}
+              onChange={(key) => {
+                change({ ...query, region: region === key ? "" : key });
                 model.first();
-                create(false);
               }}
-            >
-              <label>
-                设备名称
-                <input required name="name" pattern=".*\S.*" maxLength={64} />
-              </label>
-              <label>
-                地域
-                <select
-                  name="region"
-                  defaultValue={Math.max(
-                    0,
-                    regions.findIndex((v) => v === region),
-                  )}
+              items={regions.map((key) => ({
+                key,
+                label: key,
+                count: states.filter((r) => r.region === key).length,
+              }))}
+            />
+          </section>
+          <section className="eq-results">
+            <QueryBar
+              help={`总数包含所有匹配页。CPU 或内存达到 ${threshold}% 计为高负载，“—”表示未上报。`}
+              title={`${region || "全部地域"} · ${results.length} 台`}
+              model={model}
+              searchLabel="搜索设备"
+              placeholder="设备名称或编号"
+              viewKey="equipment"
+              query={query}
+              onChange={change}
+              onCreate={startCreate}
+              fields={filters.fields}
+            />
+            <DataTable
+              label="设备台账"
+              model={model}
+              onOpen={open}
+              empty={
+                <p className="eq-empty">没有匹配的设备，请调整筛选条件。</p>
+              }
+              compact={(r) => (
+                <button
+                  key={r.id}
+                  className="eq-row"
+                  aria-haspopup="dialog"
+                  onClick={() => open(r)}
                 >
-                  {regions.map((r, i) => (
-                    <option key={r} value={i}>
-                      {r}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                负责人
-                <input required name="owner" pattern=".*\S.*" maxLength={32} />
-              </label>
-              <label>
-                设备型号
-                <input required name="model" pattern=".*\S.*" maxLength={48} />
-              </label>
-            </CreateDialog>
-          )}
-          <DataTable
-            label="设备台账"
-            model={model}
-            onOpen={open}
-            empty={<p className="eq-empty">没有匹配的设备，请调整筛选条件。</p>}
-            compact={(r) => (
-              <button
-                key={r.id}
-                className="eq-row"
-                aria-haspopup="dialog"
-                onClick={() => open(r)}
-              >
-                <span>
-                  {r.name}
-                  <small>{r.id}</small>
-                </span>
-                <span>{r.region}</span>
-                <StatusText tone={tones[r.state]} label={r.state} />
-                <span>
-                  <small>CPU</small>
-                  <UsageMeter label="CPU" value={r.cpu} warningAt={threshold} />
-                </span>
-                <span>
-                  <small>内存</small>
-                  <UsageMeter
-                    label="内存"
-                    value={r.memory}
-                    warningAt={threshold}
+                  <span>
+                    {r.name}
+                    <small>{r.id}</small>
+                  </span>
+                  <span>{r.region}</span>
+                  <StatusText tone={tones[r.state]} label={r.state} />
+                  <span>
+                    <small>CPU</small>
+                    <UsageMeter
+                      label="CPU"
+                      value={r.cpu}
+                      warningAt={threshold}
+                    />
+                  </span>
+                  <span>
+                    <small>内存</small>
+                    <UsageMeter
+                      label="内存"
+                      value={r.memory}
+                      warningAt={threshold}
+                    />
+                  </span>
+                </button>
+              )}
+            />
+          </section>
+        </div>
+        {current && index !== null && (
+          <DetailDrawer
+            title="设备详情"
+            unit="台"
+            count={results.length}
+            index={index}
+            onMove={inspect}
+            onDismiss={() => inspect(null)}
+            facts={[
+              { label: "设备名称", value: current.name },
+              { label: "设备编号", value: current.id },
+              { label: "地域", value: current.region },
+              {
+                label: "状态",
+                value: (
+                  <StatusText
+                    tone={tones[current.state]}
+                    label={current.state}
                   />
-                </span>
-              </button>
+                ),
+              },
+              {
+                label: "CPU",
+                value: current.cpu === null ? null : current.cpu + "%",
+              },
+              {
+                label: "内存",
+                value: current.memory === null ? null : current.memory + "%",
+              },
+              ...assetFields.map(([id, label]) => ({
+                label,
+                value: current[id],
+              })),
+            ]}
+          >
+            <h3 className="eq-log">当班记录</h3>
+            {initialDevices.includes(current) ? (
+              <ActivityTimeline items={history(current)} />
+            ) : (
+              <p>暂无采样记录</p>
             )}
-          />
-        </section>
+          </DetailDrawer>
+        )}
       </div>
-      {current && index !== null && (
-        <DetailDrawer
-          title="设备详情"
-          unit="台"
-          count={results.length}
-          index={index}
-          onMove={inspect}
-          onDismiss={() => inspect(null)}
-          facts={[
-            { label: "设备名称", value: current.name },
-            { label: "设备编号", value: current.id },
-            { label: "地域", value: current.region },
-            {
-              label: "状态",
-              value: (
-                <StatusText tone={tones[current.state]} label={current.state} />
-              ),
-            },
-            {
-              label: "CPU",
-              value: current.cpu === null ? null : current.cpu + "%",
-            },
-            {
-              label: "内存",
-              value: current.memory === null ? null : current.memory + "%",
-            },
-            ...assetFields.map(([id, label]) => ({
-              label,
-              value: current[id],
-            })),
-          ]}
-        >
-          <h3 className="eq-log">当班记录</h3>
-          {initialDevices.includes(current) ? (
-            <ActivityTimeline items={history(current)} />
-          ) : (
-            <p>暂无采样记录</p>
-          )}
-        </DetailDrawer>
-      )}
     </article>
   );
 }

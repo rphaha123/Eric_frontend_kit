@@ -5,7 +5,7 @@ test("standalone project ships source and license without workspace dependencies
   const files = await project(input);
   expect(files["package.json"]).not.toContain("workspace:");
   expect(files["src/query-bar.tsx"]).toContain('from "./button"');
-  expect(files["src/create-dialog.tsx"]).toContain('from "./button"');
+  expect(files["src/create-page.tsx"]).toContain('from "./button"');
   expect(files["src/column-filters.ts"]).toContain("function columnFilters");
   expect(files["LICENSE.shadcn.md"]).toContain("MIT License");
   expect(JSON.parse(files["frontend-kit.json"])).toEqual(input);

@@ -7,4 +7,4 @@ export * from "./data-table";
 export * from "./query-bar";
 export { HelpTip } from "./help-tip";
 export * from "./column-filters";
-export { CreateDialog } from "./create-dialog";
+export * from "./create-page";

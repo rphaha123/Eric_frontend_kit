@@ -30,7 +30,7 @@ type Props<T> = {
   fields: QueryField[];
   query: Query;
   onChange: (query: Query) => void;
-  onCreate?: () => void;
+  onCreate?: (trigger: HTMLButtonElement) => void;
   actions?: ReactNode;
   viewKey?: string;
 };
@@ -205,9 +205,9 @@ export function QueryBar<T>({
           {onCreate && (
             <Button
               type="button"
-              onClick={() => {
+              onClick={(event) => {
                 setPanel("");
-                onCreate();
+                onCreate(event.currentTarget);
               }}
             >
               <Plus />
