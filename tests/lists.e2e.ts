@@ -139,7 +139,7 @@ test("新增订单校验、取消、保存与汇总联动", async ({ page }) => 
   await expect(add).toBeFocused();
   await t.getByLabel("搜索订单").fill("不存在");
   await add.click();
-  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.setViewportSize({ width: 1920, height: 900 });
   const columns = () =>
     form
       .locator(".create-grid")
@@ -153,10 +153,10 @@ test("新增订单校验、取消、保存与汇总联动", async ({ page }) => 
   await form.getByLabel("采购员").fill("陈明远");
   await form.getByLabel("下单日期").fill("2026-12-24");
   await form.getByLabel("金额").fill("-1");
-  await form.getByText("保存").click();
+  await t.getByRole("dialog").getByText("保存").click();
   await expect(form).toBeVisible();
   await form.getByLabel("金额").fill("10.50");
-  await form.getByText("保存").click();
+  await t.getByRole("dialog").getByText("保存").click();
   await expect(t.locator("tbody tr").first()).toContainText("测试供应商");
   await expect(t.locator(".order-total strong")).toHaveText("165,330.50");
   await t.getByText("PO-24019", { exact: true }).first().click();
@@ -174,32 +174,44 @@ test("设备全列筛选和新增未采样设备", async ({ page }) => {
   await expect(t.locator("tbody tr")).toHaveCount(0);
   await t.getByRole("button", { name: "新增" }).click();
   const form = t.getByRole("form");
-  await expect(t.getByRole("dialog")).toHaveCount(0);
-  await expect(t.getByRole("table")).toHaveCount(0);
-  await form.getByText("下一步").click();
+  const drawer = t.getByRole("dialog", { name: /新增设备/ });
+  await expect(drawer).toBeVisible();
+  const box = await drawer.boundingBox();
+  expect(box!.x).toBeGreaterThan(0);
+  expect(box!.x + box!.width).toBeCloseTo(page.viewportSize()!.width, 0);
+  await expect(t.locator(".list-content")).toBeVisible();
+  await expect(form.getByLabel("设备名称")).toHaveCSS(
+    "border-top-width",
+    "0px",
+  );
+  await expect(form.getByLabel("设备名称")).toHaveCSS("outline-style", "none");
+  await expect(form.getByLabel("地域")).toHaveCSS("border-radius", "0px");
+  await drawer.getByText("下一步").click();
   await expect(form.getByLabel("设备名称")).toBeFocused();
   await form.getByLabel("设备名称").fill("新设备");
   await form.getByLabel("负责人").fill("王飞");
   await form.getByLabel("设备型号").fill("T-300");
-  await form.getByText("下一步").click();
+  await drawer.getByText("下一步").click();
   await form.getByLabel("接入方式").selectOption("以太网");
   await form.getByLabel("投用日期").fill("2026-01-03");
   await form.getByLabel("下次巡检").fill("2026-01-02");
-  await form.getByText("保存").click();
+  await t.getByRole("dialog").getByText("保存").click();
   await expect(form.getByLabel("下次巡检")).toBeFocused();
   await form.getByLabel("下次巡检").fill("2026-02-01");
-  await form.getByText("上一步").click();
+  await drawer.getByText("上一步").click();
   await expect(form.getByLabel("设备名称")).toHaveValue("新设备");
-  await form.getByText("下一步").click();
+  await drawer.getByText("下一步").click();
   await expect(form.getByLabel("投用日期")).toHaveValue("2026-01-03");
-  await form.getByText("保存").click();
+  await t.getByRole("dialog").getByText("保存").click();
   const dialog = t.getByRole("dialog");
   await t.locator(".eq-name").first().click();
   await expect(dialog).toContainText("新设备");
   await expect(dialog).toContainText("暂无采样记录");
 });
-test("窄屏新增页独立滚动，操作区保持可见，取消返回原列表", async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 620 });
+test("窄屏新增抽屉独立滚动，操作区保持可见，取消返回原列表", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 430 });
   await page.goto("/?example=equipment");
   const t = page.locator(".equipment");
   await t.getByLabel("搜索设备").fill("冷链");

@@ -1,5 +1,5 @@
 import { useMemo, useId, useLayoutEffect, useRef, useState } from "react";
-import { ArrowLeft, Check, ChevronRight } from "lucide-react";
+import { SideDrawer } from "./detail-drawer";
 import { Button } from "./button";
 import type { DataColumn } from "./data-table";
 import { columnInput } from "./column-filters";
@@ -66,7 +66,7 @@ export function CreatePage<T>({
   const id = useId();
   const [step, go] = useState(0);
   const [values, set] = useState<Record<string, string>>({});
-  const body = useRef<HTMLDivElement>(null);
+  const body = useRef<HTMLFormElement>(null);
   const stages = useMemo(
     () => createStages(columns, source),
     [columns, source],
@@ -82,48 +82,39 @@ export function CreatePage<T>({
   }, [step]);
   if (!stages.length) return null;
   return (
-    <form
-      className="kit-create"
-      aria-labelledby={id}
-      onKeyDown={(e) => {
-        if (e.key === "Escape") {
-          e.stopPropagation();
-          onCancel();
-        }
-      }}
-      onSubmit={(e) => {
-        e.preventDefault();
-        const next = { ...values };
-        new FormData(e.currentTarget).forEach((value, key) => {
-          next[key] = String(value).trim();
-        });
-        if (last) onSave(next);
-        else {
-          set(next);
-          go(step + 1);
-        }
-      }}
+    <SideDrawer
+      className="create-drawer"
+      title={
+        <>
+          {title}
+          {stages.length > 1 && (
+            <span className="create-stage" aria-live="polite">
+              {stages[step].title}
+            </span>
+          )}
+        </>
+      }
+      closeLabel="关闭新增"
+      onDismiss={onCancel}
     >
-      <div className="create-heading">
-        <button type="button" onClick={onCancel} aria-label="返回列表">
-          <ArrowLeft size={18} />
-        </button>
-        <h2 id={id}>{title}</h2>
-      </div>
-      {stages.length > 1 && (
-        <ol className="create-steps" aria-label="填写进度">
-          {stages.map(({ title }, i) => (
-            <li key={title} aria-current={i === step ? "step" : undefined}>
-              {i > 0 && <ChevronRight size={14} />}
-              <button type="button" disabled={i >= step} onClick={() => go(i)}>
-                <span>{i < step ? <Check size={14} /> : i + 1}</span>
-                {title}
-              </button>
-            </li>
-          ))}
-        </ol>
-      )}
-      <div className="create-body" ref={body}>
+      <form
+        id={id}
+        className="kit-create detail-body create-body"
+        aria-label={title}
+        ref={body}
+        onSubmit={(e) => {
+          e.preventDefault();
+          const next = { ...values };
+          new FormData(e.currentTarget).forEach((value, key) => {
+            next[key] = String(value).trim();
+          });
+          if (last) onSave(next);
+          else {
+            set(next);
+            go(step + 1);
+          }
+        }}
+      >
         {stages[step].sections.map(([section, fields]) => (
           <section key={section}>
             {section && <h3>{section}</h3>}
@@ -192,8 +183,13 @@ export function CreatePage<T>({
             </div>
           </section>
         ))}
-      </div>
-      <div className="create-actions">
+      </form>
+      <footer className="create-actions">
+        {stages.length > 1 && (
+          <span aria-label="填写进度">
+            第 {step + 1} / {stages.length} 步
+          </span>
+        )}
         <Button type="button" variant="outline" onClick={onCancel}>
           取消
         </Button>
@@ -202,9 +198,11 @@ export function CreatePage<T>({
             上一步
           </Button>
         )}
-        <Button type="submit">{last ? "保存" : "下一步"}</Button>
-      </div>
-    </form>
+        <Button form={id} type="submit">
+          {last ? "保存" : "下一步"}
+        </Button>
+      </footer>
+    </SideDrawer>
   );
 }
 

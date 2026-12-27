@@ -23,11 +23,56 @@ export function DetailDrawer({
   onMove,
   onDismiss,
 }: Props) {
-  const ref = useRef<HTMLDialogElement>(null);
   const body = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     body.current?.scrollTo(0, 0);
   }, [index]);
+  return (
+    <SideDrawer title={title} closeLabel="关闭详情" onDismiss={onDismiss}>
+      <section
+        ref={body}
+        className="detail-body"
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        {facts && facts.length > 0 && <RecordFacts items={facts} />}
+        {children}
+      </section>
+      <footer>
+        <span>
+          第 {index + 1} / {count} {unit}
+        </span>
+        <Button
+          variant="outline"
+          disabled={!index}
+          onClick={() => onMove(index - 1)}
+        >
+          <ChevronLeft />
+          上一{unit}
+        </Button>
+        <Button disabled={index >= count - 1} onClick={() => onMove(index + 1)}>
+          下一{unit}
+          <ChevronRight />
+        </Button>
+      </footer>
+    </SideDrawer>
+  );
+}
+
+export function SideDrawer({
+  title,
+  closeLabel,
+  onDismiss,
+  children,
+  className = "",
+}: {
+  title: ReactNode;
+  closeLabel: string;
+  onDismiss: () => void;
+  children: ReactNode;
+  className?: string;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
   const heading = useId();
   useLayoutEffect(() => {
     const dialog = ref.current!;
@@ -37,7 +82,7 @@ export function DetailDrawer({
   return (
     <dialog
       ref={ref}
-      className="detail-drawer"
+      className={"detail-drawer " + className}
       aria-labelledby={heading}
       onKeyDown={(event) => event.stopPropagation()}
       onCancel={(event) => {
@@ -51,39 +96,11 @@ export function DetailDrawer({
       <div>
         <header>
           <h2 id={heading}>{title}</h2>
-          <button aria-label="关闭详情" onClick={onDismiss}>
+          <button type="button" aria-label={closeLabel} onClick={onDismiss}>
             <X size={18} />
           </button>
         </header>
-        <section
-          ref={body}
-          className="detail-body"
-          aria-live="polite"
-          aria-atomic="true"
-        >
-          {facts && facts.length > 0 && <RecordFacts items={facts} />}
-          {children}
-        </section>
-        <footer>
-          <span>
-            第 {index + 1} / {count} {unit}
-          </span>
-          <Button
-            variant="outline"
-            disabled={!index}
-            onClick={() => onMove(index - 1)}
-          >
-            <ChevronLeft />
-            上一{unit}
-          </Button>
-          <Button
-            disabled={index >= count - 1}
-            onClick={() => onMove(index + 1)}
-          >
-            下一{unit}
-            <ChevronRight />
-          </Button>
-        </footer>
+        {children}
       </div>
     </dialog>
   );

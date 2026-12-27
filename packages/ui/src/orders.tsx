@@ -310,7 +310,7 @@ export function Orders({ limit = 6 }: { limit?: number }) {
           }}
         />
       )}
-      <div hidden={creating} className="list-content">
+      <div className="list-content">
         <Summary
           dates={[...new Set(orders.map((r) => r.date))].sort()}
           matches={matches}

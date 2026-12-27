@@ -307,7 +307,7 @@ export function Equipment() {
           }}
         />
       )}
-      <div hidden={creating} className="list-content">
+      <div className="list-content">
         <header>
           <div className="eq-title">
             <button

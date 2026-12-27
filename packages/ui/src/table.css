@@ -469,8 +469,7 @@
   align-items: center;
   gap: 6px;
 }
-.qb-field :is(select, input),
-.kit-create :is(input, select) {
+.qb-field :is(select, input) {
   min-width: 0;
   width: 100%;
   height: var(--afk-control);
@@ -483,8 +482,7 @@
 .qb-range input {
   padding-inline: 5px;
 }
-.qb-field :is(input, select):focus-visible,
-.kit-create :is(input, select):focus-visible {
+.qb-field :is(input, select):focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 1px;
 }
@@ -547,74 +545,24 @@
     color: var(--muted-foreground);
   }
 }
-.kit-create {
-  display: flex;
-  flex-direction: column;
-  max-height: max(300px, calc(100dvh - 220px));
-  gap: var(--afk-gap);
-  font: var(--afk-weight) var(--afk-body)/1.5 var(--afk-font);
+.detail-drawer.create-drawer {
+  width: min(100%, clamp(680px, 54vw, 1120px));
 }
-.equipment .kit-create {
-  padding-top: calc(var(--afk-gap) + 8px);
-}
-.create-heading,
-.create-actions,
-.create-steps,
-.create-steps li,
-.create-steps button {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.kit-create button:not(:disabled) {
-  cursor: pointer;
-}
-.create-heading button,
-.create-steps span {
-  display: grid;
-  place-items: center;
-}
-.create-heading button {
-  height: var(--afk-control);
-  width: var(--afk-control);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
-.create-heading button:hover {
-  background: var(--muted);
-}
-.create-steps {
-  overflow-x: auto;
-  flex-shrink: 0;
-  white-space: nowrap;
-  border-bottom: 1px solid var(--border);
-  padding-bottom: var(--afk-gap);
+.create-drawer .create-stage {
+  margin-inline-start: 1em;
+  font-size: var(--afk-body);
+  font-weight: var(--afk-weight);
   color: var(--muted-foreground);
 }
-.create-steps button {
-  min-height: var(--afk-control);
+.create-drawer > div > .create-actions {
+  justify-content: flex-end;
 }
-.create-steps span {
-  width: 1.55em;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--muted);
-  font-size: var(--afk-small);
-}
-.create-steps li[aria-current] button {
-  color: var(--foreground);
-  font-weight: var(--afk-medium);
-}
-.create-steps li[aria-current] span {
-  background: var(--primary);
-  color: var(--primary-foreground);
-}
-.create-steps button:not(:disabled) {
-  color: var(--primary);
+.create-drawer button,
+.create-grid select {
+  cursor: pointer;
 }
 .create-body {
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  container-type: inline-size;
   scroll-padding-block: 10px;
 }
 .create-body section + section {
@@ -655,29 +603,35 @@
   font-weight: var(--afk-medium);
 }
 .create-grid .create-value {
-  background: var(--background);
-  padding: 6px;
+  display: flex;
   min-width: 0;
+  background: var(--background);
 }
-.create-grid :is(input, select) {
+.create-drawer .create-grid :is(input, select) {
   display: block;
+  min-width: 0;
+  width: 100%;
+  min-height: var(--afk-row);
+  padding-inline: var(--afk-gap);
+  border: none;
+  border-radius: 0;
+  outline: none;
+  color: var(--foreground);
+  background: transparent;
 }
-.create-actions {
-  justify-content: flex-end;
-  flex-wrap: wrap;
+.create-grid .create-value:hover {
+  background: color-mix(in srgb, var(--primary) 3%, var(--background));
 }
-@container (max-width:480px) {
-  .kit-create {
-    max-height: max(300px, calc(100dvh - 200px));
-  }
-  .create-actions button {
-    padding-inline: 10px;
-  }
-  .create-steps,
-  .create-steps li,
-  .create-steps button {
-    gap: 4px;
-  }
+.create-grid .create-value:focus-within {
+  background: color-mix(in srgb, var(--primary) 7%, var(--background));
+  box-shadow: inset 0 -2px var(--primary);
+}
+.create-grid option {
+  background: var(--background);
+}
+.create-drawer .create-actions {
+  color: var(--muted-foreground);
+  font-size: var(--afk-small);
 }
 @container (width < calc(68em + 5px)) {
   .create-grid:has(> label:nth-child(4):last-child) {
