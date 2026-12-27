@@ -1,0 +1,47 @@
+@import "tailwindcss";
+@source "../../../packages/ui/src";
+@theme inline {
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+}
+body {
+  background: #f4f6fa;
+  color: #192743;
+  font:
+    14px/1.5 system-ui,
+    sans-serif;
+}
+label {
+  display: grid;
+  gap: 6px;
+  color: #42516a;
+}
+select,
+input {
+  border: 1px solid #d5dce7;
+  border-radius: 6px;
+  padding: 6px;
+  width: 100%;
+  height: 38px;
+  background: white;
+  color: #192743;
+}
+button,
+select,
+input {
+  cursor: pointer;
+}
+th,
+td {
+  text-align: left;
+  padding: 0 12px;
+  height: var(--afk-row);
+  border-bottom: 1px solid #e8edf4;
+  white-space: nowrap;
+}
+th {
+  background: #f5f7fb;
+  color: #526078;
+  font-weight: 500;
+  font-size: var(--afk-small);
+}

@@ -1,0 +1,22 @@
+{
+  "name": "eric-frontend-kit",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.32.1",
+  "scripts": {
+    "dev": "pnpm --filter @afk/studio dev",
+    "build": "pnpm --filter @afk/studio build",
+    "afk": "tsx apps/cli/src/index.ts",
+    "test": "vitest run",
+    "check": "tsc --noEmit && pnpm test && pnpm build"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "prettier": "^3.10.3",
+    "tsx": "^4",
+    "typescript": "~5.9.3",
+    "vitest": "^4"
+  }
+}

@@ -1,0 +1,19 @@
+import { resolve, css } from "@afk/core";
+export function generate(input: unknown) {
+  const contract = resolve(input);
+  return {
+    "design-contract.json": JSON.stringify(contract, null, 2) + "\n",
+    "tokens.css": css(contract.tokens),
+    "AGENTS.md": `# 项目 UI 约定
+
+使用 React、shadcn/ui 和 tokens.css。具体值见 design-contract.json。
+开发前检索项目组件，优先复用已有的业务组件和基础控件。
+正文使用 var(--afk-body)，页面标题使用 var(--afk-title)，辅助文字使用 var(--afk-small)。
+所有可见文字至少 ${contract.minSize}px。页面标题为 ${contract.pageTitle}px。
+主按钮配对使用 --primary 与 --primary-foreground。
+控件和表格行使用 --afk-control 与 --afk-row 作为最小高度，允许换行撑高。
+提交前检查键盘操作、加载、空数据、错误状态和 1366×768 下的布局。
+明确记录未能验证的项目。
+`,
+  };
+}

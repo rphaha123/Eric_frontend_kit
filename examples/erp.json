@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "preset": "erp",
+  "primary": "#185ABD",
+  "minSize": 14,
+  "pageTitle": 20,
+  "density": "compact"
+}

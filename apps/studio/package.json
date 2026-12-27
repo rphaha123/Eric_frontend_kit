@@ -1,0 +1,19 @@
+{
+  "name": "@afk/studio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "react": "^19",
+    "react-dom": "^19",
+    "@afk/core": "workspace:*",
+    "@afk/ui": "workspace:*",
+    "vite": "^7",
+    "@vitejs/plugin-react": "^5",
+    "@tailwindcss/vite": "^4",
+    "tailwindcss": "^4"
+  }
+}
