@@ -1,5 +1,12 @@
 import { useMemo, useId, useLayoutEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronDown, CircleAlert } from "lucide-react";
+import {
+  autoUpdate,
+  hide,
+  offset,
+  shift,
+  useFloating,
+} from "@floating-ui/react";
 import { HelpTip } from "./help-tip";
 import { SideDrawer } from "./detail-drawer";
 import { Button } from "./button";
@@ -80,6 +87,43 @@ function fieldError(
   return "请检查" + label + "的输入格式";
 }
 
+function FieldError({
+  id,
+  control,
+  message,
+}: {
+  id: string;
+  control: HTMLInputElement | HTMLSelectElement;
+  message: string;
+}) {
+  const { refs, floatingStyles, middlewareData } = useFloating({
+    elements: { reference: control },
+    strategy: "fixed",
+    placement: "bottom-start",
+    middleware: [offset(2), shift({ padding: 8 }), hide()],
+    whileElementsMounted(reference, floating, update) {
+      floating.showPopover?.();
+      return autoUpdate(reference, floating, update);
+    },
+  });
+  return (
+    <div
+      ref={refs.setFloating}
+      popover="manual"
+      role="alert"
+      className="create-error"
+      id={id}
+      style={{
+        ...floatingStyles,
+        visibility: middlewareData.hide?.referenceHidden ? "hidden" : undefined,
+      }}
+    >
+      <CircleAlert aria-hidden="true" size={14} />
+      {message}
+    </div>
+  );
+}
+
 export function CreatePage<T>({
   title,
   help,
@@ -98,9 +142,10 @@ export function CreatePage<T>({
   const id = useId();
   const [step, go] = useState(0);
   const [values, set] = useState<Record<string, string>>({});
-  const [error, report] = useState<{ field: string; message: string } | null>(
-    null,
-  );
+  const [error, report] = useState<{
+    control: HTMLInputElement | HTMLSelectElement;
+    message: string;
+  } | null>(null);
   const body = useRef<HTMLDivElement>(null);
   const stages = useMemo(
     () => createStages(columns, source),
@@ -132,6 +177,9 @@ export function CreatePage<T>({
         id={id}
         className="kit-create detail-body"
         aria-label={title}
+        onFocus={() => {
+          if (error && !error.control.matches(":focus")) report(null);
+        }}
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
@@ -144,7 +192,7 @@ export function CreatePage<T>({
                 .flatMap(([, fields]) => fields)
                 .find((f) => f.id === invalid.name)?.label ?? invalid.name;
             report({
-              field: invalid.name,
+              control: invalid,
               message: fieldError(invalid, label),
             });
             invalid.focus();
@@ -182,7 +230,8 @@ export function CreatePage<T>({
                     step: increment,
                     maxLength,
                   }) => {
-                    const issue = error?.field === key ? error.message : null;
+                    const issue =
+                      error?.control.name === key ? error.message : null;
                     const props = {
                       "aria-invalid": issue ? true : undefined,
                       "aria-describedby": issue ? id + "-error" : undefined,
@@ -244,10 +293,11 @@ export function CreatePage<T>({
           ))}
         </div>
         {error && (
-          <div role="alert" className="create-error" id={id + "-error"}>
-            <CircleAlert aria-hidden="true" size={15} />
-            {error.message}
-          </div>
+          <FieldError
+            id={id + "-error"}
+            control={error.control}
+            message={error.message}
+          />
         )}
       </form>
       <footer className="create-actions">

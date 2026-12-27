@@ -579,10 +579,11 @@
   container-type: inline-size;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scroll-padding-block: 16px;
+  scroll-padding-block: 16px 2em;
+  padding-bottom: 1.7em;
 }
 .create-body section + section {
-  margin-top: calc(var(--afk-gap) + 4px);
+  margin-top: max(1.7em, var(--afk-gap));
 }
 .create-body h3 {
   margin-bottom: 6px;
@@ -590,14 +591,14 @@
 .create-grid {
   display: flex;
   flex-wrap: wrap;
-  gap: 1px;
-  background: var(--create-line);
-  border: 1px solid var(--create-line);
+  gap: 1.7em 1px;
+  padding: 1px;
   border-radius: var(--radius);
   overflow: hidden;
 }
 .create-grid label {
   flex: 1 1 max(17em, 30%);
+  box-shadow: 0 0 0 1px var(--create-line);
   min-width: 0;
   display: grid;
   grid-template-columns: min(6.6em, 40%) minmax(0, 1fr);
@@ -660,13 +661,22 @@
   box-shadow: inset 0 -2px light-dark(#a12723, #ffaba7);
 }
 .create-error {
+  inset: auto;
+  margin: 0;
+  padding: 1px 5px;
+  border: 0;
+  border-radius: 3px;
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  pointer-events: none;
+  color: light-dark(#a12723, #ffaba7);
+  background: var(--background);
+  font: var(--afk-weight) var(--afk-small)/1.45 var(--afk-font);
+}
+.create-error:popover-open {
   display: flex;
   align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-  margin-top: 10px;
-  color: light-dark(#a12723, #ffaba7);
-  font-size: var(--afk-small);
+  gap: 4px;
 }
 .create-error svg {
   flex-shrink: 0;

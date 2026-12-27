@@ -235,12 +235,20 @@ test("设备全列筛选和新增未采样设备", async ({ page }) => {
     "请填写设备名称",
   );
   expect(await layout()).toEqual(before);
-  const lastGrid = await form.locator(".create-grid").last().boundingBox();
-  expect((await form.getByRole("alert").boundingBox())!.y).toBeGreaterThan(
-    lastGrid!.y + lastGrid!.height,
-  );
+  const checkAnchor = async (label: string) => {
+    const input = await form.getByLabel(label).boundingBox();
+    const alert = await form.getByRole("alert").boundingBox();
+    expect(Math.abs(alert!.x - input!.x)).toBeLessThan(1);
+    expect(alert!.y - input!.y - input!.height).toBeGreaterThanOrEqual(0);
+    expect(alert!.y - input!.y - input!.height).toBeLessThan(5);
+  };
+  await checkAnchor("设备名称");
   await form.getByLabel("设备名称").fill("新设备");
   await expect(form.getByRole("alert")).toHaveCount(0);
+  await drawer.getByText("下一步").click();
+  await expect(form.getByRole("alert")).toHaveText("请填写负责人");
+  await checkAnchor("负责人");
+  expect(await layout()).toEqual(before);
   await form.getByLabel("负责人").fill("王飞");
   await form.getByLabel("设备型号").fill("T-300");
   await drawer.getByText("下一步").click();
