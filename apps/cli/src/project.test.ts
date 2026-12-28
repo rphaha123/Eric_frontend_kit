@@ -18,6 +18,13 @@ test("standalone project ships source and license without workspace dependencies
     "workspaces.css",
     "controls.tsx",
     "operations.tsx",
+    "layout-gallery.tsx",
+    "layout-gallery.css",
+    "layout-analysis.tsx",
+    "layout-operations.tsx",
+    "layout-planning.tsx",
+    "layout-parts.tsx",
+
     "examples.css",
   ])
     expect(Object.keys(files)).toContain("src/" + name);

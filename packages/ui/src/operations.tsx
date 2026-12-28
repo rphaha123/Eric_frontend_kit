@@ -1,5 +1,5 @@
 import { PolicyTemplates } from "./policy-templates";
-import { useState } from "react";
+import { lazy, useState } from "react";
 import {
   TenantCapacity,
   QuotaEditor,
@@ -37,6 +37,7 @@ import {
   ruleSettings,
 } from "./example-data";
 
+const LayoutGallery = lazy(() => import("./layout-gallery"));
 type Log = (name: string, row: Entry, note: string) => void;
 type History = { log: Log; history: (r: Entry) => React.ReactNode };
 const text = { type: "text", required: true, maxLength: 48 } as const;
@@ -776,6 +777,7 @@ export function Operations({
     };
   }
   const pages = {
+    layouts: <LayoutGallery />,
     tenants: (
       <Tenants rows={customers} set={setCustomers} {...track("租户管理")} />
     ),

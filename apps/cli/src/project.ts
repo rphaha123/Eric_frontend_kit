@@ -70,9 +70,29 @@ export async function project(input: unknown) {
     "src/table.css": await source("packages/ui/src/table.css"),
     "src/records.tsx": await source("packages/ui/src/records.tsx"),
     "src/records.css": await source("packages/ui/src/records.css"),
-    "src/policy-templates.tsx": await source("packages/ui/src/policy-templates.tsx"),
-    "src/policy-templates.css": await source("packages/ui/src/policy-templates.css"),
+    "src/policy-templates.tsx": await source(
+      "packages/ui/src/policy-templates.tsx",
+    ),
+    "src/policy-templates.css": await source(
+      "packages/ui/src/policy-templates.css",
+    ),
     "src/controls.tsx": await source("packages/ui/src/controls.tsx"),
+    "src/layout-gallery.tsx": await source(
+      "packages/ui/src/layout-gallery.tsx",
+    ),
+    "src/layout-gallery.css": await source(
+      "packages/ui/src/layout-gallery.css",
+    ),
+    "src/layout-analysis.tsx": await source(
+      "packages/ui/src/layout-analysis.tsx",
+    ),
+    "src/layout-operations.tsx": await source(
+      "packages/ui/src/layout-operations.tsx",
+    ),
+    "src/layout-planning.tsx": await source(
+      "packages/ui/src/layout-planning.tsx",
+    ),
+    "src/layout-parts.tsx": await source("packages/ui/src/layout-parts.tsx"),
     "src/operations.tsx": await source("packages/ui/src/operations.tsx"),
     "src/workspaces.tsx": await source("packages/ui/src/workspaces.tsx"),
     "src/workspaces.css": await source("packages/ui/src/workspaces.css"),
@@ -116,6 +136,6 @@ body { padding: var(--afk-gap); background: var(--muted); }
 `,
     ".gitignore": "node_modules/\ndist/\n.env*\n",
     "README.md":
-      "# 采购管理示例\n\n使用 Node.js 22.12+ 和 pnpm 10。执行 pnpm install 后运行 pnpm dev，执行 pnpm build 检查类型并构建。请提交首次安装生成的 pnpm-lock.yaml。默认展示采购订单，通过 ?example=equipment、tenants、templates、policies、assets、alerts、audit 切换业务示例。\n",
+      "# 采购管理示例\n\n使用 Node.js 22.12+ 和 pnpm 10。执行 pnpm install 后运行 pnpm dev，执行 pnpm build 检查类型并构建。请提交首次安装生成的 pnpm-lock.yaml。默认展示采购订单，通过 ?example=equipment、layouts、tenants、templates、policies、assets、alerts、audit 切换业务示例。\n",
   };
 }
