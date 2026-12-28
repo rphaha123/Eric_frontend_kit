@@ -14,7 +14,7 @@
 
 在「业务示例」选择「MSS 安全运营」，或打开 `?example=mss&view=app` 查看完整工作台。首页聚合 10,000 户模拟租户的资源和服务风险，可由问题清单进入十个独立业务菜单。跨页选择最多十户，同一标签内保留变更，刷新重置。可用 `?example=mss&view=app&scene=health&scope=TN-10000` 直接打开指定租户的巡检页。
 
-[需求和验收记录](docs/mss.md) · [租户运营首页](docs/mss-cloud.png) · [十个业务界面](docs/mss.png)
+[MSS 平台 PRD V2](docs/mss.md) · [V1 原型与验收记录](docs/mss-prototype.md) · [租户运营首页](docs/mss-cloud.png) · [十个业务界面](docs/mss.png)
 
 ## 运行 Studio
 
