@@ -162,7 +162,15 @@ function Studio() {
   });
   const [tab, view] = useState("页面预览");
   const [width, resize] = useState(0);
-  const [collapsed, toggle] = useState(false);
+  const [collapsed, toggle] = useState(sample === "mss");
+  useEffect(() => {
+    const sync = () => {
+      const key = new URLSearchParams(location.search).get("example");
+      choose(key === "equipment" || isExample(key) ? key : "orders");
+    };
+    window.addEventListener("popstate", sync);
+    return () => window.removeEventListener("popstate", sync);
+  }, []);
   const [focus, expand] = useState(false);
   const code =
     tab === "设计变量" ? css(c.tokens) : JSON.stringify(draft, null, 2);
@@ -367,6 +375,16 @@ function Studio() {
       </fieldset>
     </div>
   );
+  if (
+    sample === "mss" &&
+    new URLSearchParams(location.search).get("view") === "app"
+  ) {
+    return (
+      <div className="mss-app" style={preview.tokens as CSSProperties}>
+        <Operations active="mss" />
+      </div>
+    );
+  }
   return (
     <main
       className={
@@ -472,6 +490,7 @@ function Studio() {
                 const key = e.target.value;
                 if (key === "orders" || key === "equipment" || isExample(key)) {
                   choose(key);
+                  if (key === "mss") toggle(true);
                   const url = new URL(location.href);
                   url.searchParams.set("example", key);
                   history.replaceState(null, "", url);
@@ -490,6 +509,17 @@ function Studio() {
             <strong>
               {tab === "设计变量" ? "tokens.css" : "frontend-kit.json"}
             </strong>
+          )}
+          {sample === "mss" && tab === "页面预览" && !mobile && (
+            <button
+              onClick={() => {
+                const url = new URL(location.href);
+                url.searchParams.set("view", "app");
+                window.open(url.href, "_blank", "noopener");
+              }}
+            >
+              独立打开
+            </button>
           )}
           {tab === "页面预览" ? (
             <>

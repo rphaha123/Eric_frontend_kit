@@ -33,7 +33,8 @@ for (const [scene, option, button, confirm] of cases) {
       .getByRole("navigation", { name: "运营场景" })
       .getByText(scene)
       .click();
-    await m.locator(".ms-top").getByText("江南制造").click();
+    await m.locator(".mc-trigger").hover();
+    await m.locator(".mc-pop").getByText("江南制造").click();
     if (option)
       await area
         .getByRole("button", { name: new RegExp(option) })
@@ -80,7 +81,8 @@ test("MSS 提炼、发布、跨户隔离与撤回", async ({ page }) => {
   await page.goto("/?example=mss&scene=intel");
   const m = page.locator(".ms"),
     area = m.locator("main");
-  await m.getByText("江南制造").click();
+  await m.locator(".mc-trigger").hover();
+  await m.locator(".mc-pop").getByText("江南制造").click();
   await area.getByText("可疑下载页").click();
   await expect(area.getByText(/生成规则/)).toBeDisabled();
   await area
@@ -97,9 +99,11 @@ test("MSS 提炼、发布、跨户隔离与撤回", async ({ page }) => {
   await area.getByText(/批量发布/).click();
   await m.getByText("确认发布 URL").click();
   await expect(area.locator("progress")).toHaveAttribute("value", "13");
-  await m.getByText("星桥科技").click();
+  await m.locator(".mc-trigger").hover();
+  await m.locator(".mc-pop").getByText("星桥科技").click();
   await expect(area).not.toContainText("sample.example");
-  await m.getByText("江南制造").click();
+  await m.locator(".mc-trigger").hover();
+  await m.locator(".mc-pop").getByText("江南制造").click();
   await area.getByText(/撤回（/).click();
   await m.getByText("确认撤回 URL").click();
   await expect(area.locator("progress")).toHaveAttribute("value", "0");
@@ -131,7 +135,8 @@ test("MSS 内部补丁按客户生成，与既有门户补丁独立", async ({ p
   await page.goto("/?example=mss&scene=intel");
   const m = page.locator(".ms"),
     area = m.locator("main");
-  await m.getByText("江南制造").click();
+  await m.locator(".mc-trigger").hover();
+  await m.locator(".mc-pop").getByText("江南制造").click();
   await area.getByText("门户会话异常", { exact: true }).click();
   const submit = async (name: string) => {
     await area.getByRole("button", { name: new RegExp(name + "（") }).click();
@@ -149,7 +154,8 @@ test("MSS 内部补丁按客户生成，与既有门户补丁独立", async ({ p
   await expect(area.locator(".ms-stages section").nth(1)).toContainText(
     "JN-1003",
   );
-  await m.getByText("星桥科技").click();
+  await m.locator(".mc-trigger").hover();
+  await m.locator(".mc-pop").getByText("星桥科技").click();
   await expect(area).not.toContainText("门户会话异常");
 });
 test("MSS 每户试点只选一台，回退恢复各自的原版本", async ({ page }) => {
@@ -184,4 +190,166 @@ test("MSS 窄屏长地址从核对到入库均可换行", async ({ page }) => {
   await m.getByText("URL 防护").click();
   await expect(m.locator(".ms-url")).toContainText("sample.example");
   expect(await m.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+});
+test("一级菜单独立链接、历史导航与客户范围", async ({ page }) => {
+  await page.goto("/?view=app&example=mss&scene=install");
+  const m = page.locator(".ms");
+  await expect(page.locator(".studio")).toHaveCount(0);
+  await expect(m.getByRole("navigation").getByRole("link")).toHaveCount(11);
+  await m.locator(".mc-trigger").hover();
+  await m.locator(".mc-pop").getByText("远航物流").click();
+  await m.getByRole("link", { name: "审批卸载" }).click();
+  await expect(page).toHaveURL(/scene=retire/);
+  await expect(m.getByText("查看关联资产")).toBeVisible();
+  await page.goBack();
+  await expect(m.getByRole("main", { name: "批量安装" })).toBeVisible();
+  await expect(m.locator(".ms-install aside")).toBeVisible();
+  await expect(m.locator(".ms-host")).toHaveCount(4);
+  await page.goForward();
+  await expect(page).toHaveTitle(/审批卸载/);
+});
+test("试点范围不可通过清单筛选扩大，空搜索可恢复", async ({ page }) => {
+  await page.goto("/?example=mss&scene=upgrade");
+  const m = page.locator(".ms-objects");
+  await m.getByText("后续批次", { exact: true }).first().click();
+  await expect(m.getByText(/按结果升级/)).toBeDisabled();
+  await m.getByRole("searchbox").fill("no-such-host");
+  await m.getByText("清空筛选").click();
+  await m.getByText("JN-1001").click();
+  await expect(page.getByRole("dialog")).toContainText("订单接口");
+  await page.keyboard.press("Escape");
+  await expect(m.getByText("JN-1001")).toBeFocused();
+});
+test("主备互换保留两名不同责任人及历史快照", async ({ page }) => {
+  await page.goto("/?example=mss&scene=team");
+  const m = page.locator(".ms");
+  await m.locator(".mc-trigger").hover();
+  await m.locator(".mc-pop").getByText("江南制造").click();
+  await m.getByText(/^移交主值（/).click();
+  await expect(m.getByRole("dialog")).toContainText("主备互换");
+  await m.getByText("确认交接").click();
+  await expect(m.locator(".ms-roster")).toContainText("主值　何安");
+  await expect(m.locator(".ms-roster")).toContainText("备值　周晓");
+  await m.getByText("查看回执").click();
+  await expect(m.locator(".ms-results")).toContainText("周晓 → 何安");
+});
+test("待核实情报仅可为已复核客户生成，地址无匹配时禁止发布", async ({
+  page,
+}) => {
+  await page.goto("/?example=mss&scene=intel");
+  const m = page.locator(".ms");
+  await m.locator(".mc-trigger").hover();
+  await m.locator(".mc-pop").getByText("江南制造").click();
+  await m.getByText("可疑下载页", { exact: true }).click();
+  await m.getByText(/标记已核实/).click();
+  await m.getByText("确认核实线索").click();
+  await m.locator(".mc-trigger").hover();
+  await m.locator(".mc-pop").getByText("值班组 · 3 户").click();
+  await m.getByText("可疑下载页", { exact: true }).click();
+  await m.getByText(/生成规则（1/).click();
+  await expect(
+    m.getByRole("dialog").getByLabel("整组选择远航物流"),
+  ).toBeDisabled();
+  await m.getByText("确认生成规则").click();
+  await m.getByRole("link", { name: "URL 防护" }).click();
+  await m.getByLabel("查找规则地址").fill("missing-url");
+  await expect(m.getByText(/^批量发布（/)).toBeDisabled();
+});
+test("万户工作台按地域和告警联查，跨页选择后返回原队列", async ({ page }) => {
+  await page.goto("/?view=app&example=mss");
+  const m = page.locator(".ms");
+  await expect(m.locator(".mc-metrics")).toContainText("10,000");
+  await expect(m.locator("tbody tr")).toHaveCount(10);
+  await m.locator(".mc-region").getByText("华南").click();
+  await m
+    .locator(".mc-metrics")
+    .getByText(/探针异常/)
+    .click();
+  await expect(m.locator("tbody tr").first()).toContainText("华南");
+  await m.locator("tbody input").first().check();
+  await m.getByLabel("下一页租户").click();
+  await m.locator("tbody input").first().check();
+  await m.getByText("进入巡检（2）").click();
+  await expect(m.locator(".ms-group")).toHaveCount(2);
+  await page.goBack();
+  await expect(m.locator(".mc-region[aria-pressed=true]")).toContainText(
+    "华南",
+  );
+  await expect(m.locator(".mc-selection button")).toHaveCount(2);
+  await expect(m.locator("tbody input").first()).toBeChecked();
+});
+test("搜索末户，资源扩容只写入目标回执，切换租户后无串户", async ({ page }) => {
+  await page.goto("/?view=app&example=mss");
+  const m = page.locator(".ms");
+  await m.getByLabel("搜索租户名称或编号").fill("tn-10000");
+  await m.getByText("资源", { exact: true }).click();
+  await m.getByText("席位扩容").click();
+  await m.getByRole("spinbutton", { name: "新增席位" }).fill("0");
+  await expect(m.getByText("核对变更")).toBeDisabled();
+  await m.getByRole("spinbutton", { name: "新增席位" }).fill("15");
+  await m.getByText("核对变更").click();
+  await m.getByText("确认扩容").click();
+  await m.getByText("查看回执").click();
+  await expect(page).toHaveURL(/scope=TN-10000/);
+  await expect(m.locator(".ms-results")).toContainText("→");
+  await m.locator(".mc-trigger").click();
+  await m.getByLabel("租户名称或 TN 编号").fill("TN-00001");
+  await page.keyboard.press("Enter");
+  await expect(m.locator(".ms-jobs")).not.toContainText("MS-1003");
+});
+test("服务过期时限制部署，续期后客户可操作", async ({ page }) => {
+  await page.goto("/?view=app&example=mss&scene=install&scope=TN-00367");
+  const m = page.locator(".ms");
+  await expect(m.getByText(/^批量安装（/)).toBeDisabled();
+  await m.getByText("管理服务").click();
+  await m.getByText("资源", { exact: true }).click();
+  await m.getByText("核对变更").click();
+  await m.getByText("确认续期").click();
+  await m.getByRole("link", { name: "批量安装" }).click();
+  await expect(m.getByText(/^批量安装（/)).toBeEnabled();
+});
+test("触屏切换万户范围及无效范围恢复", async ({ browser }) => {
+  const page = await browser.newPage({
+    viewport: { width: 320, height: 780 },
+    hasTouch: true,
+  });
+  try {
+    await page.goto("/?view=app&example=mss&scene=health&scope=TN-99999");
+    const m = page.locator(".ms");
+    await expect(m.getByRole("alert")).toBeVisible();
+    await m.locator(".mc-trigger").tap();
+    await m.getByLabel("租户名称或 TN 编号").fill("10000");
+    await m.getByText("TN-10000", { exact: true }).tap();
+    await expect(m.locator(".ms-group")).toHaveCount(1);
+    await m.getByRole("link", { name: "租户运营" }).tap();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(320);
+  } finally {
+    await page.close();
+  }
+});
+test("批量日志增配只修改已勾选的租户，跳页与折叠监控保持可用", async ({
+  page,
+}) => {
+  await page.goto("/?view=app&example=mss");
+  const m = page.locator(".ms");
+  await m.getByText("收起监控").click();
+  await expect(m.locator(".mc-chart")).toHaveCount(0);
+  const box = m.getByLabel("租户页码");
+  await box.fill("1000");
+  await box.press("Enter");
+  await expect(m.locator("tbody")).toContainText("TN-10000");
+  const before = await m.locator("tbody tr").nth(2).innerText();
+  await m.locator("tbody input").first().check();
+  await m.locator("tbody input").nth(1).check();
+  await m.getByText("批量调配").click();
+  await m.getByText("日志增配", { exact: true }).click();
+  await m.getByText("核对变更（2）").click();
+  await expect(m.locator(".ms-checks label")).toHaveCount(2);
+  await m.getByText("确认日志增配").click();
+  await expect(m.locator(".ms-notice")).toContainText("成功 2");
+  expect(await m.locator("tbody tr").nth(2).innerText()).toBe(before);
+  await m.getByText("查看回执").click();
+  await expect(m.locator(".ms-results>div")).toHaveCount(2);
 });

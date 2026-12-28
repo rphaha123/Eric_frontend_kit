@@ -62,7 +62,7 @@
     footer label,
     .ms-risklist
   ),
-.ms-shell > nav button,
+.ms-shell > nav a,
 .ms-team button,
 .ms-intel button,
 .ms-url button {
@@ -141,12 +141,12 @@
   background: color-mix(in srgb, var(--muted) 65%, var(--background));
   border-right: var(--line);
 }
-.ms-shell > nav button {
+.ms-shell > nav a {
   width: 100%;
   min-height: var(--afk-row);
   padding: 5px 10px;
 }
-.ms-shell > nav button:is(:nth-child(6), :nth-child(7), :last-child) {
+.ms-shell > nav a:is(:nth-child(6), :nth-child(7), :last-child) {
   margin-top: var(--gap);
 }
 .ms-shell > main {
@@ -358,7 +358,7 @@
   border-radius: var(--radius) var(--radius) 0 0;
 }
 .ms-library + .ms-row span,
-.ms-stages section > div:last-child span {
+.ms-stages section > div:last-child button {
   padding: 5px 8px;
   background: var(--muted);
   border-radius: var(--radius);
@@ -533,7 +533,7 @@
     border-bottom: var(--line);
     padding: 5px;
   }
-  .ms .ms-shell > nav button {
+  .ms .ms-shell > nav a {
     margin: 0;
     justify-content: center;
     min-height: var(--afk-control);
@@ -561,7 +561,7 @@
     margin-left: 0;
     width: 100%;
   }
-  .ms-shell > nav button svg,
+  .ms-shell > nav a svg,
   .ms-arrow {
     display: none;
   }
@@ -606,15 +606,15 @@
   .ms-shell > nav {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
-  .ms-shell > nav button {
+  .ms-shell > nav a {
     grid-column: span 2;
   }
-  .ms-shell > nav button:nth-child(n + 7) {
+  .ms-shell > nav a:nth-child(n + 7) {
     grid-column: span 3;
   }
 }
 @container mss (max-width:500px) {
-  .ms .ms-shell > nav button {
+  .ms .ms-shell > nav a {
     min-height: 36px;
     padding-inline: 0;
   }
@@ -646,7 +646,7 @@
     max-height: 24dvh;
     overflow-y: auto;
   }
-  .ms-stages section > div:last-child span {
+  .ms-stages section > div:last-child button {
     padding-inline: 4px;
   }
   .ms .ms-intel section:first-child button {
@@ -742,5 +742,766 @@
   }
   .ms .ms-jobs nav button time {
     display: none;
+  }
+}
+
+/* 一级导航和页面滚动共享同一个容器，长清单保留当前客户和操作入口。 */
+.ms-shell {
+  min-height: calc(100dvh - 232px);
+  grid-template-columns: 12em minmax(0, 1fr);
+}
+.ms-shell > nav a {
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--radius);
+  padding-inline: 14px;
+  min-height: calc(var(--afk-row) + 6px);
+}
+.ms-shell > nav a:hover,
+.ms-ticket:hover {
+  background: var(--muted);
+}
+.ms-shell > nav a[aria-current],
+.ms-ticket[aria-pressed="true"] {
+  background: var(--wash);
+  color: var(--ink);
+  box-shadow: inset 0 1px 2px #1227460b;
+}
+.ms-shell main:focus {
+  outline: none;
+}
+.ms-top {
+  background: var(--background);
+  position: sticky;
+  top: 0;
+  z-index: 4;
+}
+.ms .ms-head {
+  min-height: calc(var(--afk-row) + 26px);
+}
+.ms-head h2 {
+  font-size: var(--afk-title);
+}
+.ms .ms-filter,
+.ms-search,
+.ms-record button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.ms .ms-filter {
+  flex-wrap: wrap;
+  gap: var(--gap);
+  margin-block: var(--gap);
+}
+.ms .ms-search {
+  position: relative;
+  margin-left: auto;
+  max-width: 100%;
+  width: 17em;
+}
+.ms-search svg {
+  position: absolute;
+  left: 8px;
+  color: var(--muted-foreground);
+}
+.ms .ms-search input {
+  width: 100%;
+  padding-left: 30px;
+  cursor: text;
+}
+.ms .ms-gap {
+  margin-block: 8px;
+  gap: var(--pad);
+}
+.ms-objects,
+.ms-sub,
+.ms-split {
+  border-top: var(--line);
+  margin-top: var(--pad);
+  padding-top: var(--gap);
+}
+.ms-sub {
+  margin-bottom: var(--gap);
+}
+.ms-scroll {
+  overflow: auto;
+  max-height: 48dvh;
+  overscroll-behavior: contain;
+}
+.ms .ms-record {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.9fr 1.4fr 1fr 1.3fr minmax(9em, auto);
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  min-height: var(--afk-row);
+  border-bottom: var(--line);
+}
+.ms-record:hover,
+.ms-legend {
+  background: var(--muted);
+}
+.ms-legend {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.ms .ms-record button {
+  color: var(--ink);
+  gap: 2px;
+  min-height: 28px;
+}
+.ms .ms-record button:hover {
+  text-decoration: underline;
+}
+.ms .ms-record button:disabled {
+  color: var(--muted-foreground);
+}
+.ms-cover,
+.ms-roster,
+.ms-split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19em), 1fr));
+  gap: var(--pad);
+  margin-block: var(--pad);
+}
+.ms-cover > div,
+.ms-roster > section {
+  min-width: 0;
+}
+.ms-cover > div + div,
+.ms-roster > section + section,
+.ms-split > section + section {
+  padding-inline-start: var(--pad);
+  border-inline-start: var(--line);
+}
+.ms-track {
+  height: 7px;
+  background: var(--muted);
+  display: flex;
+  margin-block: var(--gap);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.ms-track i,
+.ms-cover span:before {
+  background: var(--good);
+}
+.ms-track i:nth-child(2),
+.ms-cover span:nth-child(2):before {
+  background: var(--accent);
+}
+.ms-track i:nth-child(3),
+.ms-cover span:nth-child(3):before {
+  background: var(--warn);
+}
+.ms-track i:nth-child(4),
+.ms-cover span:nth-child(4):before {
+  background: var(--muted-foreground);
+}
+.ms-cover span:before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-right: 5px;
+}
+.ms-roster button {
+  margin-top: var(--gap);
+}
+.ms-blank {
+  text-align: center;
+  padding: var(--pad);
+}
+.ms .ms-host {
+  grid-template-columns: 18px 1fr 2fr 1fr 1fr 4em;
+  min-height: calc(var(--afk-row) + 6px);
+}
+.ms-host button {
+  text-align: start;
+}
+.ms-install aside > button {
+  margin-top: var(--gap);
+}
+.ms .ms-ticket {
+  width: 100%;
+  text-align: left;
+  padding: var(--gap);
+}
+.ms-retire .kit-facts {
+  margin-block: var(--gap);
+  grid-template-columns: 1fr;
+}
+.ms-retire .kit-facts > div {
+  grid-template-columns: 7em minmax(0, 1fr);
+}
+.ms .ms-jobs nav button {
+  min-height: 4.7em;
+}
+.ms .ms-jobs p {
+  overflow-wrap: anywhere;
+}
+.ms .ms-url .ms-search {
+  margin-left: 0;
+  width: 100%;
+}
+.ms .ms-split h3 {
+  margin-block: var(--gap);
+}
+.ms-shell > main > .kit-facts {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-block: var(--gap);
+}
+.ms .ms-stages section > div:last-child {
+  max-height: 21dvh;
+  overflow-y: auto;
+}
+@container mss (min-width:951px) {
+  .ms-shell > nav {
+    position: sticky;
+    top: 60px;
+    align-self: start;
+    max-height: calc(100dvh - 235px);
+    overflow-y: auto;
+  }
+  .ms-shell {
+    background: linear-gradient(
+      to right,
+      color-mix(in srgb, var(--muted) 65%, var(--background)) 12em,
+      transparent 12em
+    );
+  }
+}
+@container mss (max-width: 1150px) {
+  .ms .ms-record {
+    grid-template-columns: 1fr 1fr 1.5fr 1.2fr 1fr 1.1fr 8em;
+  }
+  .ms .ms-record .ms-row {
+    gap: 4px;
+  }
+}
+@container mss (max-width: 850px) {
+  .ms-shell > main > .kit-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ms .ms-record {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding-block: var(--gap);
+  }
+  .ms .ms-record .ms-row {
+    grid-column: span 2;
+    justify-content: end;
+  }
+  .ms .ms-legend {
+    display: none;
+  }
+  .ms-record > span:nth-child(3) {
+    grid-column: span 1;
+  }
+  .ms-cover,
+  .ms-roster,
+  .ms-split {
+    grid-template-columns: 1fr;
+  }
+  .ms-cover > div + div,
+  .ms-roster > section + section,
+  .ms-split > section + section {
+    padding: 0;
+    border: none;
+  }
+}
+@container mss (max-width:720px) {
+  .ms-top {
+    position: static;
+  }
+  .ms-shell > main > .kit-facts {
+    grid-template-columns: 1fr;
+  }
+  .ms .ms-host {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+  .ms .ms-host svg {
+    display: none;
+  }
+  .ms-host > span:nth-child(3) {
+    grid-column: span 2;
+  }
+  .ms .ms-record {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ms .ms-search {
+    margin: 0;
+    width: 100%;
+  }
+  .ms .ms-record .ms-row {
+    justify-content: start;
+    gap: 20px;
+  }
+  .ms .ms-filter {
+    gap: 6px;
+  }
+  .ms-ticket .kit-status {
+    flex: none;
+  }
+  .ms-team .ms-duty {
+    flex-wrap: wrap;
+  }
+  .ms-shell > nav a {
+    padding: 3px;
+  }
+}
+.mss-app .work-root {
+  min-height: 100dvh;
+  border-radius: 0;
+}
+.mss-app .ms-shell {
+  min-height: calc(100dvh - 58px);
+}
+.mss-app .ms-shell > nav {
+  max-height: calc(100dvh - 60px);
+}
+.ms .ms-stages button:hover {
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.ms .mc-platform,
+.mc-scope {
+  margin-left: auto;
+  color: var(--ink);
+}
+.mc-scope {
+  position: relative;
+}
+.mc-trigger,
+.mc-pop button,
+.mc-selection,
+.mc-selection button,
+.mc-tools label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.mc-trigger,
+.ms select,
+.ms .mc-number {
+  padding: 3px 9px;
+  border: var(--line);
+  border-radius: var(--radius);
+  background: var(--background);
+  min-height: var(--afk-control);
+}
+.mc-number {
+  width: 7em;
+}
+.mc-pop {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  width: min(24em, 92cqw);
+  padding: 10px;
+  border: var(--line);
+  border-radius: var(--radius);
+  background: var(--background);
+  box-shadow: 0 12px 32px #10244122;
+  max-height: 62dvh;
+  overflow: auto;
+  color: var(--foreground);
+}
+.mc-pop button {
+  width: 100%;
+  justify-content: space-between;
+  padding: 8px;
+}
+.mc-pop button[aria-pressed="true"],
+.mc-selection button {
+  color: var(--ink);
+  background: var(--wash);
+}
+.ms .mc-pop .ms-search {
+  width: 100%;
+  margin-bottom: 6px;
+}
+.mc-metrics {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: var(--gap);
+  margin-bottom: var(--gap);
+}
+.mc-metrics button {
+  display: grid;
+  text-align: left;
+  gap: 4px;
+  padding: 8px var(--gap);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.mc-metrics strong {
+  font-size: var(--afk-title);
+}
+.mc-metrics button[aria-pressed="true"],
+.mc-region[aria-pressed="true"] {
+  background: var(--wash);
+  color: var(--ink);
+  box-shadow: inset 0 1px 3px #15368613;
+}
+.mc-monitor {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: var(--pad);
+  padding: var(--gap) 0;
+  border-bottom: var(--line);
+}
+.mc-monitor .ms-filter {
+  margin-top: 0;
+}
+.mc-monitor .ms-filter strong {
+  margin-left: auto;
+  color: var(--ink);
+}
+.mc-region {
+  display: grid;
+  grid-template-columns: 1fr 0.9fr 1.65fr 1fr;
+  width: 100%;
+  align-items: center;
+  text-align: right;
+  padding: 0 6px;
+  min-height: 32px;
+}
+.mc-region > *:first-child {
+  text-align: left;
+}
+.mc-region meter {
+  width: 50%;
+  height: 10px;
+  margin-right: 5px;
+  accent-color: var(--accent);
+}
+.mc-chart {
+  height: 150px;
+  display: grid;
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+  gap: 4px;
+  padding-bottom: 24px;
+  background: repeating-linear-gradient(
+    to top,
+    transparent 0 31px,
+    var(--border) 31px 32px
+  );
+}
+.mc-chart button {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  opacity: 0.8;
+}
+.mc-chart button[aria-pressed="true"],
+.mc-chart button:hover {
+  opacity: 1;
+  background: var(--wash);
+}
+.mc-chart button[aria-pressed="true"] b {
+  color: var(--ink);
+}
+.mc-chart span {
+  display: flex;
+  flex-direction: column-reverse;
+  width: 84%;
+  border-radius: 2px 2px 0 0;
+  overflow: hidden;
+}
+.mc-chart b {
+  position: absolute;
+  top: 100%;
+  white-space: nowrap;
+  font-size: var(--afk-small);
+}
+.mc-region i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  margin-right: 7px;
+}
+.mc-monitor [data-region="0"] {
+  background: var(--accent);
+}
+.mc-monitor [data-region="1"] {
+  background: color-mix(in srgb, var(--accent) 60%, var(--background));
+}
+.mc-monitor [data-region="2"] {
+  background: var(--good);
+}
+.mc-monitor [data-region="3"] {
+  background: color-mix(in srgb, var(--good) 50%, var(--background));
+}
+.mc-monitor [data-region="4"] {
+  background: color-mix(in srgb, var(--warn) 82%, var(--background));
+}
+.mc-tools label {
+  margin-left: auto;
+}
+.mc-tools button[aria-label] {
+  padding: 6px;
+}
+.mc-tools button:disabled {
+  opacity: 0.5;
+}
+.mc-selection {
+  flex-wrap: wrap;
+  margin-bottom: var(--gap);
+}
+.mc-selection button {
+  padding: 4px 8px;
+}
+.mc-table {
+  overflow: auto;
+  overscroll-behavior: contain;
+  max-height: 58dvh;
+}
+.mc-table table {
+  width: 100%;
+  white-space: nowrap;
+  text-align: left;
+  border-spacing: 0;
+  border-collapse: separate;
+}
+.mc-table :is(td, th) {
+  height: var(--afk-row);
+  padding: 0 8px;
+  border-bottom: var(--line);
+  background: var(--surface, var(--background));
+}
+.mc-table th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  --surface: var(--muted);
+  font-weight: var(--afk-heading);
+}
+.mc-table tbody tr:is(:hover, [data-selected="true"]) {
+  --surface: color-mix(in srgb, var(--accent) 7%, var(--background));
+}
+.mc-table :is(th, td):last-child {
+  position: sticky;
+  right: 0;
+  box-shadow: -4px 0 6px -4px #172c4922;
+}
+.mc-table td:last-child button {
+  min-height: var(--afk-control);
+  padding: 0 8px;
+}
+.mc-warn {
+  color: var(--warn);
+}
+.ms .mc-table input {
+  width: 15px;
+  height: 15px;
+}
+.ms-shell > nav a:nth-child(6) {
+  margin-top: 0;
+}
+.ms-shell > nav a:is(:nth-child(2), :nth-child(8)) {
+  margin-top: var(--gap);
+}
+@container mss (max-width:950px) {
+  .ms-shell > nav a:first-child {
+    grid-column: 1/-1;
+  }
+  .ms .ms-shell > nav a {
+    margin-top: 0;
+  }
+  .mc-monitor {
+    grid-template-columns: 1fr;
+  }
+  .mc-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .mc-tools label {
+    margin-left: 0;
+  }
+}
+@container mss (max-width:720px) {
+  .ms .ms-top {
+    position: relative;
+    gap: 4px;
+  }
+  .mc-scope {
+    position: static;
+  }
+  .mc-pop {
+    right: 6px;
+  }
+  .ms .mc-metrics button {
+    padding: 5px;
+    letter-spacing: 0;
+  }
+  .ms .mc-monitor .ms-filter strong {
+    margin-left: 0;
+  }
+  .mc-chart {
+    gap: 1px;
+  }
+  .mc-chart button {
+    min-width: 0;
+  }
+  .mc-chart b {
+    transform: translateX(6px);
+  }
+  .mc-region {
+    grid-template-columns: 1fr 1fr 1fr 1.3fr;
+  }
+  .mc-region meter {
+    display: none;
+  }
+  .mc-table :is(th, td):last-child {
+    position: static;
+    box-shadow: none;
+  }
+  .mc-table :is(th, td):nth-child(2) {
+    position: sticky;
+    left: 0;
+    max-width: 10em;
+    white-space: normal;
+  }
+  .ms .ms-top .mc-trigger {
+    padding-inline: 6px;
+  }
+  .ms .ms-top h2 {
+    font-size: var(--afk-section);
+  }
+}
+@container mss (max-width:24em) {
+  .ms-shell > nav a:nth-child(7) {
+    grid-column: span 2;
+  }
+}
+.ms .mc-jump {
+  cursor: text;
+  width: 4.5em;
+  text-align: center;
+  border: var(--line);
+  border-radius: var(--radius);
+  min-height: var(--afk-control);
+}
+.ms .mc-adjust {
+  background: var(--muted);
+  padding: var(--gap);
+}
+.ms .mc-metrics button {
+  box-shadow: none;
+  border-radius: var(--radius);
+}
+.mc-metrics {
+  background: color-mix(in srgb, var(--muted) 55%, var(--background));
+  padding: 4px;
+  gap: 4px;
+  border-radius: var(--radius);
+}
+.ms .mc-metrics button[aria-pressed="true"] {
+  background: var(--background);
+  box-shadow: 0 1px 5px #142c4d20;
+}
+.mc-region meter::-webkit-meter-bar {
+  background: var(--muted);
+  border: 0;
+}
+.mc-region meter::-webkit-meter-optimum-value {
+  background: var(--accent);
+}
+.ms .ms-map {
+  max-height: 47dvh;
+  overflow: auto;
+  scrollbar-gutter: stable;
+}
+.ms-watch > div > .ms-tabs {
+  margin-top: var(--gap);
+}
+.ms .ms-shell > nav a {
+  white-space: nowrap;
+}
+.ms[data-large="true"]
+  :is(
+    .ms-install > section,
+    .ms-retire > section,
+    .ms-url > section:last-child,
+    .ms-team > section:first-child,
+    .ms-cover,
+    .ms-roster,
+    .ms-split > section:last-child
+  ) {
+  max-height: 40dvh;
+  overflow: auto;
+  scrollbar-gutter: stable;
+}
+.ms[data-large="true"] :is(.ms-cover, .ms-roster) {
+  max-height: 24dvh;
+}
+.ms[data-large="true"] .ms-install > section {
+  max-height: 70dvh;
+}
+.ms[data-large="true"] .ms-retire > section {
+  max-height: 68dvh;
+}
+.ms .ms-install > section > .ms-filter {
+  position: sticky;
+  top: 0;
+  background: var(--background);
+  z-index: 1;
+}
+.ms .ms-host {
+  grid-template-columns: 18px minmax(8em, 1fr) 1.65fr 1.45fr 1fr 4em;
+}
+@container mss (max-width:1080px) {
+  .ms .ms-host {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+  .ms-host svg {
+    display: none;
+  }
+  .ms-host > span:nth-child(3) {
+    grid-column: span 2;
+  }
+}
+@container mss (max-width:720px) {
+  .ms .ms-map {
+    max-height: 34dvh;
+  }
+  .ms .ms-install > section,
+  .ms .ms-retire > section,
+  .ms .ms-cover,
+  .ms .ms-roster {
+    max-height: 43dvh;
+    overflow: auto;
+  }
+  .ms .mc-region {
+    font-size: var(--afk-small);
+  }
+  .ms .ms-shell > nav a {
+    white-space: normal;
+  }
+  .ms .ms-filter .mc-number {
+    width: 5.5em;
+  }
+}
+.mc-region {
+  gap: 6px;
+  grid-template-columns: 1fr 0.95fr 1.65fr 1.1fr;
+}
+.mc-region span {
+  white-space: nowrap;
+}
+.mc-region meter {
+  width: 42%;
+}
+@container mss (max-width:1080px) {
+  .mc-region {
+    font-size: var(--afk-small);
+    grid-template-columns: 1fr 0.95fr 1.5fr 1.1fr;
   }
 }

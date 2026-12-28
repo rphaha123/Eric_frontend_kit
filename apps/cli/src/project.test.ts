@@ -22,6 +22,9 @@ test("standalone project ships source and license without workspace dependencies
     "mss.css",
     "mss-model.ts",
     "mss-parts.tsx",
+    "mss-objects.tsx",
+    "mss-cloud.tsx",
+    "mss-directory.ts",
     "mss-fleet.tsx",
     "mss-defense.tsx",
 

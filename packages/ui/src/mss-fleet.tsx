@@ -1,3 +1,11 @@
+import {
+  Objects,
+  Coverage,
+  HostDetail,
+  business,
+  serviceOf,
+  SearchBox,
+} from "./mss-objects";
 import { useState } from "react";
 import {
   Monitor,
@@ -17,10 +25,25 @@ import {
   tone,
   type Context,
 } from "./mss-parts";
-import { installed, latest, signature, versions, libraries } from "./mss-model";
+import {
+  planTargets,
+  exclusion,
+  installed,
+  latest,
+  signature,
+  versions,
+  libraries,
+} from "./mss-model";
 export function Health(ctx: Context) {
   const [id, pick] = useState("");
+  const [mode, setMode] = useState(
+    ctx.hosts.length > 90 &&
+      ctx.hosts.some((h) => installed(h) && h.state !== "在线")
+      ? "只看异常"
+      : "全部节点",
+  );
   const hosts = ctx.hosts.filter(installed);
+  const [detail, open] = useState(-1);
   const current =
     hosts.find((h) => h.id === id) ??
     hosts.find((h) => h.state !== "在线") ??
@@ -49,23 +72,71 @@ export function Health(ctx: Context) {
               />
             ))}
           </div>
-          <Groups ctx={ctx}>
-            {(items) => (
-              <div className="ms-nodes">
-                {items.filter(installed).map((h) => (
-                  <button
-                    key={h.id}
-                    data-health={h.state}
-                    aria-label={h.id + " " + h.state}
-                    aria-pressed={h === current}
-                    onClick={() => pick(h.id)}
-                  >
-                    {h.id.slice(-2)}
-                  </button>
-                ))}
-              </div>
-            )}
-          </Groups>
+          <Tabs
+            values={["全部节点", "只看异常"]}
+            selected={mode}
+            onPick={setMode}
+          />
+          {mode === "只看异常" && !hosts.some((h) => h.state !== "在线") && (
+            <p>当前范围无异常节点</p>
+          )}
+          <div className="ms-map">
+            <Groups
+              ctx={{
+                ...ctx,
+                orgs: ctx.orgs.filter(
+                  (org) =>
+                    mode === "全部节点" ||
+                    hosts.some((h) => h.org === org && h.state !== "在线"),
+                ),
+              }}
+            >
+              {(items) => (
+                <>
+                  <div className="ms-row ms-gap">
+                    <span>
+                      部署 {items.filter(installed).length} / {items.length}
+                    </span>
+                    <span>
+                      软件待升级{" "}
+                      {
+                        items.filter(
+                          (h) => installed(h) && h.version !== latest,
+                        ).length
+                      }
+                    </span>
+                    <span>
+                      旧库{" "}
+                      {
+                        items.filter((h) => installed(h) && h.lib !== signature)
+                          .length
+                      }
+                    </span>
+                    <span>主值 {ctx.store.owners[items[0].org]}</span>
+                  </div>
+                  <div className="ms-nodes">
+                    {items
+                      .filter(
+                        (h) =>
+                          installed(h) &&
+                          (mode === "全部节点" || h.state !== "在线"),
+                      )
+                      .map((h) => (
+                        <button
+                          key={h.id}
+                          data-health={h.state}
+                          aria-label={h.id + " " + h.state}
+                          aria-pressed={h === current}
+                          onClick={() => pick(h.id)}
+                        >
+                          {h.id.slice(-2)}
+                        </button>
+                      ))}
+                  </div>
+                </>
+              )}
+            </Groups>
+          </div>
         </div>
         {current && (
           <aside>
@@ -77,6 +148,7 @@ export function Health(ctx: Context) {
             <RecordFacts
               items={[
                 { label: "服务客户", value: current.org },
+                { label: "业务位置", value: business(current) },
                 { label: "主值", value: ctx.store.owners[current.org] },
                 { label: "系统", value: current.os },
                 { label: "软件版本", value: current.version },
@@ -96,9 +168,41 @@ export function Health(ctx: Context) {
                 },
               ]}
             />
+            <div className="ms-filter">
+              <button
+                className="ms-link"
+                onClick={() => open(hosts.indexOf(current))}
+              >
+                查看资产档案
+              </button>
+              <Action
+                ctx={ctx}
+                targets={[current]}
+                cmd={{ type: "复检" }}
+                label="单机复检"
+                secondary
+              />
+            </div>
           </aside>
         )}
       </div>
+      <HostDetail ctx={ctx} rows={hosts} index={detail} pick={open} />
+      <Objects
+        ctx={ctx}
+        title="心跳与进程"
+        rows={hosts}
+        cmd={{ type: "复检" }}
+        filter={(h) => (h.state === "在线" ? "正常运行" : "待排查")}
+        initial="待排查"
+        attribute="最近心跳"
+        value={(h) => (h.state === "离线" ? "32 分钟前" : "1 分钟前")}
+        onInspect={(h) => {
+          pick(h.id);
+          document
+            .querySelector(".ms-watch aside")
+            ?.scrollIntoView({ block: "nearest" });
+        }}
+      />
     </>
   );
 }
@@ -107,7 +211,23 @@ export function Install(ctx: Context) {
   const items = ctx.hosts.filter(
     (h) => h.state === "未安装" && (os === "全部平台" || h.os === os),
   );
-  const available = items.filter((h) => h.eligible);
+  const [query, search] = useState(""),
+    [index, pick] = useState(-1);
+  const filtered = items.filter((h) =>
+    [h.id, h.org, business(h)]
+      .join(" ")
+      .toLowerCase()
+      .includes(query.trim().toLowerCase()),
+  );
+  const plan = planTargets(ctx.store, filtered, { type: "安装" });
+  const available = filtered.filter((h, i) => !plan[i].why);
+  const receipts = ctx.store.jobs
+    .filter((j) => j.cmd.type === "安装")
+    .flatMap((j) =>
+      j.results
+        .filter((r) => ctx.orgs.includes(r.org))
+        .map((r) => ({ ...r, job: j.id })),
+    );
   return (
     <>
       <Heading
@@ -122,21 +242,28 @@ export function Install(ctx: Context) {
       </Heading>
       <div className="ms-install">
         <section>
-          <h3>待部署资产　{items.length}</h3>
-          {items.map((h) => (
+          <div className="ms-filter">
+            <h3>待部署资产　{filtered.length}</h3>
+            <SearchBox label="资产、客户或业务" value={query} set={search} />
+          </div>
+          {filtered.map((h, i) => (
             <div className="ms-host" key={h.id}>
               {h.os === "Linux" ? <Server /> : <Monitor />}
-              <b>{h.id}</b>
+              <button className="ms-link" onClick={() => pick(i)}>
+                {h.id}
+              </button>
+              <span>{business(h)}</span>
               {h.org}
               <span>{h.os}</span>
-              {h.eligible ? (
+              {!plan[i].why ? (
                 <Check className="ms-good" />
               ) : (
-                <span className="ms-danger">未授权</span>
+                <span className="ms-danger">{plan[i].why}</span>
               )}
             </div>
           ))}
-          {!items.length && <p>当前范围没有待安装资产</p>}
+          {!filtered.length && <p>没有匹配的待安装资产</p>}
+          <HostDetail ctx={ctx} rows={filtered} index={index} pick={pick} />
         </section>
         <div className="ms-arrow">
           <ArrowRight />
@@ -150,14 +277,47 @@ export function Install(ctx: Context) {
             </div>
           ))}
           <Count title="符合部署条件" n={available.length + " 台"} />
+          <p>特征库　{signature}</p>
+          <p>预检排除　{filtered.length - available.length} 台</p>
+          {ctx.orgs.map((org) => (
+            <div key={org} className="ms-between">
+              {org}
+              <span>
+                {available.filter((h) => h.org === org).length} 台 · 负责人{" "}
+                {ctx.store.owners[org]}
+              </span>
+            </div>
+          ))}
           <Action
             ctx={ctx}
             cmd={{ type: "安装" }}
-            targets={items}
+            targets={filtered}
             label="批量安装"
           />
         </aside>
       </div>
+      <h3 className="ms-sub">客户部署进度</h3>
+      <Coverage
+        ctx={ctx}
+        rows={ctx.hosts}
+        checks={[
+          ["已部署", installed],
+          ["待安装", (h) => h.state === "未安装" && h.eligible],
+          ["未授权", (h) => !h.eligible],
+          ["已退役", (h) => h.state === "已卸载"],
+        ]}
+      />
+      {receipts.length > 0 && (
+        <section>
+          <h3 className="ms-sub">安装回执</h3>
+          {receipts.map((r) => (
+            <div className="ms-between" key={r.job + r.id}>
+              {r.job}　{r.org}　{r.id}
+              <span>{r.error || "部署成功"}</span>
+            </div>
+          ))}
+        </section>
+      )}
     </>
   );
 }
@@ -165,12 +325,12 @@ export function Upgrade(ctx: Context) {
   const [mode, set] = useState("每户试点");
   const hosts = ctx.hosts.filter(installed);
   const pending = hosts.filter((h) => h.version !== latest);
+  const eligible = (h: (typeof hosts)[number]) =>
+    !exclusion(ctx.store, h, { type: "升级" });
   const targets =
     mode === "每户试点"
       ? ctx.orgs.flatMap((org) =>
-          pending
-            .filter((h) => h.org === org && h.state === "在线")
-            .slice(0, 1),
+          pending.filter((h) => h.org === org && eligible(h)).slice(0, 1),
         )
       : pending;
   return (
@@ -199,20 +359,18 @@ export function Upgrade(ctx: Context) {
             );
           })}
       </div>
-      <div className="ms-batch">
-        <h3>发布范围</h3>
-        {ctx.orgs.map((org) => (
-          <div key={org} className="ms-between">
-            {org}
-            <span>
-              {targets
-                .filter((h) => h.org === org && h.state === "在线")
-                .map((h) => h.id)
-                .join("、") || "没有待升级的在线节点"}
-            </span>
-          </div>
-        ))}
-      </div>
+      <Coverage
+        ctx={ctx}
+        rows={hosts}
+        checks={[
+          ["已更新", (h) => h.version === latest],
+          ["可升级", eligible],
+          ["暂缓", (h) => h.version !== latest && !eligible(h)],
+        ]}
+      />
+      <h3 className="ms-sub">
+        {mode} · 本批 {targets.filter(eligible).length} 台
+      </h3>
       <div className="ms-row">
         <Action
           ctx={ctx}
@@ -228,6 +386,28 @@ export function Upgrade(ctx: Context) {
           label="回退版本"
         />
       </div>
+      <Objects
+        key={mode}
+        ctx={ctx}
+        title="发布计划"
+        planned={targets}
+        initial="本批"
+        rows={hosts}
+        cmd={{ type: "升级" }}
+        attribute="原版本 / 现版本"
+        value={(h) => (h.previous ? h.previous + " → " : "") + h.version}
+        filter={(h) =>
+          h.previous
+            ? "可回退"
+            : h.version === latest
+              ? "已最新"
+              : !eligible(h)
+                ? "暂缓"
+                : targets.includes(h)
+                  ? "本批"
+                  : "后续批次"
+        }
+      />
     </>
   );
 }
@@ -235,6 +415,8 @@ export function Library(ctx: Context) {
   const hosts = ctx.hosts.filter(installed),
     outdated = hosts.filter((h) => h.lib !== signature);
   const [v, set] = useState("");
+  const sync = (h: (typeof hosts)[number]) =>
+    !exclusion(ctx.store, h, { type: "同步特征库" });
   const peak = Math.max(
     1,
     ...libraries.map((lib) => hosts.filter((h) => h.lib === lib).length),
@@ -286,34 +468,48 @@ export function Library(ctx: Context) {
             title="已同步"
             n={hosts.length - outdated.length + " / " + hosts.length}
           />
-          <p>
-            暂不可同步　{outdated.filter((h) => h.state !== "在线").length} 台
-          </p>
+          <p>暂不可同步　{outdated.filter((h) => !sync(h)).length} 台</p>
         </aside>
       </div>
-      <div className="ms-row">
-        {v && (
-          <button className="ms-link" onClick={() => set("")}>
-            全部版本
-          </button>
-        )}
-        {outdated
-          .filter((h) => !v || h.lib === v)
-          .map((h) => (
-            <span key={h.id} className={h.state !== "在线" ? "ms-danger" : ""}>
-              {h.id}
-            </span>
-          ))}
-        {!outdated.length && "已全部同步"}
-      </div>
+      {v && (
+        <button className="ms-link" onClick={() => set("")}>
+          清除版本筛选 · {v}
+        </button>
+      )}
+      <Coverage
+        ctx={ctx}
+        rows={hosts}
+        checks={[
+          ["最新", (h) => h.lib === signature],
+          ["待同步", sync],
+          ["不可用", (h) => h.lib !== signature && !sync(h)],
+        ]}
+      />
+      <Objects
+        ctx={ctx}
+        key={v}
+        title="旧库明细"
+        rows={outdated.filter((h) => !v || h.lib === v)}
+        attribute="当前库版本"
+        value={(h) => h.lib}
+        cmd={{ type: "同步特征库" }}
+      />
     </>
   );
 }
 export function Retire(ctx: Context) {
-  const queue = ctx.hosts.filter((h) => h.approval && installed(h));
-  const ready = queue.filter(
-    (h) => h.approval === "已批准" && h.state === "在线",
+  const [tab, set] = useState("待处理"),
+    [id, pick] = useState(""),
+    [detail, open] = useState(-1);
+  const queue = ctx.hosts.filter(
+    (h) =>
+      h.approval &&
+      (tab === "已退役"
+        ? h.state === "已卸载"
+        : installed(h) && (tab === "待处理" || h.approval === tab)),
   );
+  const selected = queue.find((h) => h.id === id) ?? queue[0];
+  const ready = queue.filter((h) => !exclusion(ctx.store, h, { type: "卸载" }));
   return (
     <>
       <Heading
@@ -327,26 +523,80 @@ export function Retire(ctx: Context) {
           label="核对卸载"
         />
       </Heading>
+      <div className="ms-filter">
+        <Tabs
+          values={["待处理", "已批准", "待审批", "已退役"]}
+          selected={tab}
+          onPick={set}
+        />
+        <span>共 {queue.length} 份工单</span>
+      </div>
       <div className="ms-retire">
         <section>
           <h3>设备退役工单</h3>
           {queue.map((h) => (
-            <div className="ms-ticket" key={h.id}>
+            <button
+              className="ms-ticket"
+              key={h.id}
+              aria-pressed={h === selected}
+              onClick={() => pick(h.id)}
+            >
               <LockKeyhole size={17} />
               <div>
                 <b>RET · {h.id}</b>
                 <p>
-                  {h.org}　{h.os}
+                  {h.org}　{h.os}　{business(h)}
                 </p>
               </div>
               <StatusText
-                label={h.approval}
+                label={h.state === "已卸载" ? "已退役" : h.approval}
                 tone={h.approval === "已批准" ? "ok" : "warning"}
               />
-            </div>
+            </button>
           ))}
+          {!queue.length && <p>当前没有{tab}工单</p>}
         </section>
         <aside>
+          {selected && (
+            <>
+              <h3>RET · {selected.id}</h3>
+              <RecordFacts
+                items={[
+                  { label: "服务", value: serviceOf(selected) },
+                  { label: "申请人", value: ctx.store.owners[selected.org] },
+                  {
+                    label: "事由",
+                    value:
+                      selected.os === "Linux" ? "业务节点迁移" : "设备到期退役",
+                  },
+                  { label: "授权", value: selected.approval },
+                  { label: "URL 规则", value: selected.rules.length },
+                  {
+                    label: "虚拟补丁",
+                    value: Object.values(selected.patches).filter(Boolean)
+                      .length,
+                  },
+                ]}
+              />
+              <div className="ms-filter">
+                <button
+                  className="ms-link"
+                  onClick={() => open(queue.indexOf(selected))}
+                >
+                  查看关联资产
+                </button>
+                {installed(selected) && (
+                  <Action
+                    ctx={ctx}
+                    cmd={{ type: "卸载" }}
+                    targets={[selected]}
+                    label="单台卸载"
+                    secondary
+                  />
+                )}
+              </div>
+            </>
+          )}
           <h3>卸载后覆盖变化</h3>
           {ctx.orgs.map((org) => {
             const total = ctx.hosts.filter(
@@ -365,6 +615,17 @@ export function Retire(ctx: Context) {
           <p className="ms-danger">将停止 {ready.length} 台终端的采集与防护</p>
         </aside>
       </div>
+      <HostDetail ctx={ctx} rows={queue} index={detail} pick={open} />
+      <h3 className="ms-sub">退役审批分布 · 在管探针</h3>
+      <Coverage
+        ctx={ctx}
+        rows={ctx.hosts.filter(installed)}
+        checks={[
+          ["保留", (h) => !h.approval],
+          ["待审批", (h) => h.approval === "待审批"],
+          ["已批准", (h) => h.approval === "已批准"],
+        ]}
+      />
     </>
   );
 }

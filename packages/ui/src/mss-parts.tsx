@@ -1,3 +1,4 @@
+import type { useQueue } from "./mss-cloud";
 import { useState, type ReactNode } from "react";
 import { Button } from "./button";
 import { SideDrawer } from "./detail-drawer";
@@ -5,7 +6,8 @@ import { HelpTip } from "./help-tip";
 import { StatusText } from "./records";
 import {
   describe,
-  exclusion,
+  summary,
+  planTargets,
   type Command,
   type Host,
   type Target,
@@ -13,6 +15,8 @@ import {
 } from "./mss-model";
 export type Plan = { cmd: Command; targets: Target[]; retryOf?: string };
 export type Context = {
+  queue: ReturnType<typeof useQueue>;
+  navigate: (names: string[], scene?: string) => void;
   store: Store;
   orgs: string[];
   hosts: Host[];
@@ -86,7 +90,9 @@ export function Action({
   secondary?: boolean;
   retryOf?: string;
 }) {
-  const count = targets.filter((t) => !exclusion(ctx.store, t, cmd)).length;
+  const count = planTargets(ctx.store, targets, cmd).filter(
+    (t) => !t.why,
+  ).length;
   return (
     <Button
       variant={secondary ? "outline" : "default"}
@@ -132,7 +138,7 @@ export function Preview({
   const [excluded, omit] = useState<string[]>([]),
     [accept, agree] = useState(false);
   const { cmd, targets } = plan;
-  const rows = targets.map((t) => ({ ...t, why: exclusion(store, t, cmd) }));
+  const rows = planTargets(store, targets, cmd);
   const allowed = rows.filter((t) => !t.why),
     selected = allowed.filter((t) => !excluded.includes(t.id));
   const risk = cmd.type === "卸载";
@@ -199,9 +205,30 @@ export function Preview({
                         : cmd.type === "同步特征库"
                           ? h.lib
                           : h.os
-                    : cmd.type === "交接"
-                      ? store.owners[org]
-                      : "本客户规则";
+                    : "amount" in cmd
+                      ? cmd.type === "日志增配"
+                        ? summary(store, org).gb +
+                          " GB → " +
+                          (summary(store, org).gb + cmd.amount) +
+                          " GB"
+                        : cmd.type === "扩容"
+                          ? summary(store, org).quota +
+                            " 席 → " +
+                            (summary(store, org).quota + cmd.amount) +
+                            " 席"
+                          : summary(store, org).days +
+                            " 天 → " +
+                            (summary(store, org).days + cmd.amount) +
+                            " 天"
+                      : cmd.type === "交接"
+                        ? (cmd.backup ? store.backups : store.owners)[org] +
+                          " → " +
+                          cmd.owner +
+                          ((cmd.backup ? store.owners : store.backups)[org] ===
+                          cmd.owner
+                            ? " · 主备互换"
+                            : "")
+                        : "本客户规则";
                   return (
                     <label key={t.id}>
                       <input
@@ -252,13 +279,20 @@ export function Preview({
     </SideDrawer>
   );
 }
-export function Results({ items }: { items: (Target & { error?: string })[] }) {
+export function Results({
+  items,
+  changes,
+}: {
+  changes?: Record<string, string>;
+  items: (Target & { error?: string })[];
+}) {
   return (
     <div className="ms-results">
       {items.map((r) => (
         <div key={r.id}>
           <b>{r.id}</b>
           {r.org}
+          <span>{changes?.[r.id] ?? (r.error ? "未变更" : "已生效")}</span>
           <StatusText
             tone={r.error ? "critical" : "ok"}
             label={r.error ?? "已完成"}
