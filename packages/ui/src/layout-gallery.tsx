@@ -110,22 +110,29 @@ export default function LayoutGallery() {
         group === 0 ||
         (group === 5 ? saved.includes(i) : layouts[i][2] === group),
     );
+  // 页面切换提交时恢复焦点，避免延迟帧把键盘焦点从已经选中的网格单元移走。
+  const previousView = useRef(view);
+  useLayoutEffect(() => {
+    const previous = previousView.current;
+    previousView.current = view;
+    const el = top.current;
+    if (!el || previous === view) return;
+    el.scrollIntoView({ block: "start" });
+    const target =
+      view === -1 && previous >= 0
+        ? el.querySelector<HTMLButtonElement>(
+            '[data-choice="' + previous + '"]',
+          )
+        : null;
+    if (target) target.focus();
+    else el.focus({ preventScroll: true });
+  }, [view]);
   function go(id: number) {
     const url = new URL(location.href);
     if (id >= 0) url.searchParams.set("layout", String(id + 1));
     else url.searchParams.delete("layout");
     history.replaceState(null, "", url);
     change(id);
-    requestAnimationFrame(() => {
-      const el = top.current;
-      if (!el) return;
-      el.scrollIntoView({ block: "start" });
-      el.focus({ preventScroll: true });
-      if (id === -1 && view >= 0)
-        el.querySelector<HTMLButtonElement>(
-          '[data-choice="' + view + '"]',
-        )?.focus();
-    });
   }
   useEffect(() => {
     if (!notice) return;
