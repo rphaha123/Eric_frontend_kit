@@ -34,6 +34,7 @@ type Props<T> = {
   primaryActions?: ReactNode;
   quickFilters?: ReactNode;
   actions?: ReactNode;
+  onColumns?: () => void;
   viewKey?: string;
 };
 export function QueryBar<T>({
@@ -49,6 +50,7 @@ export function QueryBar<T>({
   quickFilters,
   actions,
   onCreate,
+  onColumns,
   viewKey,
 }: Props<T>) {
   const [panel, setPanel] = useState("");
@@ -265,6 +267,7 @@ export function QueryBar<T>({
                       key={name}
                       onClick={() => {
                         notify("");
+                        if (name === "columns") onColumns?.();
                         setPanel(name);
                       }}
                     >

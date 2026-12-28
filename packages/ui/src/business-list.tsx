@@ -1,5 +1,11 @@
-import { useId, useState, type ReactNode } from "react";
-import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import {
+  useId,
+  useState,
+  useRef,
+  useLayoutEffect,
+  type ReactNode,
+} from "react";
+import { Table2, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { type DataColumn, DataTable, useDataTable } from "./data-table";
 import { columnFilters, type Query } from "./column-filters";
 import { QueryBar } from "./query-bar";
@@ -24,7 +30,22 @@ type Facet<T> = {
   options: readonly string[];
   value: (row: T) => string;
 };
+export type PageView<T> = {
+  rows: T[];
+  open: (r: T) => void;
+  actions: (r: T) => ReactNode;
+};
+export type Scope<T> = {
+  rows: T[];
+  query: Query;
+  change: (q: Query) => void;
+  without: (...keys: string[]) => T[];
+};
 type Props<T extends Entry> = {
+  overview?: (scope: Scope<T>) => ReactNode;
+  workspace?: { label: string; render: (view: PageView<T>) => ReactNode };
+  rail?: (scope: Scope<T>) => ReactNode;
+
   title: string;
   entity: string;
   children?: ReactNode;
@@ -44,7 +65,6 @@ type Props<T extends Entry> = {
   compact: (r: T) => ReactNode;
   detail?: (r: T) => ReactNode;
   facet?: Facet<T>;
-  summary?: (rows: T[], query: Query, change: (q: Query) => void) => ReactNode;
 };
 export function BusinessList<T extends Entry>({
   title,
@@ -62,13 +82,29 @@ export function BusinessList<T extends Entry>({
   compact,
   detail,
   facet,
-  summary,
+  overview,
+  workspace,
+  rail,
 }: Props<T>) {
   const [query, setQuery] = useState<Query>({});
   const [selected, select] = useState<string>();
   const [adding, add] = useState(false);
   const [edit, setEdit] = useState<Edit>();
-  const [facets, toggle] = useState(true);
+  const root = useRef<HTMLElement>(null);
+  const [expanded, toggle] = useState<boolean>();
+  const [narrow, setNarrow] = useState(false);
+  useLayoutEffect(() => {
+    const node = root.current;
+    if (!node || !facet) return;
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry.contentRect.width > 0)
+        setNarrow(entry.contentRect.width <= 620);
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [facet?.id]);
+  const facets = expanded ?? !narrow;
+  const [listMode, showList] = useState(false);
   const panel = useId();
   const Toggle = facets ? PanelLeftClose : PanelLeftOpen;
   const state = (r: T) => (
@@ -136,8 +172,20 @@ export function BusinessList<T extends Entry>({
   const index = model.results.findIndex((r) => r.id === selected);
   const current = model.results[index];
   const peers = facet ? matching({ ...query, [facet.id]: "" }) : [];
+  // 各维度独立重算，切换分类时保留搜索和其他列的条件。
+  const context: Scope<T> = {
+    rows: results,
+    query,
+    change,
+    without: (...keys) =>
+      matching(
+        Object.fromEntries(
+          Object.entries(query).filter(([key]) => !keys.includes(key)),
+        ),
+      ),
+  };
   return (
-    <article className={"biz biz-" + view}>
+    <article ref={root} className={"biz biz-" + view}>
       <header className="biz-head">
         <div>
           {facet && (
@@ -149,6 +197,7 @@ export function BusinessList<T extends Entry>({
               onClick={() => toggle(!facets)}
             >
               <Toggle size={16} />
+              {narrow && <span>分类</span>}
             </button>
           )}
           <h2 className="kit-with-help">
@@ -171,11 +220,7 @@ export function BusinessList<T extends Entry>({
           ]}
         />
       </header>
-      {summary?.(
-        matching({ ...query, "date.min": "", "date.max": "" }),
-        query,
-        change,
-      )}
+      {overview?.(context)}
       <div className="biz-layout">
         {facet && (
           <section className="biz-facet" id={panel} hidden={!facets}>
@@ -195,10 +240,24 @@ export function BusinessList<T extends Entry>({
                 count: peers.filter((r) => facet.value(r) === key).length,
               }))}
             />
+            {rail?.(context)}
           </section>
         )}
         <div className="biz-list">
           <QueryBar
+            onColumns={workspace ? () => showList(true) : undefined}
+            primaryActions={
+              workspace && (
+                <button
+                  className="qb-tool work-mode"
+                  aria-pressed={listMode}
+                  onClick={() => showList(!listMode)}
+                >
+                  <Table2 size={15} />
+                  <span>{listMode ? workspace.label : "明细表"}</span>
+                </button>
+              )
+            }
             title={title}
             viewKey={view}
             searchLabel={"搜索" + entity}
@@ -215,6 +274,24 @@ export function BusinessList<T extends Entry>({
           />
           <DataTable
             label={title}
+            empty={
+              <div className="work-empty">
+                没有匹配的{entity}
+                {Object.values(query).some(Boolean) && (
+                  <button onClick={() => change({})}>重置查询</button>
+                )}
+              </div>
+            }
+            desktop={
+              workspace && !listMode
+                ? (items) =>
+                    workspace.render({
+                      rows: items,
+                      open: (r) => select(r.id),
+                      actions,
+                    })
+                : undefined
+            }
             model={model}
             onOpen={(r) => select(r.id)}
             compact={(r) => (

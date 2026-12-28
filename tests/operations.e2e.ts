@@ -135,3 +135,85 @@ test("五个示例在窄屏可搜索、查看、返回，切换保留查询", as
     "保留查询",
   );
 });
+test("按席位与到期交叉筛选，配额试算和键盘错误恢复", async ({ page }) => {
+  const t = await open(page, "tenants");
+  await t.getByRole("button", { name: /使用率 ≥ 85/ }).click();
+  await t.getByRole("button", { name: /30 天内到期/ }).click();
+  await expect(t.locator("tbody tr")).toHaveCount(4);
+  const trigger = t.locator("tbody").getByText("调配额").first();
+  await trigger.focus();
+  await page.keyboard.press("Enter");
+  const input = t.getByLabel("席位上限", { exact: true });
+  await input.fill("1");
+  await input.press("Enter");
+  await expect(t.getByRole("alert")).toBeVisible();
+  await input.fill("300");
+  await expect(t.locator(".quota-result")).toContainText("128");
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+});
+test("回执矩阵与明细表共享过滤，键盘可查租户全名", async ({ page }) => {
+  const t = await open(page, "policies");
+  await t
+    .getByRole("button", { name: /待重试/ })
+    .first()
+    .click();
+  await t.locator(".dt-scroll").press("Tab");
+  await expect(t.getByRole("tooltip")).toContainText("TN-");
+  await page.keyboard.press("Escape");
+  await t.getByText("明细表").click();
+  await expect(t.locator("tbody tr")).toHaveCount(3);
+  await t.getByText("回执矩阵").click();
+  await expect(t.locator(".receipts tbody tr")).toHaveCount(3);
+});
+test("资产地域分类联动及无结果恢复", async ({ page }) => {
+  const t = await open(page, "assets");
+  await t.locator(".inventory").getByText("上海").click();
+  await t.locator(".kit-facets").getByText("工作站").click();
+  await expect(t.locator("tbody tr")).toHaveCount(2);
+  await t.getByRole("searchbox").fill("完全无匹配");
+  await t.getByText("重置查询").click();
+  await expect(t.locator("tbody tr")).toHaveCount(10);
+});
+test("告警行内操作会同步处置预览", async ({ page }) => {
+  const t = await open(page, "alerts");
+  await t.locator("tbody tr").nth(1).getByText("解决").click();
+  await page.keyboard.press("Escape");
+  await expect(t.getByLabel("当前告警")).toContainText("备份任务超时");
+  await t.getByText("明细表").click();
+  await expect(t.locator(".incidents")).toHaveCount(0);
+});
+test("审计按模块和日期交叉查询", async ({ page }) => {
+  const t = await open(page, "audit");
+  await t.locator(".audit-modules").getByText("资产管理").click();
+  await t.locator(".biz-days button").last().click();
+  await expect(t.locator("tbody tr")).toHaveCount(1);
+  await expect(t.locator(".event-stream")).toContainText("导出资产");
+});
+test("触屏收起分类后可以核对资产，关闭抽屉保留地域", async ({ browser }) => {
+  const page = await browser.newPage({
+    hasTouch: true,
+    viewport: { width: 390, height: 780 },
+  });
+  try {
+    const t = await open(page, "assets");
+    await t.getByLabel("展开资产分类").tap();
+    await t.locator(".inventory").getByText("宁波").tap();
+    await t.getByLabel("收起资产分类").tap();
+    await t.locator(".biz-row").first().getByText("详情").tap();
+    await expect(t.getByRole("dialog")).toContainText("宁波");
+    await t.getByLabel("关闭详情").tap();
+    await expect(t.locator(".qb-active")).toContainText("宁波");
+  } finally {
+    await page.close();
+  }
+});
+test("工作区模块加载失败可以重试", async ({ page }) => {
+  await page.route(/\/operations\.tsx(\?|$)/, (route) => route.abort(), {
+    times: 1,
+  });
+  await page.goto("/?example=tenants");
+  await expect(page.getByRole("alert")).toContainText("工作区加载失败");
+  await page.getByText("重新加载").click();
+  await expect(page.locator(".biz-tenants")).toBeVisible();
+});

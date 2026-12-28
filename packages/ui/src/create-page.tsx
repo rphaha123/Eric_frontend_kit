@@ -89,7 +89,7 @@ function fieldError(
   return "请检查" + label + "的输入格式";
 }
 
-function FieldError({
+export function FieldError({
   id,
   control,
   message,

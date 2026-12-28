@@ -1,3 +1,4 @@
+@import "./workspaces.css";
 @import "./policy-templates.css";
 .biz {
   container-type: inline-size;

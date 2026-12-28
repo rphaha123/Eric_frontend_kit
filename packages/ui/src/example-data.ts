@@ -35,6 +35,7 @@ export const organizations = [
 ];
 export const people = ["陈明远", "林悦", "赵松", "沈亦航", "徐颖", "周正"];
 export const zones = ["上海", "苏州", "宁波", "杭州"];
+export const maxSeats = 999999;
 export const plans = ["标准版", "专业版", "企业版"];
 export type Tenant = Entry & {
   plan: string;

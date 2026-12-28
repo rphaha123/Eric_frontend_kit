@@ -145,6 +145,7 @@ export function DataTable<T>({
   model,
   label,
   compact,
+  desktop,
   empty,
   onOpen,
   loading = false,
@@ -153,6 +154,7 @@ export function DataTable<T>({
   model: DataModel<T>;
   label: string;
   compact?: (item: T) => ReactNode;
+  desktop?: (rows: T[]) => ReactNode;
   empty?: ReactNode;
   loading?: boolean;
   error?: ReactNode;
@@ -218,79 +220,85 @@ export function DataTable<T>({
         role="region"
         aria-label={label + "表格区域"}
       >
-        <table aria-label={label}>
-          <thead>
-            <tr>
-              {visible.map((c) => {
-                const col = table.getColumn(c.id)!;
-                const dir = col.getIsSorted();
-                return (
-                  <th
-                    scope="col"
-                    key={c.id}
-                    style={{ minWidth: c.minWidth }}
-                    data-align={c.align}
-                    aria-sort={
-                      dir === "asc"
-                        ? "ascending"
-                        : dir === "desc"
-                          ? "descending"
-                          : undefined
-                    }
-                  >
-                    <span className="kit-with-help">
-                      <SortLabel column={col} />
-                      {c.help && <HelpTip label={c.label} text={c.help} />}
-                    </span>
-                  </th>
-                );
-              })}
-              {rowActions && (
-                <th className="dt-actions" scope="col">
-                  操作
-                </th>
-              )}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr
-                key={row.id}
-                data-open={!!onOpen}
-                onClick={
-                  onOpen
-                    ? (e) => {
-                        if (
-                          (e.target as HTMLElement).closest(
-                            "button,input,select,a,textarea,label,.dt-actions",
-                          ) ||
-                          window.getSelection()?.toString()
-                        )
-                          return;
-                        e.currentTarget
-                          .querySelector<HTMLElement>("button")
-                          ?.focus();
-                        onOpen(row.original);
+        {desktop ? (
+          rows.length ? (
+            desktop(rows.map((row) => row.original))
+          ) : null
+        ) : (
+          <table aria-label={label}>
+            <thead>
+              <tr>
+                {visible.map((c) => {
+                  const col = table.getColumn(c.id)!;
+                  const dir = col.getIsSorted();
+                  return (
+                    <th
+                      scope="col"
+                      key={c.id}
+                      style={{ minWidth: c.minWidth }}
+                      data-align={c.align}
+                      aria-sort={
+                        dir === "asc"
+                          ? "ascending"
+                          : dir === "desc"
+                            ? "descending"
+                            : undefined
                       }
-                    : undefined
-                }
-              >
-                {visible.map((c) => (
-                  <td key={c.id} data-align={c.align}>
-                    {c.cell
-                      ? c.cell(row.original)
-                      : (c.value(row.original) ?? "—")}
-                  </td>
-                ))}
+                    >
+                      <span className="kit-with-help">
+                        <SortLabel column={col} />
+                        {c.help && <HelpTip label={c.label} text={c.help} />}
+                      </span>
+                    </th>
+                  );
+                })}
                 {rowActions && (
-                  <td className="dt-actions">
-                    <div>{rowActions(row.original)}</div>
-                  </td>
+                  <th className="dt-actions" scope="col">
+                    操作
+                  </th>
                 )}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr
+                  key={row.id}
+                  data-open={!!onOpen}
+                  onClick={
+                    onOpen
+                      ? (e) => {
+                          if (
+                            (e.target as HTMLElement).closest(
+                              "button,input,select,a,textarea,label,.dt-actions",
+                            ) ||
+                            window.getSelection()?.toString()
+                          )
+                            return;
+                          e.currentTarget
+                            .querySelector<HTMLElement>("button")
+                            ?.focus();
+                          onOpen(row.original);
+                        }
+                      : undefined
+                  }
+                >
+                  {visible.map((c) => (
+                    <td key={c.id} data-align={c.align}>
+                      {c.cell
+                        ? c.cell(row.original)
+                        : (c.value(row.original) ?? "—")}
+                    </td>
+                  ))}
+                  {rowActions && (
+                    <td className="dt-actions">
+                      <div>{rowActions(row.original)}</div>
+                    </td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
       </div>
       {compact && (
         <div className="dt-compact">

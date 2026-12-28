@@ -1,0 +1,515 @@
+.work-root {
+  color-scheme: var(--afk-mode);
+  font: var(--afk-weight) var(--afk-body)/1.5 var(--afk-font);
+  color: var(--foreground);
+  background: var(--background);
+  border-radius: var(--radius);
+}
+.work-state,
+.work-feedback,
+.work-empty,
+.seat-summary,
+.seat-focus button,
+.quota-editor form label,
+.quota-result,
+.event-line,
+.inventory button,
+.audit-modules button,
+.audit-overview {
+  display: flex;
+  align-items: center;
+  gap: var(--afk-gap);
+}
+.work-state {
+  padding: var(--afk-gap);
+  min-height: var(--afk-row);
+}
+.work-feedback {
+  position: fixed;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  background: var(--foreground);
+  color: var(--background);
+  border-radius: var(--radius);
+  padding: 7px 12px;
+  max-width: min(96vw, 36em);
+  width: max-content;
+  overflow-wrap: anywhere;
+  box-shadow: 0 6px 20px #0002;
+}
+.work-feedback button {
+  font-size: var(--afk-section);
+  width: var(--afk-control);
+}
+.biz {
+  --wash: color-mix(in srgb, var(--primary) 10%, var(--background));
+  --ink: light-dark(
+    color-mix(in srgb, var(--primary) 77%, var(--foreground)),
+    color-mix(in srgb, var(--primary) 38%, var(--foreground))
+  );
+  --risk: light-dark(#a02e33, #ff949a);
+  --ok: light-dark(#04755a, #53ddbc);
+  --wait: light-dark(#9a5500, #ffc465);
+}
+.biz .dt-actions button,
+.work-empty button {
+  color: var(--ink);
+}
+.biz
+  :is(.seat-summary, .inventory, .audit-modules, .kit-metrics)
+  button:not(.kit-help) {
+  border-radius: var(--radius);
+  min-height: var(--afk-control);
+  padding: 4px 8px;
+  border: 0;
+}
+.biz :is(.seat-summary, .inventory, .audit-modules, .kit-metrics) button:hover {
+  background: var(--muted);
+}
+.biz
+  :is(.seat-summary, .inventory, .audit-modules, .kit-metrics)
+  button[aria-pressed="true"] {
+  background: var(--wash);
+  color: var(--ink);
+  box-shadow: inset 0 1px 2px #0000000a;
+}
+.biz .biz-head .kit-metrics {
+  gap: 4px;
+}
+.seat-summary {
+  padding-block: var(--afk-gap);
+  border-bottom: 1px solid var(--border);
+}
+.seat-plans {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr);
+  gap: 4px var(--afk-gap);
+  flex: 1;
+}
+.seat-plans > * {
+  display: grid;
+  grid-template-columns: minmax(6em, 1fr) auto;
+  align-items: center;
+  gap: 4px;
+  text-align: left;
+  padding: 4px 8px;
+}
+.seat-plans .kit-meter {
+  grid-column: 1/-1;
+}
+.seat-plans .seat-total {
+  grid-row: span 3;
+  align-content: center;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 8px;
+}
+.seat-total > span:nth-child(2) {
+  font-size: var(--afk-title);
+  font-weight: var(--afk-heading);
+}
+.seat-total meter,
+.seat-total meter::-webkit-meter-bar {
+  height: 10px;
+}
+@container (min-width:741px) {
+  .seat-plans > button {
+    grid-template-columns: 3.3em minmax(6em, auto) minmax(70px, 1fr);
+    gap: 8px;
+  }
+  .seat-plans > button .kit-meter {
+    grid-column: auto;
+  }
+}
+.seat-focus {
+  display: grid;
+  gap: 6px;
+  padding-left: var(--afk-gap);
+  border-left: 1px solid var(--border);
+}
+.seat-focus strong {
+  margin-left: auto;
+  color: var(--wait);
+  font-size: var(--afk-section);
+}
+.quota-editor {
+  width: min(100%, 36em);
+}
+.quota-editor form label {
+  margin: var(--pad, 18px) 0;
+}
+.quota-editor input {
+  width: 12em;
+  max-width: 60%;
+}
+.quota-editor input[aria-invalid="true"] {
+  border-color: var(--risk);
+}
+.quota-result {
+  margin-top: 42px;
+  flex-wrap: wrap;
+}
+.quota-result .kit-meter {
+  max-width: 14em;
+}
+.inventory {
+  margin-top: var(--afk-gap);
+  border-top: 1px solid var(--border);
+  padding-top: var(--afk-gap);
+}
+.inventory > div {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 3px;
+}
+.inventory button,
+.audit-modules button {
+  justify-content: space-between;
+}
+.inventory > strong {
+  display: block;
+  font-size: var(--afk-section);
+  margin: 0 8px;
+  overflow-wrap: anywhere;
+}
+.biz .receipts :is(td, th):nth-child(2) {
+  min-width: 5.5em;
+}
+.biz .receipts :is(td, th):not(:first-child) {
+  text-align: center;
+  padding: 0 4px;
+}
+.receipts :is(td, th):first-child {
+  min-width: 15em;
+}
+.receipts td:first-child .biz-link {
+  display: inline-block;
+  vertical-align: middle;
+  max-width: 10em;
+}
+.receipts td:first-child > span {
+  float: right;
+  padding-left: 6px;
+}
+.receipts td:not(:first-child, :last-child) {
+  color: var(--muted-foreground);
+}
+.receipts :is(.receipt-mark, .recipient) {
+  min-width: max(34px, 2.7em);
+  height: var(--afk-control);
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
+  border-radius: var(--radius);
+}
+.receipt-mark[data-state="已接收"] {
+  color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 8%, transparent);
+}
+.receipt-mark[data-state="超时"] {
+  color: var(--wait);
+  background: color-mix(in srgb, var(--wait) 14%, transparent);
+}
+.receipts tbody tr:hover td,
+.event-stream tbody tr:hover td {
+  background: var(--muted);
+}
+.incidents {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(18em, 1fr);
+  align-items: start;
+  gap: var(--afk-gap);
+}
+.incidents .incident-preview {
+  position: sticky;
+  top: 0;
+  background: var(--muted);
+  padding: var(--afk-gap);
+  overflow: auto;
+  max-height: 68dvh;
+  overflow-wrap: anywhere;
+}
+.incident-preview .kit-facts {
+  grid-template-columns: 1fr;
+}
+.incident-preview .kit-facts > div {
+  grid-template-columns: 5em 1fr;
+}
+.incident-preview .biz-link {
+  display: flex;
+  align-items: center;
+}
+.incident-preview :is(h3, p) {
+  margin-block: 8px;
+}
+.biz .dt .incidents tr > td {
+  position: static;
+  box-shadow: none;
+  padding: 0 6px;
+}
+.biz .incidents tr[data-selected="true"] td {
+  background: var(--wash);
+}
+.incidents td:first-child button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 3px 8px;
+  align-items: center;
+  text-align: left;
+  padding: 8px 0;
+}
+.incidents td:first-child button > span:nth-last-child(2) {
+  grid-column: 1/3;
+}
+.incidents td:first-child button > span:last-child {
+  text-align: right;
+}
+.incidents time {
+  font-size: var(--afk-small);
+}
+.audit-overview {
+  border-bottom: 1px solid var(--border);
+  padding-block: var(--afk-gap);
+}
+.audit-modules {
+  min-width: 11em;
+  display: grid;
+  gap: 2px;
+}
+.audit-overview .biz-days {
+  min-width: 0;
+  flex: 1;
+  padding: 0;
+}
+.event-stream td:first-child {
+  width: 10em;
+  text-align: right;
+}
+.event-stream time {
+  display: grid;
+  font-size: var(--afk-small);
+}
+.event-stream td:nth-child(2) {
+  position: relative;
+  padding-block: 6px;
+}
+.event-stream td:nth-child(2):before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 var(--afk-gap);
+  width: 1px;
+  background: var(--border);
+}
+.event-line:before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 100%;
+  background: var(--ok);
+  position: relative;
+  margin-left: -3.5px;
+}
+.event-stream [data-failed="true"] .event-line:before {
+  background: var(--risk);
+}
+.event-stream p {
+  color: var(--risk);
+  margin: 4px 0 0 calc(var(--afk-gap) + 5px);
+}
+.event-line span {
+  min-width: 4em;
+}
+.event-line strong {
+  max-width: 18em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@container (max-width:860px) {
+  .incidents {
+    grid-template-columns: 1fr;
+  }
+  .incidents .incident-preview {
+    grid-row: 1;
+    position: static;
+  }
+  .incident-preview .kit-facts {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@container (max-width:740px) {
+  .seat-summary,
+  .audit-overview {
+    display: grid;
+    gap: 6px;
+  }
+  .seat-focus,
+  .audit-modules,
+  .inventory > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    border: 0;
+    padding: 0;
+  }
+  .seat-focus button,
+  .audit-modules button {
+    gap: 6px;
+  }
+  .seat-plans {
+    grid-template-columns: 1fr;
+  }
+  .seat-plans .seat-total {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: var(--afk-gap);
+    grid-row: auto;
+  }
+  .seat-plans > button {
+    grid-template-columns: 3.3em auto minmax(60px, 1fr);
+  }
+  .seat-plans > button .kit-meter {
+    grid-column: auto;
+  }
+  .inventory {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+}
+@container (max-width:620px) {
+  .biz .qb .work-mode {
+    display: none;
+  }
+  .biz .biz-head .kit-metrics {
+    gap: 0;
+    justify-content: space-between;
+    padding-bottom: 4px;
+  }
+  .biz .biz-head .kit-metrics button {
+    padding-inline: 3px;
+  }
+
+  .audit-overview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.biz .biz-toggle:has(span) {
+  width: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-inline: 5px;
+  background: var(--muted);
+}
+.biz .biz-toggle:has(span)[aria-expanded="true"] {
+  background: var(--wash);
+  color: var(--ink);
+}
+.biz .dt-actions button,
+.biz .biz-link {
+  overflow-wrap: anywhere;
+}
+.biz .biz-row .biz-link {
+  max-width: 100%;
+}
+.biz .biz-head .kit-metrics button[aria-pressed="true"] {
+  border: 0;
+}
+.biz :is(button, input, select):focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: -2px;
+}
+.biz .qb-search input:focus-visible {
+  outline: none;
+}
+.biz .qb-search:focus-within {
+  outline: 2px solid var(--foreground);
+  outline-offset: 1px;
+}
+.biz .kit-meter meter {
+  --fill: light-dark(
+    var(--primary),
+    color-mix(in srgb, var(--primary) 62%, white)
+  );
+}
+.biz .kit-meter[data-high="true"] meter {
+  --fill: light-dark(#b96a04, #ffc465);
+}
+.biz .incidents .incident-preview {
+  white-space: normal;
+}
+.biz .work-empty {
+  flex-wrap: wrap;
+}
+.biz .biz-days .trend-plot {
+  height: 84px;
+}
+@container (max-width:620px) {
+  .biz .seat-plans .seat-total {
+    display: flex;
+    flex-flow: row wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .biz .seat-total > span:nth-child(2) {
+    font-size: var(--afk-section);
+  }
+  .biz .seat-total .kit-meter {
+    width: 100%;
+  }
+  .biz .seat-focus button {
+    padding-inline: 4px;
+  }
+  .biz .seat-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .biz .seat-plans > button {
+    grid-template-columns: 3.3em auto minmax(0, 1fr);
+    padding-inline: 4px;
+  }
+  .biz .seat-plans > button > span:nth-child(2) {
+    max-width: 9em;
+    overflow-wrap: anywhere;
+  }
+  .biz .seat-plans .kit-meter {
+    grid-template-columns: minmax(0, 1fr) 4ch;
+  }
+  .biz .seat-plans meter {
+    min-width: 0;
+  }
+  .biz .biz-actions button {
+    min-height: var(--afk-control);
+  }
+}
+
+.seat-plans .seat-total > .kit-with-help {
+  width: max-content;
+}
+.seat-plans > button > span:nth-child(2) {
+  overflow-wrap: anywhere;
+}
+.work-feedback > span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.work-feedback button {
+  flex: none;
+}
+@container (max-width:350px) {
+  .biz .biz-head .kit-metrics:has(button:nth-child(4)) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .biz .biz-head .kit-metrics:has(button:nth-child(4)) button {
+    justify-content: space-between;
+    padding-inline: 8px;
+  }
+}
