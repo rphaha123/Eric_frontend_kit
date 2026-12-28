@@ -18,6 +18,13 @@ test("standalone project ships source and license without workspace dependencies
     "workspaces.css",
     "controls.tsx",
     "operations.tsx",
+    "mss.tsx",
+    "mss.css",
+    "mss-model.ts",
+    "mss-parts.tsx",
+    "mss-fleet.tsx",
+    "mss-defense.tsx",
+
     "layout-gallery.tsx",
     "layout-gallery.css",
     "layout-analysis.tsx",

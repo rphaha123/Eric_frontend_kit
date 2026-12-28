@@ -37,6 +37,7 @@ import {
   ruleSettings,
 } from "./example-data";
 
+const Mss = lazy(() => import("./mss"));
 const LayoutGallery = lazy(() => import("./layout-gallery"));
 type Log = (name: string, row: Entry, note: string) => void;
 type History = { log: Log; history: (r: Entry) => React.ReactNode };
@@ -777,6 +778,7 @@ export function Operations({
     };
   }
   const pages = {
+    mss: <Mss />,
     layouts: <LayoutGallery />,
     tenants: (
       <Tenants rows={customers} set={setCustomers} {...track("租户管理")} />

@@ -93,6 +93,12 @@ export async function project(input: unknown) {
       "packages/ui/src/layout-planning.tsx",
     ),
     "src/layout-parts.tsx": await source("packages/ui/src/layout-parts.tsx"),
+    "src/mss.tsx": await source("packages/ui/src/mss.tsx"),
+    "src/mss.css": await source("packages/ui/src/mss.css"),
+    "src/mss-model.ts": await source("packages/ui/src/mss-model.ts"),
+    "src/mss-parts.tsx": await source("packages/ui/src/mss-parts.tsx"),
+    "src/mss-fleet.tsx": await source("packages/ui/src/mss-fleet.tsx"),
+    "src/mss-defense.tsx": await source("packages/ui/src/mss-defense.tsx"),
     "src/operations.tsx": await source("packages/ui/src/operations.tsx"),
     "src/workspaces.tsx": await source("packages/ui/src/workspaces.tsx"),
     "src/workspaces.css": await source("packages/ui/src/workspaces.css"),
@@ -136,6 +142,6 @@ body { padding: var(--afk-gap); background: var(--muted); }
 `,
     ".gitignore": "node_modules/\ndist/\n.env*\n",
     "README.md":
-      "# 采购管理示例\n\n使用 Node.js 22.12+ 和 pnpm 10。执行 pnpm install 后运行 pnpm dev，执行 pnpm build 检查类型并构建。请提交首次安装生成的 pnpm-lock.yaml。默认展示采购订单，通过 ?example=equipment、layouts、tenants、templates、policies、assets、alerts、audit 切换业务示例。\n",
+      "# 采购管理示例\n\n使用 Node.js 22.12+ 和 pnpm 10。执行 pnpm install 后运行 pnpm dev，执行 pnpm build 检查类型并构建。请提交首次安装生成的 pnpm-lock.yaml。默认展示采购订单，通过 ?example=equipment、mss、layouts、tenants、templates、policies、assets、alerts、audit 切换业务示例。\n",
   };
 }
