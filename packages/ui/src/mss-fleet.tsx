@@ -425,7 +425,7 @@ export function Library(ctx: Context) {
     <>
       <Heading
         name="特征库同步"
-        help="按快照版本统计已安装探针。点击柱形选择一版同步，再点复原。软件版本不随特征库更新。"
+        help="按快照版本统计已安装探针。横条按台数对比，选中版本查看明细，再点复原。最新库仅供核对。软件版本不随特征库更新。"
       >
         <Action
           ctx={ctx}
@@ -444,19 +444,21 @@ export function Library(ctx: Context) {
               return (
                 <button
                   key={lib}
-                  disabled={signature === lib || !list.length}
+                  disabled={!list.length}
                   aria-pressed={lib === v}
                   onClick={() => set(lib === v ? "" : lib)}
                 >
-                  <b>{list.length}</b>
-                  <i
-                    style={{
-                      height: Math.max(1, (list.length / peak) * 190) + "px",
-                      background:
-                        lib === signature ? "var(--good)" : "var(--accent)",
-                    }}
-                  />
-                  {lib}
+                  <span>{lib}</span>
+                  <span className="ms-track">
+                    <i
+                      style={{
+                        width: (list.length / peak) * 100 + "%",
+                        background:
+                          lib === signature ? "var(--good)" : "var(--accent)",
+                      }}
+                    />
+                  </span>
+                  <b>{list.length} 台</b>
                 </button>
               );
             })}
@@ -488,8 +490,14 @@ export function Library(ctx: Context) {
       <Objects
         ctx={ctx}
         key={v}
-        title="旧库明细"
-        rows={outdated.filter((h) => !v || h.lib === v)}
+        title={v ? "版本明细" : outdated.length ? "旧库明细" : "全部已同步"}
+        rows={
+          v
+            ? hosts.filter((h) => h.lib === v)
+            : outdated.length
+              ? outdated
+              : hosts
+        }
         attribute="当前库版本"
         value={(h) => h.lib}
         cmd={{ type: "同步特征库" }}

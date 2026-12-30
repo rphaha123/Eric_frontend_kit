@@ -1,3 +1,5 @@
+import { Download } from "lucide-react";
+import { downloadCsv } from "./data-table";
 import type { useQueue } from "./mss-cloud";
 import { useState, type ReactNode } from "react";
 import { Button } from "./button";
@@ -15,6 +17,9 @@ import {
 } from "./mss-model";
 export type Plan = { cmd: Command; targets: Target[]; retryOf?: string };
 export type Context = {
+  service: ReturnType<typeof import("./mss-service").useService>;
+  ticket: string;
+  open: (org: string, scene: string, ticket?: string) => void;
   queue: ReturnType<typeof useQueue>;
   navigate: (names: string[], scene?: string) => void;
   store: Store;
@@ -300,5 +305,36 @@ export function Results({
         </div>
       ))}
     </div>
+  );
+}
+
+export function CsvButton({
+  label,
+  file,
+  columns,
+  rows,
+}: {
+  label: string;
+  file: string;
+  columns: string[];
+  rows:
+    | (string | number)[][]
+    | { length: number; read: () => (string | number)[][] };
+}) {
+  return (
+    <Button
+      variant="outline"
+      disabled={!rows.length}
+      title={label + " · " + rows.length + " 条 CSV"}
+      onClick={() =>
+        downloadCsv(file, [
+          columns,
+          ...(Array.isArray(rows) ? rows : rows.read()),
+        ])
+      }
+    >
+      <Download />
+      {label}
+    </Button>
   );
 }

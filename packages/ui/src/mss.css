@@ -330,32 +330,35 @@
   margin-bottom: var(--pad);
 }
 .ms-bars {
-  height: 250px;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
-  border-bottom: var(--line);
-  background: repeating-linear-gradient(
-    0deg,
-    var(--border) 0 1px,
-    transparent 1px 25%
-  );
+  gap: 3px;
 }
 .ms-bars button {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
+  display: grid;
+  grid-template-columns: 5.5em minmax(0, 1fr) 4em;
   align-items: center;
-  gap: 8px;
-  padding: 8px 0;
+  gap: var(--gap);
+  text-align: left;
+  padding: 8px;
+  min-height: var(--afk-row);
 }
-.ms-bars button[aria-pressed="true"] {
+.ms-bars button b {
+  text-align: right;
+}
+.ms-bars button:is(:hover, [aria-pressed="true"]) {
   background: var(--wash);
   color: var(--ink);
 }
-.ms-bars i {
-  width: 55%;
-  border-radius: var(--radius) var(--radius) 0 0;
+.ms-track {
+  height: 10px;
+  background: var(--muted);
+  overflow: hidden;
+  border-radius: 2px;
+}
+.ms-track i {
+  height: 100%;
+  display: block;
+  border-radius: inherit;
 }
 .ms-library + .ms-row span,
 .ms-stages section > div:last-child button {
@@ -1210,7 +1213,7 @@
 .mc-chart span {
   display: flex;
   flex-direction: column-reverse;
-  width: 84%;
+  width: min(68%, 24px);
   border-radius: 2px 2px 0 0;
   overflow: hidden;
 }
@@ -1504,4 +1507,37 @@
     font-size: var(--afk-small);
     grid-template-columns: 1fr 0.95fr 1.5fr 1.1fr;
   }
+}
+
+.mc-chart button:focus-visible {
+  opacity: 1;
+  background: var(--wash);
+}
+.mc-chart span i + i {
+  box-shadow: inset 0 -1px
+    color-mix(in srgb, var(--background) 60%, transparent);
+}
+.mc-chart button[aria-pressed="true"] span {
+  outline: 1px solid var(--ink);
+  outline-offset: 1px;
+}
+.mc-chart button b {
+  padding-top: 3px;
+}
+.mc-chart button em {
+  position: absolute;
+  background: var(--foreground);
+  color: var(--background);
+  padding: 1px 5px;
+  border-radius: var(--radius);
+  white-space: nowrap;
+  z-index: 2;
+  pointer-events: none;
+  font-style: normal;
+}
+.mc-chart button:nth-child(-n + 3) em {
+  left: 0;
+}
+.mc-chart button:nth-last-child(-n + 3) em {
+  right: 0;
 }

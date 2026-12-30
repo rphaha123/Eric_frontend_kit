@@ -195,7 +195,7 @@ test("一级菜单独立链接、历史导航与客户范围", async ({ page }) 
   await page.goto("/?view=app&example=mss&scene=install");
   const m = page.locator(".ms");
   await expect(page.locator(".studio")).toHaveCount(0);
-  await expect(m.getByRole("navigation").getByRole("link")).toHaveCount(11);
+  await expect(m.getByRole("navigation").getByRole("link")).toHaveCount(14);
   await m.locator(".mc-trigger").hover();
   await m.locator(".mc-pop").getByText("远航物流").click();
   await m.getByRole("link", { name: "审批卸载" }).click();
@@ -256,7 +256,7 @@ test("待核实情报仅可为已复核客户生成，地址无匹配时禁止�
   await expect(m.getByText(/^批量发布（/)).toBeDisabled();
 });
 test("万户工作台按地域和告警联查，跨页选择后返回原队列", async ({ page }) => {
-  await page.goto("/?view=app&example=mss");
+  await page.goto("/?view=app&example=mss&scene=cloud");
   const m = page.locator(".ms");
   await expect(m.locator(".mc-metrics")).toContainText("10,000");
   await expect(m.locator("tbody tr")).toHaveCount(10);
@@ -279,7 +279,7 @@ test("万户工作台按地域和告警联查，跨页选择后返回原队列",
   await expect(m.locator("tbody input").first()).toBeChecked();
 });
 test("搜索末户，资源扩容只写入目标回执，切换租户后无串户", async ({ page }) => {
-  await page.goto("/?view=app&example=mss");
+  await page.goto("/?view=app&example=mss&scene=cloud");
   const m = page.locator(".ms");
   await m.getByLabel("搜索租户名称或编号").fill("tn-10000");
   await m.getByText("资源", { exact: true }).click();
@@ -332,7 +332,7 @@ test("触屏切换万户范围及无效范围恢复", async ({ browser }) => {
 test("批量日志增配只修改已勾选的租户，跳页与折叠监控保持可用", async ({
   page,
 }) => {
-  await page.goto("/?view=app&example=mss");
+  await page.goto("/?view=app&example=mss&scene=cloud");
   const m = page.locator(".ms");
   await m.getByText("收起监控").click();
   await expect(m.locator(".mc-chart")).toHaveCount(0);

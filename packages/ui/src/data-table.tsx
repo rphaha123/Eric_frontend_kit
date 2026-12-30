@@ -407,17 +407,19 @@ export function exportCsv<T>(
   const rows = (
     scope === "page" ? table.getRowModel() : table.getSortedRowModel()
   ).rows;
-  const content = [
+  downloadCsv(label + "-" + (scope === "page" ? "本页" : "全部匹配"), [
     cols.map((c) => c.columnDef.header),
     ...rows.map((r) => cols.map((c) => r.getValue(c.id))),
-  ]
-    .map((row) => row.map(quote).join(","))
-    .join("\r\n");
+  ]);
+}
+
+export function downloadCsv(label: string, lines: unknown[][]) {
+  const content = lines.map((row) => row.map(quote).join(",")).join("\r\n");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(
     new Blob(["\uFEFF", content], { type: "text/csv;charset=utf-8" }),
   );
-  a.download = label + "-" + (scope === "page" ? "本页" : "全部匹配") + ".csv";
+  a.download = label + ".csv";
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }

@@ -1,0 +1,704 @@
+.ms .ms-shell > nav a {
+  margin-top: 0;
+  min-height: var(--afk-row);
+}
+.ms
+  .ms-shell
+  > nav
+  a:is(:nth-child(4), :nth-child(5), :nth-child(10), :last-child) {
+  margin-top: var(--gap);
+}
+.ms .ms-shell > nav {
+  scrollbar-width: thin;
+}
+.sv-portal:focus {
+  outline: none;
+}
+.ms .sv-end {
+  margin-left: auto;
+}
+.ms .sv-space {
+  margin-block: var(--gap);
+}
+.ms
+  :is(
+    .sv-now,
+    .sv-action,
+    .sv-company,
+    .sv-portal-head,
+    .sv-clock,
+    .sv-requests,
+    .sv-requests button,
+    .sv-pivots button,
+    .sv-related
+  ) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ms .sv-now {
+  color: var(--good);
+}
+.ms .sv-entry {
+  margin-left: var(--gap);
+}
+.sv-pivots {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  background: var(--muted);
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius);
+}
+.ms .sv-pivots button {
+  padding: 9px var(--gap);
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--afk-row);
+}
+.ms .sv-pivots button:hover {
+  background: var(--background);
+}
+.ms .sv-pivots button[aria-pressed="true"] {
+  background: var(--background);
+  color: var(--ink);
+  box-shadow: 0 2px 6px #0f172a1a;
+}
+.sv-pivots strong {
+  font-size: var(--afk-section);
+}
+.sv-pivots button:nth-child(2) svg {
+  color: var(--bad);
+}
+.sv-pivots button:nth-child(3) svg {
+  color: var(--warn);
+}
+.sv-board,
+.sv-sources,
+.sv-case,
+.sv-client-grid {
+  display: grid;
+  align-items: start;
+  gap: var(--pad);
+  margin-top: var(--pad);
+}
+.sv-board,
+.sv-sources {
+  grid-template-columns: minmax(0, 2.1fr) minmax(21em, 1fr);
+}
+.sv-board > section:first-child > .ms-filter,
+.sv-sources > section:first-child > .ms-filter,
+.sv-picker > .ms-filter {
+  margin-top: 0;
+}
+.sv-list,
+.sv-picks {
+  overflow: auto;
+  scrollbar-width: thin;
+  max-height: calc(100dvh - 258px);
+  min-height: 18em;
+  scroll-padding-top: var(--afk-row);
+}
+.sv-line {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: 3em minmax(12em, 2.5fr) minmax(6em, 1fr) 4.5em minmax(
+      7.5em,
+      1fr
+    );
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  padding: 10px var(--gap);
+  border-bottom: var(--line);
+}
+.sv-line > span > span:last-child,
+.sv-picks b {
+  display: block;
+  margin-top: 3px;
+}
+.sv-line > span:last-child > span:last-child {
+  color: var(--muted-foreground);
+}
+.sv-line > span:nth-child(2) {
+  min-width: 0;
+}
+.sv-line > span:nth-child(2) span,
+.sv-picks b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ms .sv-label {
+  background: var(--muted);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  min-height: var(--afk-row);
+  padding-block: 6px;
+}
+.ms :is(.sv-line, .sv-picks button, .sv-requests button)[aria-pressed="true"] {
+  background: var(--wash);
+  box-shadow: inset 0 1px 3px #1623420b;
+}
+.ms .sv-line[aria-pressed="true"] b,
+.ms .sv-picks button[aria-pressed="true"] b {
+  color: var(--ink);
+}
+.sv-priority {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+  width: 2.6em;
+  min-height: 1.75em;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, currentColor 10%, var(--background));
+  font-weight: var(--afk-heading);
+}
+.sv-priority[data-level="P1"] {
+  color: var(--bad);
+}
+.sv-priority[data-level="P2"] {
+  color: var(--warn);
+}
+.sv-inspector {
+  background: color-mix(in srgb, var(--muted) 69%, var(--background));
+  padding: var(--pad);
+  border-radius: var(--radius);
+}
+.ms :is(.sv-inspector, .sv-investigation, .sv-client-body) > h2 {
+  font-size: var(--afk-title);
+  line-height: 1.45;
+  margin: var(--gap) 0;
+}
+.ms .sv-clock {
+  justify-content: space-between;
+  margin-block: var(--gap);
+}
+.sv-inspector .kit-facts {
+  grid-template-columns: 1fr;
+}
+.sv-inspector .kit-facts > div {
+  grid-template-columns: 6.5em minmax(0, 1fr);
+}
+.sv-action {
+  margin-block: var(--gap);
+}
+.ms .sv-action select {
+  background: var(--background);
+}
+.ms .sv-action button {
+  min-height: var(--afk-control);
+}
+.sv-company {
+  margin-block: var(--pad);
+}
+.ms .sv-company h2 {
+  font-size: var(--afk-title);
+}
+.sv-tabs {
+  border-bottom: var(--line);
+  padding-block: var(--gap);
+  margin: var(--gap) 0;
+}
+.ms .sv-tabs button[aria-pressed="true"] {
+  color: var(--ink);
+  background: var(--wash);
+}
+.sv-system {
+  border-bottom: var(--line);
+  padding-top: var(--gap);
+}
+.sv-block {
+  padding-block: var(--gap);
+}
+.sv-block p,
+.sv-response p {
+  margin-block: var(--gap);
+}
+.ms .sv-related {
+  width: 100%;
+  padding: var(--gap);
+  border-bottom: var(--line);
+  gap: var(--gap);
+  text-align: left;
+}
+.sv-related b {
+  flex: 1;
+}
+.sv-case {
+  grid-template-columns: minmax(15em, 0.95fr) minmax(0, 2fr) minmax(
+      19em,
+      1.15fr
+    );
+}
+.ms .sv-picker .ms-search {
+  width: 100%;
+  margin-bottom: var(--gap);
+}
+.sv-picks {
+  margin-top: var(--gap);
+}
+.sv-picks button {
+  display: block;
+  width: 100%;
+  padding: var(--gap);
+  text-align: left;
+  border-bottom: var(--line);
+}
+.sv-picks b {
+  margin-block: 6px;
+}
+.sv-investigation {
+  border-left: var(--line);
+  padding-left: var(--pad);
+}
+.sv-investigation .kit-facts > div {
+  grid-template-columns: 6em 1fr;
+}
+.sv-investigation .kit-timeline {
+  margin-top: var(--pad);
+}
+.sv-input {
+  display: grid;
+  gap: 6px;
+  margin-block: var(--gap);
+  min-width: 0;
+}
+.ms .sv-input :is(input, textarea, select) {
+  border: var(--line);
+  min-width: 0;
+  padding: 7px 10px;
+  background: var(--background);
+  border-radius: var(--radius);
+  color: var(--foreground);
+  cursor: text;
+}
+.ms .sv-input [aria-invalid="true"] {
+  border-color: var(--bad);
+}
+.ms .sv-input span {
+  color: var(--bad);
+  min-height: 1.5em;
+}
+.sv-input textarea {
+  resize: vertical;
+}
+.sv-report {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 var(--pad);
+}
+.ms .sv-portal {
+  min-height: calc(100dvh - 180px);
+  background: color-mix(in srgb, var(--background) 48%, var(--muted));
+  padding-bottom: var(--pad);
+}
+.mss-app .sv-portal {
+  min-height: 100dvh;
+}
+.ms .sv-portal-head {
+  padding: var(--pad) 4%;
+  gap: var(--gap);
+  background: var(--background);
+  border-bottom: var(--line);
+}
+.sv-portal-head > svg {
+  color: var(--ink);
+}
+.ms .sv-portal-head h2 {
+  font-size: var(--afk-title);
+}
+.sv-client {
+  max-width: 1220px;
+  margin: auto;
+  padding: var(--gap) var(--pad);
+}
+.ms .sv-client .sv-company {
+  gap: var(--pad);
+}
+.ms .sv-requests button {
+  border: var(--line);
+  padding: var(--gap) var(--pad);
+  background: var(--background);
+}
+.sv-requests b {
+  color: var(--ink);
+}
+.ms .sv-client-grid {
+  grid-template-columns: minmax(17em, 1fr) minmax(0, 2.3fr);
+  background: var(--background);
+  padding: var(--pad);
+  border-radius: var(--radius);
+  box-shadow: 0 2px 9px #0f172a0b;
+}
+.sv-client-body {
+  padding: var(--gap) var(--pad);
+  border-left: var(--line);
+}
+.sv-response {
+  margin-top: var(--pad);
+  padding: var(--pad);
+  background: var(--muted);
+  border-radius: var(--radius);
+}
+.sv-response .sv-action {
+  margin-bottom: 0;
+}
+.ms .sv-client .sv-picks {
+  max-height: 55dvh;
+}
+@container mss (max-width:1200px) {
+  .ms .sv-pivots button {
+    padding: 6px;
+    gap: 4px;
+  }
+  .sv-case {
+    grid-template-columns: minmax(0, 1fr) minmax(19em, 0.75fr);
+  }
+  .sv-case > .sv-picker {
+    grid-column: 1/-1;
+    display: flex;
+    gap: var(--gap);
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .sv-case > .sv-picker .ms-search {
+    max-width: 16em;
+  }
+  .sv-case > .sv-picker .sv-picks {
+    width: 100%;
+    display: flex;
+    overflow-x: auto;
+    min-height: 0;
+    margin: 0;
+  }
+  .sv-case > .sv-picker .sv-picks button {
+    width: 17em;
+    flex: none;
+  }
+  .sv-investigation {
+    border: 0;
+    padding: 0;
+  }
+  .sv-line {
+    grid-template-columns: 2.8em minmax(8em, 1.8fr) 6em 7.5em;
+  }
+  .sv-line > span:nth-child(4) {
+    display: none;
+  }
+}
+@container mss (max-width:1050px) {
+  .sv-pivots {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .sv-board,
+  .sv-sources {
+    grid-template-columns: minmax(0, 1.6fr) minmax(17em, 1fr);
+  }
+  .ms .sv-pivots button {
+    padding: 5px;
+  }
+  .sv-line {
+    grid-template-columns: 2.6em minmax(0, 1fr) 7.5em;
+    padding-inline: 5px;
+  }
+  .sv-line > span:nth-child(3) {
+    display: none;
+  }
+}
+@container mss (max-width:950px) {
+  .ms .ms-shell > nav a {
+    grid-column: auto;
+    margin-top: 0;
+    min-height: 34px;
+  }
+  .ms .ms-shell > nav a:first-child {
+    grid-column: auto;
+  }
+  .ms .ms-shell > nav {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: none;
+    gap: 4px;
+  }
+  .ms .ms-shell > nav a:nth-child(n) {
+    flex: none;
+    width: auto;
+    min-height: 40px;
+    margin: 0;
+    padding-inline: 12px;
+    white-space: nowrap;
+  }
+  .ms .ms-shell > nav a svg {
+    display: none;
+  }
+}
+@container mss (max-width:740px) {
+  .sv-board,
+  .sv-sources,
+  .sv-case,
+  .ms .sv-client-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sv-list {
+    max-height: 34dvh;
+    min-height: 0;
+  }
+  .sv-pivots button svg {
+    display: none;
+  }
+  .sv-case .sv-inspector {
+    grid-row: 2;
+  }
+  .sv-portal-head .sv-end {
+    margin: 0;
+  }
+  .sv-client-body {
+    border: 0;
+    padding: 0;
+  }
+  .ms .sv-client .sv-picks {
+    display: flex;
+    overflow-x: auto;
+    min-height: 0;
+  }
+  .sv-client .sv-picks button {
+    width: 16em;
+    flex: none;
+  }
+  .sv-line {
+    gap: 4px;
+  }
+  .ms .sv-client .sv-company {
+    gap: 8px;
+  }
+  .ms .sv-entry {
+    margin-left: auto;
+  }
+  .sv-client {
+    padding: 0 10px;
+  }
+  .sv-report {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sv-report .sv-input {
+    margin-block: 3px;
+  }
+  .sv-case > .sv-picker .ms-search {
+    max-width: none;
+  }
+  .sv-case > .sv-picker .sv-picks button {
+    width: min(17em, 90%);
+  }
+  .ms .sv-picker .ms-filter,
+  .ms .sv-case .ms-search {
+    margin: 0;
+  }
+  .sv-picks {
+    scroll-snap-type: x proximity;
+  }
+  .sv-picks button {
+    scroll-snap-align: start;
+  }
+}
+@container mss (max-width:450px) {
+  .ms .ms-shell > nav a {
+    white-space: normal;
+    min-height: 34px;
+  }
+  .sv-pivots {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .ms .sv-pivots button {
+    padding: 3px;
+  }
+  .sv-pivots strong {
+    font-size: inherit;
+  }
+  .sv-related b {
+    min-width: 100%;
+  }
+  .sv-line {
+    grid-template-columns: 2.5em minmax(0, 1fr) 7em;
+  }
+  .sv-client .sv-picks button {
+    width: 90%;
+  }
+}
+
+@container mss (min-width:851px) {
+  .sv-company + .kit-facts > div:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+}
+
+.ms :is(.sv-client-body, .sv-investigation, .sv-inspector, .sv-block) {
+  overflow-wrap: anywhere;
+}
+.sv-picks {
+  overscroll-behavior-x: none;
+}
+.sv-refine {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gap);
+  padding: var(--gap);
+  margin-bottom: var(--gap);
+  background: var(--muted);
+  border-radius: var(--radius);
+}
+.sv-refine label {
+  display: grid;
+  gap: 4px;
+}
+.ms .sv-refine select {
+  width: 100%;
+  min-width: 0;
+  background: var(--background);
+}
+.ms .sv-case-filter {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.ms .sv-case-filter select {
+  max-width: 100%;
+  padding-inline: 5px;
+}
+.ms .sv-investigation .sv-tabs {
+  justify-content: space-between;
+}
+.ms .sv-hosts {
+  overflow: auto;
+}
+.sv-hosts table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+  text-align: left;
+}
+.sv-hosts :is(td, th) {
+  border-bottom: var(--line);
+  padding: 6px 9px;
+}
+.sv-hosts th {
+  background: var(--muted);
+}
+.ms :is(.sv-board, .sv-sources, .sv-case, .sv-client-grid) {
+  margin-top: var(--gap);
+}
+.ms :is(.sv-inspector, .sv-client-body, .sv-investigation) .kit-timeline li {
+  padding-bottom: var(--gap);
+}
+.ms :is(.sv-inspector, .sv-client-body, .sv-investigation) .kit-timeline p {
+  margin-top: 1px;
+}
+.ms .sv-inspector .kit-facts :is(dd, dt),
+.ms .sv-company + .kit-facts :is(dd, dt) {
+  padding-block: 5px;
+}
+.ms .sv-strip {
+  display: grid;
+  grid-template-columns: repeat(30, 1fr);
+  width: 100%;
+  height: 26px;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+  border-radius: 0;
+}
+.ms .sv-strip i {
+  height: 12px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--good) 48%, var(--background));
+}
+.ms .sv-strip i[data-gap="true"] {
+  background: var(--bad);
+}
+.ms .sv-strip i:hover {
+  outline: 2px solid var(--foreground);
+  outline-offset: 1px;
+}
+.ms .sv-system .sv-clock {
+  margin: 0 0 6px;
+}
+.ms .sv-company,
+.ms .sv-tabs {
+  margin-block: var(--gap);
+}
+.ms .sv-picks b {
+  margin-block: 2px;
+}
+.ms :is(.sv-line:not(.sv-label), .sv-picks button, .sv-related):hover {
+  background-color: var(--muted);
+}
+@container mss (min-width:951px) {
+  .ms .sv-line {
+    padding-block: 5px;
+    line-height: 1.35;
+  }
+  .ms .sv-line > span > span:last-child {
+    margin-top: 1px;
+  }
+  .ms .sv-pivots button {
+    padding-block: 5px;
+  }
+  .ms .sv-picks button {
+    padding-block: 6px;
+  }
+  .ms .sv-inspector {
+    padding: var(--gap);
+  }
+  .ms .sv-board .ms-search {
+    width: min(16em, 30%);
+  }
+  .ms .sv-list {
+    max-height: calc(100dvh - 230px);
+  }
+  .ms .sv-refine + .sv-list {
+    max-height: calc(100dvh - 314px);
+  }
+}
+@container mss (max-width:950px) {
+  .sv-refine {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ms .sv-board .ms-search {
+    flex: 1;
+    min-width: 11em;
+  }
+}
+
+.ms .ms-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.ms .sv-picker .ms-tabs button {
+  padding-inline: 6px;
+}
+.ms .sv-case-filter {
+  gap: 3px;
+}
+.ms .sv-case-filter select {
+  width: 7.2em;
+}
+.ms .sv-inspector .ms-link.sv-end {
+  margin-left: auto;
+}
+.ms .sv-picks button[aria-pressed="true"]:hover,
+.ms button.sv-line[aria-pressed="true"]:hover {
+  background: var(--wash);
+}
+.ms .sv-strip i:nth-child(5n) {
+  margin-right: 2px;
+}
+.ms .sv-strip i:last-child {
+  margin-right: 0;
+}

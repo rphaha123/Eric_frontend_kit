@@ -42,13 +42,15 @@ const industries = [
 export const directory = Array.from({ length: 10000 }, (_, i) => {
   const seq = i + 1;
   const org =
-    favorites[i] ??
-    cities[i % 10] +
-      brands[Math.floor(i / 10) % 10] +
-      industries[Math.floor(i / 100) % 10] +
-      " · " +
-      (Math.floor(i / 1000) + 1) +
-      "部";
+    i === 3
+      ? "海州市第一医院"
+      : (favorites[i] ??
+        cities[i % 10] +
+          brands[Math.floor(i / 10) % 10] +
+          industries[Math.floor(i / 100) % 10] +
+          " · " +
+          (Math.floor(i / 1000) + 1) +
+          "部");
   const id = "TN-" + String(seq).padStart(5, "0");
   const tier = i < 3 ? 1 : (i * 17 + Math.floor(i / 11)) % 3;
   const quota = i < 3 ? 20 : [20, 40, 80][tier];

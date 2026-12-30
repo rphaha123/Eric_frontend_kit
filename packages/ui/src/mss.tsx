@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import {
+  PanelsTopLeft,
+  FolderKanban,
+  MessagesSquare,
   Building2,
   Activity,
   Download,
@@ -19,7 +22,21 @@ import { Scope, Cloud, useQueue } from "./mss-cloud";
 import { byOrg, parseScope } from "./mss-directory";
 import { activate, initial, run, summary } from "./mss-model";
 import { Preview, type Plan, type Context } from "./mss-parts";
+import { useService, hospital } from "./mss-service";
+import { Desk, Profile } from "./mss-desk";
+import { Cases, Portal } from "./mss-cases";
+const individual = (v: string) => ["profile", "cases", "portal"].includes(v);
+function route() {
+  const params = new URLSearchParams(location.search);
+  const scene = params.get("scene") || "desk";
+  const names =
+    individual(scene) && !params.has("scope") ? [hospital] : parseScope();
+  return { scene, names, ticket: params.get("ticket") || "" };
+}
 const scenes: [string, string, typeof Activity, ComponentType<Context>][] = [
+  ["desk", "安全运营总台", PanelsTopLeft, Desk],
+  ["profile", "租户服务档案", FolderKanban, Profile],
+  ["cases", "事件研判", MessagesSquare, Cases],
   ["cloud", "租户运营", Building2, Cloud],
   ["health", "运行巡检", Activity, Health],
   ["install", "批量安装", Download, Install],
@@ -33,24 +50,28 @@ const scenes: [string, string, typeof Activity, ComponentType<Context>][] = [
   ["jobs", "任务回执", History, Jobs],
 ];
 export default function Mss() {
-  const [orgs, select] = useState(parseScope);
+  const service = useService();
+  const [ticket, setTicket] = useState(() => route().ticket);
+  const [orgs, select] = useState(() => route().names);
   const [store, set] = useState(() => activate(initial(), orgs)),
     [plan, review] = useState<Plan>(),
     [recent, show] = useState(false);
-  const [scene, change] = useState(
-    () => new URLSearchParams(location.search).get("scene") || "cloud",
-  );
+  const [scene, change] = useState(() => route().scene);
   const [key, title, , Screen] =
-    scenes.find((s) => s[0] === scene) ?? scenes[0];
+    scene === "portal"
+      ? (["portal", "客户确认门户", Building2, Portal] as const)
+      : (scenes.find((s) => s[0] === scene) ?? scenes[0]);
+  const global = key === "cloud" || key === "desk";
   const pane = useRef<HTMLElement>(null);
   useEffect(() => {
     function back() {
-      const restored = parseScope();
+      const { names: restored, ticket, scene } = route();
+      setTicket(ticket);
       select(restored);
       set((s) => activate(s, restored));
       review(undefined);
       show(false);
-      change(new URLSearchParams(location.search).get("scene") || "cloud");
+      change(scene);
     }
     window.addEventListener("popstate", back);
     return () => window.removeEventListener("popstate", back);
@@ -58,6 +79,14 @@ export default function Mss() {
   useEffect(() => {
     const node = pane.current;
     if (!node?.getClientRects().length) return;
+    const active = node.previousElementSibling?.querySelector<HTMLElement>(
+      'a[aria-current="page"]',
+    );
+    if (
+      active &&
+      active.parentElement!.scrollWidth > active.parentElement!.clientWidth
+    )
+      active.scrollIntoView({ block: "nearest", inline: "nearest" });
     if (node.closest(".mss-app")) {
       document.title = title + " · MSS 安全运营";
       window.scrollTo(0, 0);
@@ -68,6 +97,9 @@ export default function Mss() {
   const expired = orgs.filter((o) => !summary(store, o).days);
   const queue = useQueue();
   const ctx: Context = {
+    service,
+    ticket,
+    open: (org, scene, id) => go(scene, [org], id),
     queue,
     store,
     orgs,
@@ -78,10 +110,19 @@ export default function Mss() {
   };
   const last = store.jobs[0],
     errors = last?.results.filter((r) => r.error).length;
-  function link(v: string, names = orgs) {
+  function scopeFor(v: string) {
+    if (individual(v))
+      return key !== "desk" && orgs.length === 1
+        ? orgs
+        : [service.items.find((c) => c.id === service.focus)?.org ?? hospital];
+    return orgs;
+  }
+  function link(v: string, names = scopeFor(v), id = "") {
     const url = new URL(location.href);
     url.searchParams.set("example", "mss");
     url.searchParams.set("scene", v);
+    if (id) url.searchParams.set("ticket", id);
+    else url.searchParams.delete("ticket");
     if (names.length)
       url.searchParams.set(
         "scope",
@@ -89,26 +130,54 @@ export default function Mss() {
       );
     return url.href;
   }
-  function go(v: string, names = orgs) {
+  function go(v: string, names = scopeFor(v), id = "") {
+    setTicket(id);
     show(false);
     change(v);
     if (names.join() !== scope) {
       select(names);
       set((s) => activate(s, names));
     }
-    if (key !== v || names.join() !== scope)
-      history.pushState(null, "", link(v, names));
+    if (key !== v || names.join() !== scope || ticket !== id)
+      history.pushState(null, "", link(v, names, id));
   }
+  if (key === "portal")
+    return (
+      <div className="ms">
+        <main
+          tabIndex={-1}
+          ref={pane}
+          className="sv-portal"
+          aria-label="客户确认门户"
+        >
+          {orgs.length === 1 ? (
+            <Portal key={scope} {...ctx} />
+          ) : (
+            <p role="alert">门户仅支持一个有效租户。</p>
+          )}
+        </main>
+      </div>
+    );
   return (
     <div className="ms" data-large={orgs.length > 3}>
       <div className="ms-top">
         <h2>MSS 安全运营</h2>
         <span>模拟环境</span>
-        {key === "cloud" ? (
-          <span className="mc-platform">全平台 · 10,000 户</span>
+        {global ? (
+          <span className="mc-platform">
+            {key === "desk" ? "安全运营中心 · 早班" : "全平台 · 10,000 户"}
+          </span>
         ) : (
-          <Scope ctx={ctx} />
+          <Scope ctx={ctx} single={individual(key)} />
         )}
+        <button
+          className="ms-link sv-entry"
+          onClick={() =>
+            go("portal", scopeFor("portal"), individual(key) ? ticket : "")
+          }
+        >
+          客户门户演示
+        </button>
       </div>
       <div className="ms-shell">
         <nav aria-label="运营场景">
@@ -164,7 +233,7 @@ export default function Mss() {
               </button>
             </div>
           )}
-          {key !== "cloud" && expired.length > 0 && (
+          {!global && expired.length > 0 && (
             <div className="ms-notice ms-danger">
               {expired.join("、")} 服务已到期，仅可查看。
               <button
@@ -183,12 +252,13 @@ export default function Mss() {
               </button>
             </div>
           )}
-          {key !== "cloud" && !orgs.length ? (
+          {!global &&
+          (!orgs.length || (individual(key) && orgs.length !== 1)) ? (
             <p role="alert">租户范围无效，请重新选择租户。</p>
           ) : (
             <Screen
               key={
-                (key === "cloud" ? "cloud" : scope) +
+                (global ? key : scope) +
                 (key === "jobs" ? store.jobs.length : "")
               }
               {...ctx}

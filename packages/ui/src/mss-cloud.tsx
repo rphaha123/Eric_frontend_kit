@@ -13,7 +13,7 @@ import { HelpTip } from "./help-tip";
 import { SideDrawer } from "./detail-drawer";
 import { RecordFacts, ActivityTimeline, StatusText } from "./records";
 import { SearchBox } from "./mss-objects";
-import { Action, Heading, Tabs, type Context } from "./mss-parts";
+import { CsvButton, Action, Heading, Tabs, type Context } from "./mss-parts";
 import { summary, describe } from "./mss-model";
 import {
   batchLimit,
@@ -37,7 +37,13 @@ const metrics = [
   ["服务到期", (t: Tenant) => !t.days],
 ] as const;
 
-export function Scope({ ctx }: { ctx: Context }) {
+export function Scope({
+  ctx,
+  single = false,
+}: {
+  ctx: Context;
+  single?: boolean;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const [open, show] = useState(false),
     [query, search] = useState("");
@@ -112,7 +118,7 @@ export function Scope({ ctx }: { ctx: Context }) {
       {open && (
         <section className="mc-pop">
           <SearchBox label="租户名称或 TN 编号" value={query} set={search} />
-          {!query && (
+          {!query && !single && (
             <button onClick={() => pick(favorites)}>值班组 · 3 户</button>
           )}
           {hits.map((t) => (
@@ -133,7 +139,7 @@ export function Scope({ ctx }: { ctx: Context }) {
               ctx.navigate(orgs, "cloud");
             }}
           >
-            租户运营 · 多选范围
+            租户运营 · 查看全部
             <ArrowUpRight size={14} />
           </button>
         </section>
@@ -157,6 +163,10 @@ function Telemetry({
   pick: (s: string) => void;
 }) {
   const [hour, choose] = useState(15);
+  const [hover, preview] = useState<number>();
+  const reading = hover ?? hour;
+  const volume = (gb: number) =>
+    gb > 0 && gb < 100 ? gb.toFixed(2) + " GB" : (gb / 1000).toFixed(2) + " TB";
   const parts = regions.map((name, i) => {
     const items = rows.filter((t) => t.region === name);
     const logs = items.reduce((n, t) => n + t.traffic, 0);
@@ -181,24 +191,29 @@ function Telemetry({
           <h3>昨日日志接入量</h3>
           <HelpTip
             label="日志接入量"
-            text="昨日各地域每小时接收的日志量，单位 TB。按套餐和检索条件统计，选择地域同步筛选上方指标和下方租户清单。"
+            text="昨日各地域每小时接收的日志量，小流量以 GB 展示。悬停预览，点击锁定小时。按套餐和检索条件统计，选择地域同步筛选上方指标和下方租户清单。"
           />
           <strong>
-            {hour} 时　{(totals[hour] / 1000).toFixed(2)} TB
+            {reading} 时　{volume(totals[reading])}
           </strong>
-          <span>
-            日累计　{(totals.reduce((a, b) => a + b, 0) / 1000).toFixed(1)} TB
-          </span>
+          <span>日累计　{volume(totals.reduce((a, b) => a + b, 0))}</span>
         </div>
         <div className="mc-chart">
           {totals.map((v, i) => (
             <button
               key={i}
               aria-pressed={i === hour}
-              aria-label={i + "时 " + (v / 1000).toFixed(2) + " TB"}
+              aria-label={i + "时 " + volume(v)}
+              onMouseEnter={() => preview(i)}
+              onMouseLeave={() => preview(undefined)}
+              onFocus={() => preview(i)}
+              onBlur={() => preview(undefined)}
               onClick={() => choose(i)}
             >
-              <span style={{ height: Math.max(1, (100 * v) / peak) + "%" }}>
+              {hover === i && (
+                <em style={{ bottom: (80 * v) / peak + "%" }}>{volume(v)}</em>
+              )}
+              <span style={{ height: (80 * v) / peak + "%" }}>
                 {parts.map((p, j) => (
                   <i key={j} data-region={j} style={{ flex: p.values[i] }} />
                 ))}
@@ -213,7 +228,7 @@ function Telemetry({
           <b>地域</b>
           <span>租户数</span>
           <span>席位使用率</span>
-          <span>{hour}时 TB</span>
+          <span>{reading} 时接入</span>
         </div>
         {parts.map((p, i) => (
           <button
@@ -231,7 +246,7 @@ function Telemetry({
               <meter min={0} max={Math.max(1, p.cap)} value={p.seats} />
               {rate(p.seats, p.cap)}%
             </span>
-            <span>{(p.values[hour] / 1000).toFixed(2)}</span>
+            <span>{volume(p.values[reading])}</span>
           </button>
         ))}
       </section>
@@ -510,6 +525,40 @@ export function Cloud(ctx: Context) {
         <Button disabled={!chosen.length} onClick={() => go(chosen)}>
           进入巡检（{chosen.length}）
         </Button>
+        <CsvButton
+          label="导出匹配租户"
+          file="租户运营-全部匹配"
+          columns={[
+            "编号",
+            "租户",
+            "地域",
+            "套餐",
+            "已用席位",
+            "席位上限",
+            "昨日接入 GB",
+            "日志额度 GB",
+            "异常探针",
+            "剩余天数",
+            "主值",
+          ]}
+          rows={{
+            length: list.length,
+            read: () =>
+              list.map((t) => [
+                t.id,
+                t.org,
+                t.region,
+                t.tier,
+                t.used,
+                t.quota,
+                t.traffic,
+                t.gb,
+                t.abnormal,
+                t.days,
+                ctx.store.owners[t.org],
+              ]),
+          }}
+        />
         {chosen.length > 0 && (
           <select
             aria-label="进入批量操作"
@@ -794,6 +843,12 @@ export function Cloud(ctx: Context) {
                 <td>
                   <button className="ms-link" onClick={() => inspect(t.org)}>
                     资源
+                  </button>
+                  <button
+                    className="ms-link"
+                    onClick={() => ctx.open(t.org, "profile")}
+                  >
+                    档案
                   </button>
                   <button className="ms-link" onClick={() => go([t.org])}>
                     巡检

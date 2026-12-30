@@ -4,16 +4,19 @@ import { Input } from "./controls";
 import { DetailDrawer } from "./detail-drawer";
 import { StatusText, ActivityTimeline } from "./records";
 import {
+  latest,
+  signature,
   exclusion,
   describe,
   installed,
   type Host,
   type Command,
 } from "./mss-model";
-import { Action, Tabs, tone, type Context } from "./mss-parts";
+import { CsvButton, Action, Tabs, tone, type Context } from "./mss-parts";
 
-export const serviceOf = (h: Host) =>
-  ["订单接口", "文件服务", "门户服务"][h.service];
+import { systems, blind } from "./mss-service";
+
+export const serviceOf = (h: Host) => systems(h.org)[h.service];
 export const siteOf = (h: Host) =>
   Number(h.id.slice(-2)) % 2 ? "生产一区" : "生产二区";
 export const business = (h: Host) => serviceOf(h) + " · " + siteOf(h);
@@ -65,6 +68,12 @@ export function HostDetail({
         description: r.error || describe(j.cmd),
       })),
   );
+  const issues = ctx.service.items.filter(
+    (c) =>
+      c.org === host.org &&
+      c.system === serviceOf(host) &&
+      c.stage !== "已关闭",
+  );
   const facts = [
     ["所属客户", host.org],
     ["业务服务", serviceOf(host)],
@@ -91,15 +100,33 @@ export function HostDetail({
     >
       {installed(host) && (
         <>
-          <h3>探针防护</h3>
+          <h3 className="ms-sub">版本核对</h3>
+          <div className="ms-between">
+            软件基线　{latest}
+            <StatusText
+              label={host.version === latest ? "已达标" : "待升级"}
+              tone={host.version === latest ? "ok" : "warning"}
+            />
+          </div>
+          <div className="ms-between">
+            特征库基线　{signature}
+            <StatusText
+              label={host.lib === signature ? "已同步" : "待同步"}
+              tone={host.lib === signature ? "ok" : "warning"}
+            />
+          </div>
+          <h3 className="ms-sub">探针防护</h3>
           {host.rules.map((url) => (
-            <p key={url}>URL 告警　{url}</p>
+            <p className="ms-between" key={url}>
+              URL 告警<span>{url}</span>
+            </p>
           ))}
           {Object.entries(host.patches).map(
             ([name, value]) =>
               value && (
-                <p key={name}>
-                  {name}　{value}
+                <p className="ms-between" key={name}>
+                  {name}
+                  <span>{value}</span>
                 </p>
               ),
           )}
@@ -108,7 +135,24 @@ export function HostDetail({
           )}
         </>
       )}
-      <h3>变更记录</h3>
+      {issues.length > 0 && (
+        <>
+          <h3 className="ms-sub">同业务未结案件</h3>
+          {issues.map((c) => (
+            <button
+              key={c.id}
+              className="sv-related"
+              onClick={() => ctx.open(host.org, "cases", c.id)}
+            >
+              {c.id}
+              <b>{c.title}</b>
+              {blind(c) ? "采集中断" : c.stage}
+              <ChevronRight size={14} />
+            </button>
+          ))}
+        </>
+      )}
+      <h3 className="ms-sub">变更记录</h3>
       <ActivityTimeline items={history} />
     </DetailDrawer>
   );
@@ -162,6 +206,28 @@ export function Objects({
         <h3>
           {title}　{shown.length} 台
         </h3>
+        <CsvButton
+          label="导出明细"
+          file={title}
+          columns={[
+            "客户",
+            "编号",
+            "业务位置",
+            "操作系统",
+            "状态",
+            "软件版本",
+            "特征库",
+          ]}
+          rows={shown.map((h) => [
+            h.org,
+            h.id,
+            business(h),
+            h.os,
+            h.state,
+            h.version,
+            h.lib,
+          ])}
+        />
         {options.length > 1 && (
           <Tabs values={options} selected={active} onPick={select} />
         )}
